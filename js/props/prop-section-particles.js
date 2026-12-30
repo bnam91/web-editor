@@ -73,6 +73,7 @@
 /* ★★글자 이스케이프는 ★정본 하나다 — ⛔사본 금지(★게이트 tests/unit/name-axes-to-markup ★X9 가 잡는다). */
 import { escHtml, checkHTML, wireNumberScrub } from './_helpers.js';
 import { layoutSlotNumberHTML } from './_layout-section.js';   // S13 — 번짐 = 표준 슬롯 숫자(코인과 같은 꼴)
+const _fr = (en, ko) => (window.dstdApply?.FAMILY?.frame ? en : ko);   // 우측패널 프레임 몫 영어(켬 = 영어 · 끔 = 옛 한글 그대로 · 부를 때마다 고름 · 미카사 261230 · 표 2 · 낱말 대성 1a3611fa) — ★AXIS·SHAPE·DIST_LABEL 표(창 내보냄 · 유닛 잠금)는 손 0 · 영어 표를 따로 두고 그리는 자리에서 고름
 
 /* ★★축의 ★사람 글 — ★★시안 `:264~318` 의 ★글자 ★그대로다. ⛔내가 지어낸 말이 ★하나도 없다.
    ★`RANGES` 는 ★키만 준다(수는 거기서 읽고 ★글은 여기서). ★선례 = prop-sticker-glow.js:9 `KIND_LABEL`.
@@ -101,6 +102,11 @@ const SHAPE_LABEL = {
 
 /* ★분포 글 — ★★시안 `:302~304` ★그대로. ★키는 ★`ParticlesFx.DISTS` 에서 읽는다. */
 const DIST_LABEL = { even: '고르게', top: '위쪽 몰림', edge: '가장자리 몰림' };
+/* 우측패널 프레임 영어(켬만 · 대성 1a3611fa) — 위 한글 표 셋은 그대로(창 내보냄 · 유닛 fx-particles-panel 잠금) · 이 표는 그리는 자리에서만 고름 */
+const AXIS_EN = { count: 'Count', smin: 'Size', smax: 'Size', fxOpacity: 'Opacity', jit: 'Jitter', glow: 'Glow', spread: 'Spread', speed: 'Speed', blur: 'Blur', spin: 'Spin speed' };
+const SHAPE_EN = { rect: { s: 'Rectangle', t: 'Rectangle piece' }, ribbon: { s: 'Ribbon', t: 'Thin ribbon' }, circle: { s: 'Circle', t: 'Circle' }, star4: { s: 'Star', t: '4-point star' }, tri: { s: 'Triangle', t: 'Triangle' }, coin: { s: 'Coin', t: '3D coin' } };
+const DIST_EN = { even: 'Even', top: 'Top-heavy', edge: 'Edge-heavy' };
+const PRESET_EN = { star: 'Star sparkle', gold: 'Gold confetti', party: 'Color confetti', dust: 'Dust / bokeh' };   // 원본 이름 = js/fx/particles-render.js PRESETS label(손 0)
 
 /* ★★칸의 ★순서 — ★★시안 `:252~320` ★그대로. ★`RANGES` 키를 ★여기서 ★«소비»한다.
    ★★여기 안 적힌 ★RANGES 키는 ★맨 끝에 ★저절로 ★붙는다(★아래 `_rows()` 의 그 줄)
@@ -148,7 +154,7 @@ const _anim = () => (typeof window !== 'undefined' && window.ParticlesAnim) || n
 /* 1017t1a6 — catch 폴백을 true(=멈춤)로. 움직이개가 없으면 단추 자체를 안 내므로(바로 위 템플릿의
    `${!_anim() ? '' : …}`) 겉보기엔 안 보이지만, 새 계약(기본값=정지)과 글자를 맞춰 둔다. */
 const _isPaused = (sec) => { try { return !!_anim()?.isPaused?.(sec); } catch (_) { return true; } };
-const _lbl = (k) => AXIS_LABEL[k] || k;
+const _lbl = (k) => _fr(AXIS_EN[k], AXIS_LABEL[k]) || AXIS_LABEL[k] || k;
 
 /** ★그릴 줄 전수 — ★시안 순서 ＋ ★★«명부에 없던 RANGES 키»를 ★끝에 붙인다.
  *  ⇒ ★★`RANGES` 에 축이 ★늘면 ★이 함수가 ★줄을 ★하나 ★더 돌려준다(⛔손으로 안 적는다). */
@@ -219,19 +225,19 @@ function _colorsRow(cfg, max8) {
   const sw = cs.map((c, i) => `
           <span class="fxpart-chip-wrap">
             <span class="prop-color-swatch fxpart-chip" data-fxpart-color="${i}"
-                  title="파티클 색 ${i + 1} — 누르면 색을 고른다">
+                  title="${_fr(`Particle color ${i + 1} — click to pick`, `파티클 색 ${i + 1} — 누르면 색을 고른다`)}">
               <span class="fxpart-chip-dot" style="background:${escHtml(c)}"></span>
               <input type="color" value="${escHtml(/^#[0-9a-fA-F]{6}$/.test(c) ? c : '#ffffff')}"
-                     data-fxpart-color-in="${i}" aria-label="파티클 색 ${i + 1}">
+                     data-fxpart-color-in="${i}" aria-label="${_fr(`Particle color ${i + 1}`, `파티클 색 ${i + 1}`)}">
             </span>${cs.length > 1 ? `<button type="button" class="prop-icon-btn fxpart-chip-del" data-fxpart-color-del="${i}"
-                     title="삭제" aria-label="파티클 색 ${i + 1} 삭제">−</button>` : ''}
+                     title="${_fr('Remove', '삭제')}" aria-label="${_fr(`Remove particle color ${i + 1}`, `파티클 색 ${i + 1} 삭제`)}">−</button>` : ''}
           </span>`).join('');
   const add = cs.length < max8
-    ? `<button class="prop-icon-btn" id="sec-fxpart-color-add" title="색 더하기" aria-label="색 더하기">＋</button>`
+    ? `<button class="prop-icon-btn" id="sec-fxpart-color-add" title="${_fr('Add color', '색 더하기')}" aria-label="${_fr('Add color', '색 더하기')}">＋</button>`
     : '';
   return `
       <div class="prop-row" style="align-items:flex-start">
-        <span class="prop-label" style="line-height:20px">색</span>
+        <span class="prop-label" style="line-height:20px">${_fr('Color', '색')}</span>
         <div class="prop-align-group" id="sec-fxpart-colors">${sw}${add}
         </div>
       </div>`;
@@ -240,18 +246,18 @@ function _colorsRow(cfg, max8) {
 function _rotRow(cfg) {
   return `
       <div class="prop-row">
-        <span class="prop-label">회전</span>
-        ${checkHTML({ id: 'sec-fxpart-rot', label: '무작위', checked: cfg.rot })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        <span class="prop-label">${_fr('Rotation', '회전')}</span>
+        ${checkHTML({ id: 'sec-fxpart-rot', label: _fr('Random', '무작위'), checked: cfg.rot })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>`;
 }
 
 function _distRow(cfg, dists) {
   return `
       <div class="prop-row">
-        <span class="prop-label">분포</span>
-        <select class="prop-select" id="sec-fxpart-dist" style="flex:1;min-width:0;" aria-label="파티클 분포">
+        <span class="prop-label">${_fr('Distribution', '분포')}</span>
+        <select class="prop-select" id="sec-fxpart-dist" style="flex:1;min-width:0;" aria-label="${_fr('Particle distribution', '파티클 분포')}">
           ${dists.map((d) => `<option value="${escHtml(d)}"${d === cfg.dist ? ' selected' : ''}>${
-            escHtml(DIST_LABEL[d] || d)}</option>`).join('')}
+            escHtml(_fr(DIST_EN[d], DIST_LABEL[d]) || DIST_LABEL[d] || d)}</option>`).join('')}
         </select>
       </div>`;
 }
@@ -260,10 +266,10 @@ function _shapesRow(cfg, shapes) {
   const picked = Array.isArray(cfg.shapes) ? cfg.shapes : [];
   return `
       <div class="prop-row">
-        <span class="prop-label">모양</span>
-        <div class="prop-align-group" id="sec-fxpart-shapes" role="group" aria-label="파티클 모양">
+        <span class="prop-label">${_fr('Shape', '모양')}</span>
+        <div class="prop-align-group" id="sec-fxpart-shapes" role="group" aria-label="${_fr('Particle shape', '파티클 모양')}">
           ${shapes.map((k) => {
-            const L = SHAPE_LABEL[k] || { s: k, t: k };   /* ★폴백 — 모양이 늘어도 조용히 안 죽는다 */
+            const L = _fr(SHAPE_EN[k], SHAPE_LABEL[k]) || SHAPE_LABEL[k] || { s: k, t: k };   /* ★폴백 — 모양이 늘어도 조용히 안 죽는다 */
             return `<button class="prop-align-btn${picked.includes(k) ? ' active' : ''}"
                     data-fxpart-shape="${escHtml(k)}" title="${escHtml(L.t)}"
                     aria-pressed="${picked.includes(k)}">${escHtml(L.s)}</button>`;
@@ -281,7 +287,7 @@ export function secParticlesHTML(sec) {
   if (!_isOn(sec)) {
     return `
       <button class="prop-action-btn secondary" id="sec-fxpart-toggle" style="margin-top:4px;"
-              title="이 섹션 배경에 파티클을 깝니다 — 배경색은 바뀌지 않습니다">파티클 켜기</button>`;
+              title="${_fr("Lays particles on this section's background — the background color stays", '이 섹션 배경에 파티클을 깝니다 — 배경색은 바뀌지 않습니다')}">${_fr('Turn on particles', '파티클 켜기')}</button>`;
   }
 
   const cfg    = window.readParticles?.(sec.dataset) || {};
@@ -317,40 +323,40 @@ export function secParticlesHTML(sec) {
   return `
       <div class="prop-cell-card${open ? ' expanded' : ''}" id="sec-fxpart-card" data-fx-type="particles">
         <div class="prop-cell-card-header" id="sec-fxpart-head">
-          <button class="prop-icon-btn" id="sec-fxpart-toggle" title="파티클 끄기"
-                  aria-label="파티클 끄기" aria-pressed="true">◉</button>
-          <span class="prop-cell-card-title" style="flex:1">파티클</span>${!_anim() ? '' : `
+          <button class="prop-icon-btn" id="sec-fxpart-toggle" title="${_fr('Turn off particles', '파티클 끄기')}"
+                  aria-label="${_fr('Turn off particles', '파티클 끄기')}" aria-pressed="true">◉</button>
+          <span class="prop-cell-card-title" style="flex:1">${_fr('Particles', '파티클')}</span>${!_anim() ? '' : `
           <button class="prop-icon-btn" id="sec-fxpart-pause"
-                  title="${paused ? '재생 — 다시 움직입니다' : '일시정지 — 작업하는 동안 멈춥니다(저장되지 않습니다)'}"
-                  aria-label="${paused ? '파티클 재생' : '파티클 일시정지'}"
+                  title="${paused ? _fr('Play — moves again', '재생 — 다시 움직입니다') : _fr('Pause — stops while you work (not saved)', '일시정지 — 작업하는 동안 멈춥니다(저장되지 않습니다)')}"
+                  aria-label="${paused ? _fr('Play particles', '파티클 재생') : _fr('Pause particles', '파티클 일시정지')}"
                   aria-pressed="${paused}">${paused ? PLAY_GLYPH : PAUSE_GLYPH}</button>`}
-          <button class="prop-icon-btn" id="sec-fxpart-fold" title="${open ? '접기' : '펼치기'}"
-                  aria-label="접기/펼치기" aria-expanded="${open}">${open ? '⌄' : '›'}</button>
+          <button class="prop-icon-btn" id="sec-fxpart-fold" title="${open ? _fr('Collapse', '접기') : _fr('Expand', '펼치기')}"
+                  aria-label="${_fr('Collapse/expand', '접기/펼치기')}" aria-expanded="${open}">${open ? '⌄' : '›'}</button>
         </div>
         <div class="prop-cell-card-body" id="sec-fxpart-body"${open ? '' : ' hidden'}>
-          <div class="prop-align-group" id="sec-fxpart-presets" role="group" aria-label="파티클 프리셋"
+          <div class="prop-align-group" id="sec-fxpart-presets" role="group" aria-label="${_fr('Particle presets', '파티클 프리셋')}"
                style="margin-bottom:6px">
             ${kinds.map((k) => `<button class="prop-align-btn${k === cfg.preset && !coinOn ? ' active' : ''}"
                     data-fxpart-preset="${escHtml(k)}"
-                    title="${escHtml((P.PRESETS?.[k]?.label) || k)}">${
-                    escHtml((P.PRESETS?.[k]?.label) || k)}</button>`).join('')}${typeof window.applyCoinParticleRecipe !== 'function' ? '' : `
+                    title="${escHtml(_fr(PRESET_EN[k], P.PRESETS?.[k]?.label) || (P.PRESETS?.[k]?.label) || k)}">${
+                    escHtml(_fr(PRESET_EN[k], P.PRESETS?.[k]?.label) || (P.PRESETS?.[k]?.label) || k)}</button>`).join('')}${typeof window.applyCoinParticleRecipe !== 'function' ? '' : `
             <button class="prop-align-btn${coinOn ? ' active' : ''}" id="sec-fxpart-recipe" data-fxpart-recipe="coin"
-                    title="코인 레시피 — 모양·갯수·크기·색을 3D 코인 묶음으로 바꿉니다(무늬번호는 그대로)">코인 레시피</button>`}
+                    title="${_fr('Coin recipe — switches shape, count, size and color to a 3D coin set (pattern stays)', '코인 레시피 — 모양·갯수·크기·색을 3D 코인 묶음으로 바꿉니다(무늬번호는 그대로)')}">${_fr('Coin recipe', '코인 레시피')}</button>`}
           </div>
           <button class="prop-action-btn" id="sec-fxpart-reroll" style="margin-bottom:6px;"
-                  title="모양만 새로 뿌린다(설정은 그대로)">🎲 다시 뿌리기</button>
+                  title="${_fr('Scatter again — settings stay the same', '모양만 새로 뿌린다(설정은 그대로)')}">${_fr('🎲 Reroll', '🎲 다시 뿌리기')}</button>
           <div class="prop-row">
-            <span class="prop-label">무늬번호</span>
+            <span class="prop-label">${_fr('Pattern', '무늬번호')}</span>
             <input type="number" class="prop-number" id="sec-fxpart-seed" style="flex:1;min-width:0"
-                   value="${Number.isFinite(cfg.seed) ? cfg.seed : 1}" aria-label="무늬번호">
+                   value="${Number.isFinite(cfg.seed) ? cfg.seed : 1}" aria-label="${_fr('Pattern', '무늬번호')}">
             <button class="prop-icon-btn" id="sec-fxpart-redraw"
-                    title="같은 번호로 다시 그리기" aria-label="다시 그리기">↻</button>
+                    title="${_fr('Redraw with the same pattern', '같은 번호로 다시 그리기')}" aria-label="${_fr('Redraw', '다시 그리기')}">↻</button>
           </div>
           ${body}
           ${drew ? '' : `
-          <div class="prop-hint" style="font-size:11px;color:#888;">섹션 크기를 아직 못 재서 그림을 미뤘습니다 — 이 섹션이 화면에 들어오면 그려집니다.</div>`}
+          <div class="prop-hint" style="font-size:11px;color:#888;">${_fr('Drawing waits until the section can be measured — it draws once the section is on screen.', '섹션 크기를 아직 못 재서 그림을 미뤘습니다 — 이 섹션이 화면에 들어오면 그려집니다.')}</div>`}
           <button class="prop-action-btn danger" id="sec-fxpart-off" style="margin-top:4px;"
-                  title="파티클을 끄고 저장 값을 지웁니다">파티클 끄기</button>
+                  title="${_fr('Turns particles off and clears the saved values', '파티클을 끄고 저장 값을 지웁니다')}">${_fr('Turn off particles', '파티클 끄기')}</button>
         </div>
       </div>`;
 }
@@ -415,8 +421,8 @@ export function wireSecParticles(sec, rerender) {
     const now = !!_anim()?.togglePaused?.(sec);
     pauseBtn.textContent = now ? PLAY_GLYPH : PAUSE_GLYPH;
     pauseBtn.setAttribute('aria-pressed', String(now));
-    pauseBtn.setAttribute('aria-label', now ? '파티클 재생' : '파티클 일시정지');
-    pauseBtn.title = now ? '재생 — 다시 움직입니다' : '일시정지 — 작업하는 동안 멈춥니다(저장되지 않습니다)';
+    pauseBtn.setAttribute('aria-label', now ? _fr('Play particles', '파티클 재생') : _fr('Pause particles', '파티클 일시정지'));
+    pauseBtn.title = now ? _fr('Play — moves again', '재생 — 다시 움직입니다') : _fr('Pause — stops while you work (not saved)', '일시정지 — 작업하는 동안 멈춥니다(저장되지 않습니다)');
   });
 
   /* ★프리셋 — ★고른 프리셋을 ★통째로 깐다(★seed 는 그대로).

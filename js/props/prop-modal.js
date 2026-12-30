@@ -56,6 +56,7 @@ import { MODAL_SLOT_KEYS, MODAL_RICH_TEXT_OPTS } from '../blocks/modal-block.js'
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock, LAY_FULLW_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2·L3·L4
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
 import { fxAddOffHTML } from '../effects-registry.js';   // RPQA-G3 245 — Effects 머리 = 막힌 «효과 추가»(까닭 title · zoom·cert 꼴)
+const _fr = (en, ko) => (window.dstdApply?.FAMILY?.frame ? en : ko);   // 우측패널 프레임 몫 영어(켬 = 영어 · 끔 = 옛 한글 그대로 · 부를 때마다 고름 · 미카사 261230 · 표 rp-frame-en-table-mikasa · 낱말 대성 9180b141)
 const L = MODAL_LIMITS;
 
 /* 스와치·hex 칸에 «보여 줄» 색.
@@ -185,15 +186,15 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
 `),
       sec('content', (isIcon ? `
       <div class="prop-row">
-        <span class="prop-label">아이콘</span>
-        <button class="prop-btn-full" id="mdl-icon-pick" style="flex:1">아이콘 고르기</button>
+        <span class="prop-label">${_fr('Icon', '아이콘')}</span>
+        <button class="prop-btn-full" id="mdl-icon-pick" style="flex:1">${_fr('Choose icon', '아이콘 고르기')}</button>
       </div>
       <!-- ⑶⑷ 이미지 파일·SVG 프리셋은 «아이콘블럭의 그 패널»을 그대로 연다(아래 showModalIconProperties). -->
       <div class="prop-row">
         <span class="prop-label"></span>
-        <button class="prop-btn-full" id="mdl-icon-more" style="flex:1">이미지 파일 · SVG 프리셋 …</button>
+        <button class="prop-btn-full" id="mdl-icon-more" style="flex:1">${_fr('Image file · SVG preset …', '이미지 파일 · SVG 프리셋 …')}</button>
       </div>
-      ${layoutSlotNumberHTML({ id: 'mdl-isize-number', label: '크기', value: _i('iconSize', 24), min: 12, max: 96, step: 2 })}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·dataset.iconSize·범위 무변) -->
+      ${layoutSlotNumberHTML({ id: 'mdl-isize-number', label: _fr('Icon size', '크기'), value: _i('iconSize', 24), min: 12, max: 96, step: 2 })}<!-- 표준 블럭 슬롯 숫자(std128-w7 · 슬라이더 걷음 · id·dataset.iconSize·범위 무변) -->
 ` : '') + (isPlainish ? `
     <!-- 프로필(1017t1l2 · 현빈 1018t1-l2a/b/c) — 장식 절과 같은 꼴·같은 하네스.
          버즈 낱개는 진짜 모달이라 ★여기가 «낱개마다» 고치는 자리다(묶음 전체는 프레임 패널의 Buzz 절).
@@ -201,26 +202,26 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
            칸만 보이면 «화면이 거짓말하는» 자리가 된다(이 파일 그림자·표 밖 값 주석의 그 까닭).
          ★없는 칸 — 꼴(원형/네모/둥근네모)과 이모지 크기 갈래는 ★현빈 미결이라 안 놓았다(⛔지어내지 말 것 · 근거는 modal-block.js 프로필 머리말 ②). -->
       <span class="prop-field-label">Profile</span>
-      <button class="prop-action-btn secondary" id="mdl-pf-img-btn">이미지 선택</button>
+      <button class="prop-action-btn secondary" id="mdl-pf-img-btn">${_fr('Choose image', '이미지 선택')}</button>
       <input type="file" id="mdl-pf-img-input" accept="image/*" style="display:none">
       <div class="prop-row">
-        <span class="prop-label">이모지</span>
+        <span class="prop-label">${_fr('Emoji', '이모지')}</span>
         <input type="text" class="prop-input" id="mdl-pf-emoji" maxlength="8" style="flex:1;min-width:0"
-               value="${escHtml(block.dataset.profileEmoji || '')}" placeholder="예: 😊" aria-label="이모지">
+               value="${escHtml(block.dataset.profileEmoji || '')}" placeholder="${_fr('e.g. 😊', '예: 😊')}" aria-label="${_fr('Emoji', '이모지')}">
       </div>
       ${pfKind ? `
       <div class="prop-row">
-        <span class="prop-label">자리</span>
-        <div class="prop-align-group" id="mdl-pf-side-group" role="group" aria-label="프로필 자리">
-          ${MODAL_PROFILE_SIDES.map((sd) => `<button class="prop-align-btn${sd === pfSide ? ' active' : ''}" data-pside="${sd}">${sd === 'left' ? '왼쪽' : '오른쪽'}</button>`).join('')}
+        <span class="prop-label">${_fr('Side', '자리')}</span>
+        <div class="prop-align-group" id="mdl-pf-side-group" role="group" aria-label="${_fr('Profile side', '프로필 자리')}">
+          ${MODAL_PROFILE_SIDES.map((sd) => `<button class="prop-align-btn${sd === pfSide ? ' active' : ''}" data-pside="${sd}">${sd === 'left' ? _fr('Left', '왼쪽') : _fr('Right', '오른쪽')}</button>`).join('')}
         </div>
       </div><!-- 라벨 + 값 한 줄(prop-row · std128-w7 · 검사 1) -->
       <!-- data-own=content: 프로필 «사진» 크기 — 블록 크기(Size)가 아니라 프로필(Content)의 속성 -->
-      <div data-own="content" title="본문 글자와 따로 움직인다(현빈 l2c 「프로필 크기만 키울 수 있도록」)">${layoutSlotNumberHTML({ id: 'mdl-pf-size-number', label: '크기', value: pfSize, min: MODAL_PROFILE_SIZE_LIMIT.min, max: MODAL_PROFILE_SIZE_LIMIT.max, step: MODAL_PROFILE_SIZE_LIMIT.step })}</div>
-      <div class="prop-row" title="켜면 카드 높이를 안 늘린다 — 커지면 배경 위아래로 넘쳐 걸친다(현빈 l2c)">
-        ${checkHTML({ id: 'mdl-pf-overlay', label: '오버레이', checked: block.dataset.profileOverlay === '1' })}
+      <div data-own="content" title="${_fr('Moves separately from the body text', '본문 글자와 따로 움직인다(현빈 l2c 「프로필 크기만 키울 수 있도록」)')}">${layoutSlotNumberHTML({ id: 'mdl-pf-size-number', label: _fr('Profile size', '크기'), value: pfSize, min: MODAL_PROFILE_SIZE_LIMIT.min, max: MODAL_PROFILE_SIZE_LIMIT.max, step: MODAL_PROFILE_SIZE_LIMIT.step })}</div>
+      <div class="prop-row" title="${_fr('Keeps the card height — a larger profile spills over the top and bottom', '켜면 카드 높이를 안 늘린다 — 커지면 배경 위아래로 넘쳐 걸친다(현빈 l2c)')}">
+        ${checkHTML({ id: 'mdl-pf-overlay', label: _fr('Overlay', '오버레이'), checked: block.dataset.profileOverlay === '1' })}
       </div>
-      <button class="prop-action-btn danger" id="mdl-pf-clear" style="margin-top:4px;">프로필 제거</button>` : ''}
+      <button class="prop-action-btn danger" id="mdl-pf-clear" style="margin-top:4px;">${_fr('Remove profile', '프로필 제거')}</button>` : ''}
 ` : '')),
       /* ★표준 Position 절(0.9.14 73행 · 현빈 261124) — 머리 [슬라이드 모드][IAL] · 흐름이면 정렬 6·X/Y disabled(6-2) · 떠 있으면 S1-4 그대로 · 회전 = 옛 rotRowHTML(+ 슬라이드 모드 슬라이더) · id·키 무변 */
       sec('position', positionSectionHTML({ prefix: 'mdl', flowAlign6: compTabInScope(block), posEl: _mdlPosEl, rot: { p: 'mdl', numberId: 'mdl-rot-number', value: parseInt(block.dataset.rotation || '0'), flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }),
@@ -243,39 +244,39 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
       <div data-own="typography"><span class="prop-field-label">Color</span>${_fill.body}</div>
       <span class="prop-field-label">Text alignment</span>   <!-- ★C8 A(layout_v1.29 · 현빈 13077 · 12601 R8) — Layout 에서 Typography 끝으로 · id·data-al·배선 무변 -->
       <div class="prop-align-group" id="mdl-text-align-group">
-          ${alignBtn('text', 'left',   { label: '왼쪽 정렬',   title: '왼쪽 정렬',   active: align === 'left',   attrs: { 'data-al': 'left' } })}
-          ${alignBtn('text', 'center', { label: '가운데 정렬', title: '가운데 정렬', active: align === 'center', attrs: { 'data-al': 'center' } })}
-          ${alignBtn('text', 'right',  { label: '오른쪽 정렬', title: '오른쪽 정렬', active: align === 'right',  attrs: { 'data-al': 'right' } })}
+          ${alignBtn('text', 'left',   { label: _fr('Align left', '왼쪽 정렬'),   title: _fr('Align left', '왼쪽 정렬'),   active: align === 'left',   attrs: { 'data-al': 'left' } })}
+          ${alignBtn('text', 'center', { label: _fr('Align center', '가운데 정렬'), title: _fr('Align center', '가운데 정렬'), active: align === 'center', attrs: { 'data-al': 'center' } })}
+          ${alignBtn('text', 'right',  { label: _fr('Align right', '오른쪽 정렬'), title: _fr('Align right', '오른쪽 정렬'), active: align === 'right',  attrs: { 'data-al': 'right' } })}
       </div><!-- 텍스트 Layout 꼴(.prop-field-label «Alignment» + .prop-align-group · 에셋 Position 과 같은 줄 · std128-w7) -->`, _fd),   // A1(지디 261128 · g3#19) — 글자색(+VAR 칩) = Typography · Fill = 배경·아이콘색만 · id·키 무변(mdl-typo-color · textColor)
       sec('fill', `
       ${fillSectionHTML({ prefix: 'mdl-fill', std: _f6, hiddenWhy: '', hidden: fillHiddenOf(block), on: bg !== 'transparent', kind: fillKindOfCss(_gradOf(bg)), colorHtml: colorFieldHTML({ idPrefix: 'mdl-bg', hex: _gradOf(bg) ? '#f6f7f9' : bg, alpha: parseAlphaFromColor(bg), gradientCss: _gradOf(bg) }) })}
-      <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image">${fieldRowHTML('이미지', '<button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">이미지 선택</button>')}
+      <div class="ui-fill-slot" data-slot="below" data-slot-kind="bg-image">${fieldRowHTML(_fr('Image', '이미지'), `<button class="prop-action-btn secondary" id="mdl-bg-img-btn" style="flex:1">${_fr('Choose image', '이미지 선택')}</button>`)}
       <input type="file" id="mdl-bg-img-input" accept="image/*" style="display:none">
       ${hasBgImg ? `
         <div class="prop-row">
-          <span class="prop-label">사이즈</span>
+          <span class="prop-label">${_fr('Size', '사이즈')}</span>
           <select class="prop-select" id="mdl-bg-size">
             <option value="cover"   ${_bgSizeNow === 'cover'   ? 'selected' : ''}>Cover</option>
             <option value="contain" ${_bgSizeNow === 'contain' ? 'selected' : ''}>Contain</option>
             <option value="auto"    ${_bgSizeNow === 'auto'    ? 'selected' : ''}>Auto</option>
-            ${_bgSizeCustom ? `<option value="${_bgSizeNow}" selected>직접 조절</option>` : ''}
+            ${_bgSizeCustom ? `<option value="${_bgSizeNow}" selected>${_fr('Custom', '직접 조절')}</option>` : ''}
           </select>
         </div>
-        ${fieldRowHTML('위치', `<button class="prop-action-btn secondary" id="mdl-bg-pos-btn" style="flex:1">${block._secBgEditing ? '배경이미지 편집 완료' : '배경이미지 편집'}</button>`)}
-        <button class="prop-action-btn danger" id="mdl-bg-img-clear" style="margin-top:4px;">이미지 제거</button>
+        ${fieldRowHTML(_fr('Position', '위치'), `<button class="prop-action-btn secondary" id="mdl-bg-pos-btn" style="flex:1">${block._secBgEditing ? _fr('Done editing', '배경이미지 편집 완료') : _fr('Edit background image', '배경이미지 편집')}</button>`)}
+        <button class="prop-action-btn danger" id="mdl-bg-img-clear" style="margin-top:4px;">${_fr('Remove image', '이미지 제거')}</button>
       ` : ''}</div>
 ` + (isIcon ? `
       <div class="prop-row">
-        <span class="prop-label">아이콘색</span>
+        <span class="prop-label">${_fr('Icon color', '아이콘색')}</span>
         ${isRaster
-          ? `<span class="prop-label" style="opacity:.55" title="이미지는 색 변경 불가" aria-label="이미지는 색 변경 불가">—</span>`
+          ? `<span class="prop-label" style="opacity:.55" title="${_fr("Image color can't be changed", '이미지는 색 변경 불가')}" aria-label="${_fr("Image color can't be changed", '이미지는 색 변경 불가')}">—</span>`
           : colorFieldHTML({ idPrefix: 'mdl-ic', hex: iconColor, alpha: parseAlphaFromColor(iconColor) })}
       </div>
 ` : ''), { headTools: fillHeadToolsHTML({ prefix: 'mdl-fill', std: _f6, on: bg !== 'transparent' }) }),   // 표준 Fill F2 — 배경 = 표준 줄 · 아이콘색 = 부위 색(그대로) · 글자색 = Typography(A1)
       /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2) — 머리 ＋/−(없음 = borderW 0 명시 · 키 없는 옛 저장본은 변형 기본 그대로 · §4c 없음 열) · 옛 «스타일» 단추 묶음 = line-style 슬롯(단계 3 팝오버로)
          위치 = 칸만 막힘: 모달 테두리는 CSS border(box-sizing:border-box) = 안쪽 · 옛 id(mdl-bw-number · mdl-bc · [data-bs]) 지킴 */
       sec('stroke', strokeSectionHTML({ prefix: 'mdl-stroke', color: borderColor, alpha: parseAlphaFromColor(borderColor), width: borderW, maxWidth: 12, align: 'inside', canAlign: false,
-        alignWhy: '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 안쪽', on: borderW > 0, widthId: 'mdl-bw-number', colorId: 'mdl-bc', bodyId: 'mdl-stroke-body',
+        alignWhy: _fr('Position (inside · center · outside) — coming soon · inside for now', '위치(안쪽·가운데·바깥) — 곧 지원 · 지금은 안쪽'), on: borderW > 0, widthId: 'mdl-bw-number', colorId: 'mdl-bc', bodyId: 'mdl-stroke-body',
         pop: { styles: STROKE_STYLES_CSS, style: borderStyle || 'solid', styleId: 'mdl-border-style', why: STROKE_POP_WHY.css },
         sides: { w: hasSides(block.dataset) ? readSides(block.dataset, borderW) : null, std: borderW, open: hasSides(block.dataset), mixed: sidesMixed(block.dataset, borderW) } }),   // 단계 4-2 □ 면별   // 단계 3-1: 옛 «스타일» 단추 셋([data-bs] 실선·점선·점) → ⫶ 팝오버 «스타일» select(값 그대로)
         { ..._fd   /* F6-d 197·196 — 현빈 13540 ⑨ 절 늘 펼침 · ＋ 숨김 = 굵기 0 끔 */, headTools: strokeHeadToolsHTML({ prefix: 'mdl-stroke', on: borderW > 0, fold: _f6 }) }),
@@ -299,20 +300,20 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
          단추 묶음은 절 «직속»이고 라벨은 윗줄(.prop-field-label) — 넷이 한 줄에 들어가야 한다.
          단추 속성은 data-tail / data-tape 다(이 파일의 data-val 은 그림자 3단의 것이다). -->
       ${effectRowHTML({ id: 'mdl-fx-deco', label: 'Decoration', body: `
-      <span class="prop-field-label">꼬리</span>
+      <span class="prop-field-label">${_fr('Tail', '꼬리')}</span>
       <div class="prop-align-group" id="mdl-deco-tail-group">
-        <button class="prop-align-btn${decoTail === 'none'  ? ' active' : ''}" data-tail="none">없음</button>
-        <button class="prop-align-btn${decoTail === 'left'  ? ' active' : ''}" data-tail="left">왼쪽</button>
-        <button class="prop-align-btn${decoTail === 'right' ? ' active' : ''}" data-tail="right">오른쪽</button>
+        <button class="prop-align-btn${decoTail === 'none'  ? ' active' : ''}" data-tail="none">${_fr('None', '없음')}</button>
+        <button class="prop-align-btn${decoTail === 'left'  ? ' active' : ''}" data-tail="left">${_fr('Left', '왼쪽')}</button>
+        <button class="prop-align-btn${decoTail === 'right' ? ' active' : ''}" data-tail="right">${_fr('Right', '오른쪽')}</button>
       </div>
-      <span class="prop-field-label">테이프</span>
+      <span class="prop-field-label">${_fr('Tape', '테이프')}</span>
       <div class="prop-align-group" id="mdl-deco-tape-group">
-        <button class="prop-align-btn${decoTape === 'none'   ? ' active' : ''}" data-tape="none">없음</button>
-        <button class="prop-align-btn${decoTape === 'left'   ? ' active' : ''}" data-tape="left">왼쪽</button>
-        <button class="prop-align-btn${decoTape === 'center' ? ' active' : ''}" data-tape="center">가운데</button>
-        <button class="prop-align-btn${decoTape === 'right'  ? ' active' : ''}" data-tape="right">오른쪽</button>
+        <button class="prop-align-btn${decoTape === 'none'   ? ' active' : ''}" data-tape="none">${_fr('None', '없음')}</button>
+        <button class="prop-align-btn${decoTape === 'left'   ? ' active' : ''}" data-tape="left">${_fr('Left', '왼쪽')}</button>
+        <button class="prop-align-btn${decoTape === 'center' ? ' active' : ''}" data-tape="center">${_fr('Center', '가운데')}</button>
+        <button class="prop-align-btn${decoTape === 'right'  ? ' active' : ''}" data-tape="right">${_fr('Right', '오른쪽')}</button>
       </div>` })}
-`, { ..._fd, headTools: fxAddOffHTML('mdl', '효과(그림자 · 장식)는 늘 다 있다 — 고르기는 각 줄에서') }),
+`, { ..._fd, headTools: fxAddOffHTML('mdl', _fr('Effects (shadow · decoration) are always on — choose in each row', '효과(그림자 · 장식)는 늘 다 있다 — 고르기는 각 줄에서')) }),
     ],
   });
 
@@ -617,7 +618,7 @@ ${kindSelectRowHTML({ selectId: 'mdl-variant', label: 'Variant', options: Object
     rerender(); commit();
     showModalProperties(block);
   }));
-  if (wNum) { setFieldOff(wNum, wMode !== 'fixed'); if (wMode !== 'fixed') wNum.title = '너비는 줄 폭이 정해요(Fill) — Width sizing 을 Fixed 로 바꾸면 칠 수 있다'; }   // g3#15 — 막힘 까닭(높이 칸 «Hug» 와 같은 꼴)   // 풀폭 = W 칸 막힘(옛 그대로 · 부품 꼴엔 W 막힘 칸이 없어 배선 쪽에서)
+  if (wNum) { setFieldOff(wNum, wMode !== 'fixed'); if (wMode !== 'fixed') wNum.title = _fr('Width follows the row (Fill) — set Width sizing to Fixed to enter a value', '너비는 줄 폭이 정해요(Fill) — Width sizing 을 Fixed 로 바꾸면 칠 수 있다'); }   // g3#15 — 막힘 까닭(높이 칸 «Hug» 와 같은 꼴)   // 풀폭 = W 칸 막힘(옛 그대로 · 부품 꼴엔 W 막힘 칸이 없어 배선 쪽에서)
   /* 표준 Layout L2 — 숫자 칸 배선 = 부품(input = 바로 · change = 잘라 + commit 한 번 · 빈 칸 = 되돌림(옛 «기본값으로» 폴백 자리) · 라벨 끌기 · 비율 사슬) */
   wireLayoutSection({ commit,
     w: { numberId: 'mdl-w-number', min: L.width.min, max: L.width.max, apply: _mdlKey('width'), read: () => _i('width', MODAL_DEFAULTS.width) },
@@ -942,7 +943,7 @@ export function showModalIconProperties(block) {
      noAlign = 아이콘블럭 「정렬」 안 그림: 그 핸들러는 block.closest('.row') 의 justifyContent 를 만지는데 슬롯의 .row 는 «모달 자신의 row» —
        누르면 모달이 움직인다 · 모달 안 아이콘 위치는 모달 정렬(align/vAlign)이 갖는다.
      headTop = 돌아가는 문(이름표 상자 맨 앞 · 0.9.13 NEW-현빈QA-MATRIX-EMPTY-SECTION — 키 없는 절 0) · 없으면 모달 속성으로 못 돌아온다. */
-  window.showIconifyProperties(slot, { noAlign: true, headTop: '<button class="prop-btn-full" id="mdl-icn-back">← 모달 속성으로</button>' });
+  window.showIconifyProperties(slot, { noAlign: true, headTop: `<button class="prop-btn-full" id="mdl-icn-back">${_fr('← Back to modal', '← 모달 속성으로')}</button>` });
   const back = document.getElementById('mdl-icn-back');
 
   /* ⭐아이콘블럭 패널의 「교체」 두 버튼을 «모달의 문»으로 돌려놓는다.

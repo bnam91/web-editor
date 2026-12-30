@@ -205,7 +205,7 @@
     if (!btn || !sec || btn.dataset.secId !== sec.id) return;
     const pinned = isPinned(sec);
     btn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
-    btn.title = pinned ? '높이 고정 풀기' : '지금 높이로 고정';
+    btn.title = window.dstdApply?.FAMILY?.frame ? (pinned ? 'Unfix height' : 'Fix at current height') : (pinned ? '높이 고정 풀기' : '지금 높이로 고정');   // 우측패널 프레임 영어(켬만 · 부를 때 읽음 · 대성 d85a6719 · 미카사 261230)
     const row = document.getElementById('sec-pin-hidden-row');
     if (!row) return;
     const n = pinned ? (inf ? inf.hidden : hiddenBlocks(sec).length) : 0;
