@@ -77,6 +77,9 @@ export function coinLookHTML(idp, value) {
 
 export function wireCoinLook(panel, idp, { get, set, commit }) {
   const $ = (id) => panel.querySelector('#' + id);
+  /* 빈 줄(rp f7 · 62) — 앞·옆면 색 안 덩이를 재질 따라 끌 때 그 덩이를 품은 표준 줄(.prop-std [data-rid])도 같이 hidden · 표준 패널 없으면(깃발 끔) closest 없음 = 손 0 */
+  const syncCustom = (on) => [`${idp}-face-row`, `${idp}-side-row`].forEach((id) => { const r = $(id); if (!r) return; r.style.display = on ? 'flex' : 'none'; const s = r.closest('.prop-std [data-rid]'); if (s) s.hidden = !on; });
+  if ($(`${idp}-face-row`)?.closest('.prop-std [data-rid]')) syncCustom(norm(get()).metal === 'custom');   // 그린 직후 한 번(표준 줄 있을 때만)
   const cur = () => norm(get());
 
   /* ── 재질 ── */
@@ -102,7 +105,7 @@ export function wireCoinLook(panel, idp, { get, set, commit }) {
       }
       set(patch);
       metalBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      [`${idp}-face-row`, `${idp}-side-row`].forEach((id) => { const r = $(id); if (r) r.style.display = metal === 'custom' ? 'flex' : 'none'; });
+      syncCustom(metal === 'custom');
       commit('코인 재질');
     });
   });
