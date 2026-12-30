@@ -546,14 +546,16 @@ export function wireTextEditSection({ tb, ctx, currentColorAlpha }) {
     const hl = document.getElementById('txt-highlight-btn');
     if (hl) {
       hl.disabled = !!g;
-      hl.title = g ? '그라데이션 글자엔 형광펜을 쓸 수 없어요 (단색으로 바꾸면 켜져요)' : '형광펜 (선택 영역 배경칠)';
+      const en = Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);   // 켬(깃발 하나라도) = 영어(대성 낱말) · 그릴 때 읽음 · 끔 = 옛 한글 그대로
+      hl.title = g ? (en ? "Gradient text can't be highlighted — switch to a solid color to turn it on" : '그라데이션 글자엔 형광펜을 쓸 수 없어요 (단색으로 바꾸면 켜져요)') : (en ? 'Highlight (as wide as the text — or just the selected text)' : '형광펜 (선택 영역 배경칠)');
     }
     /* ★범위 글로우도 그라데이션과 함께 못 쓴다(1012t1E2 · 계획 P2 실측) — 글자가 투명 채움이라 span 의 text-shadow 가
        ★글자 위로 비쳐 그라데이션이 지워져 보인다. 블럭 전체 글로우는 .tgs(SVG 필터)로 글자 «뒤»에 옮겨지지만 span 은 못 옮긴다. */
     const gl = document.getElementById('txt-glow-btn');
     if (gl) {
       gl.disabled = !!g;
-      gl.title = g ? '그라데이션 글자엔 글로우를 쓸 수 없어요 (빛이 글자를 덮어요 — 단색으로 바꾸면 켜져요)' : '글로우 (선택이 있으면 그 글자만)';
+      const en = Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);
+      gl.title = g ? (en ? "Gradient text can't glow — the light would cover it. Switch to a solid color to turn it on" : '그라데이션 글자엔 글로우를 쓸 수 없어요 (빛이 글자를 덮어요 — 단색으로 바꾸면 켜져요)') : (en ? 'Glow (just the selected text, if any is selected)' : '글로우 (선택이 있으면 그 글자만)');
     }
   }
   function _gateTextModes() {
