@@ -552,5 +552,8 @@ ft-restore-remeasures-at-other-width.dom.spec.js:112 X0   빨강 1/1 (u6m 전수
 ## 2026-12-21 · unit tests/unit/crash-record.test.mjs — 이름 ＋ 수 (⛔원인 라벨 없이)
 - `crash-record.test.mjs:110` U-H2-1 «렌더러가 죽으면 crash-*.json 이 남는다 — 판정기가 PRESENT 라고 말한다» — CI t452b 1/1 빨(2ms) · 혼자 ×20 20/20 초(아이맥 · s0pos 4a5a38cf8 · f8 RUN-u452-crash-record-imac-f8-261221.log) · 시험 굳힘(시험만 · 단언 무변) 뒤 짐 ×20 초
 
+## 2026-12-30 · unit tests/unit/spacing-wiring.test.js — 이름 ＋ 수 (⛔원인 라벨 없이)
+- `spacing-wiring.test.js` 홀로 ×20 — 지수(arm64 · node v26.4.0) 머리 나무 2c5319523 1/20 빨(#15 Ⓐ-f) · 마른 956cd12a3 4/20 빨(Ⓐ-f · Ⓐ-c · Ⓐ-e · Ⓐ-d 하나씩) · 아이맥(x64 · node v22) 머리 나무 0/20 · 로그 srv g1/swHj-logs.tgz(dc1d529f) · g1/sw-f3-logs.tgz · 판 = 장치 쪽(지디 261230)
+
 ## 정리 메모(흔들림 아님) · 2026-12-27 · tests/dom/fixtures/bt2-grid-panel-golden.json — 읽는 spec 0
 - U403 라벨 L4/L5 근거 판(인텔 · 바탕 107a61bcf vs l5 3e1a1a5f4 둘 다 74/7/1 · 실패 글 같음)에서 이 골든을 읽는 자가 없음 확인(panel-frame.test · sz27 은 주석만) · 손 0(지디 261227) · 지울지·다시 이을지는 정리 때

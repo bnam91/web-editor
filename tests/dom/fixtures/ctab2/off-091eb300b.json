@@ -1,0 +1,42 @@
+{
+ "def-11": {
+  "design": {
+   "len": 67223,
+   "sha256": "141f1cf213ce05c14934eb40a7c0396cf933ece0ca7dac4eeb9a7f1557805661"
+  },
+  "component": {
+   "len": 67248,
+   "sha256": "77a8f6453704300342493bd6925dfed9a55a22fd3f43cc2fc104f47870becf83"
+  }
+ },
+ "29-line2": {
+  "design": {
+   "len": 66475,
+   "sha256": "a2b1fb226f96fa5b2517dfcd3f3e5b990277cf454c39bfea046d663356e61841"
+  },
+  "component": {
+   "len": 66500,
+   "sha256": "b8fb70fd0e378e6d2a0a4d61a22f9e81e86d30add5201d707c5e19afd53b83f4"
+  }
+ },
+ "46-item": {
+  "design": {
+   "len": 45964,
+   "sha256": "66e349e867a3b0e5cef4678f37c8f2b07fb53706eeb2fdc3610116b0397d93de"
+  },
+  "component": {
+   "len": 45989,
+   "sha256": "7e2186c0eb35fa566b377bc359cec66e0947bf23bb2c80338126628437fdca10"
+  }
+ },
+ "46-dot": {
+  "design": {
+   "len": 39117,
+   "sha256": "d3dba350786224f8fbcbb247bcb6b277081d4d239721be1e4aa0dfcb03ee35ef"
+  },
+  "component": {
+   "len": 39142,
+   "sha256": "acfd557059c4884472b2dba1ee94b2d1bc44625e7b233484a483f1159ce07b75"
+  }
+ }
+}
