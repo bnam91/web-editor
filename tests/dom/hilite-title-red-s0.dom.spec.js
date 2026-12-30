@@ -78,10 +78,11 @@ if (MODE !== 'D') test('E0 기대 고정 — EXPECT md5', () => {
 });
 
 test('R0 양성 대조 — 심은 «형광펜 탐침» title 을 KO 셈이 잡음', async ({ page }) => {
-  const S = await scene(page, Object.keys(FAMILY_SEL));
-  const n = await page.evaluate((h) => { const s = document.createElement('span'); s.title = h + ' 탐침'; document.getElementById('panel-right').appendChild(s);
-    return [...document.querySelectorAll('#panel-right [title]')].filter((e) => e.getAttribute('title').startsWith(h)).length; }, KO_HEAD);
-  expect(n).toBe(S.count.KO + 1);
+  await scene(page, Object.keys(FAMILY_SEL));
+  // 같은 DOM 에서 심기 앞·뒤를 셈(장면 셈은 두 탭 합이라 견줄 수 없음 · D 판 3≠2 = 이 자 탓 · 결과 본 뒤 고침)
+  const n = await page.evaluate((h) => { const c = () => [...document.querySelectorAll('#panel-right [title]')].filter((e) => e.getAttribute('title').startsWith(h)).length;
+    const a = c(); const s = document.createElement('span'); s.title = h + ' 탐침'; document.getElementById('panel-right').appendChild(s); return [a, c()]; }, KO_HEAD);
+  expect(n[1]).toBe(n[0] + 1);
 });
 
 for (const [name, on, tag] of [['H-all', () => Object.keys(FAMILY_SEL), ''], ['H-text ⓐ', () => [famText()], ''], ['H-other ⓑ', () => [famOther()], ' [판정 any]']]) {
