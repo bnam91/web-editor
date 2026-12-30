@@ -39,15 +39,17 @@ async function addArrow(page) {
     const bl = [...document.querySelectorAll('#canvas [id]')].filter((e) => !b0.has(e) && /-block\b/.test(e.className)); const top = bl.find((e) => !bl.some((o) => o !== e && o.contains(e))) || bl[0];
     window.deselectAll(); return top ? top.id : null; });
 }
+/* 패널 다 섬 = #panel-right html 이 100ms 사이 두 번 같음(고정 창 대신 조건 · 유닛 가드 W3 · 지디 판) */
+async function settle(page) { let prev = null; await expect.poll(async () => { const h = await page.evaluate(() => document.querySelector('#panel-right')?.innerHTML ?? ''); const same = h === prev; prev = h; return same; }, { intervals: [100], timeout: 10000 }).toBe(true); }
 async function pick(page, id) {
   await page.evaluate(() => window.deselectAll()); const bb = await page.locator('#' + id).boundingBox();
   await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
-  await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-block-label')); await page.waitForTimeout(300);
+  await page.waitForFunction(() => !!document.querySelector('#panel-right .prop-block-label')); await settle(page);
 }
 async function clickTitle(page, re) {   // 두 탭에서 title 이 re 인 보이는 단추 진짜 클릭
   for (const t of ['Design', 'Component']) { if (!(await tab(page, t))) continue; await expand(page);
     const n = await page.evaluate((src) => { const re = new RegExp(src); const el = [...document.querySelectorAll('#panel-right [title]')].find((e) => re.test(e.title) && e.getBoundingClientRect().width > 0); if (el) { el.dataset.qaHit = '1'; return 1; } return 0; }, re.source);
-    if (n) { await page.locator('[data-qa-hit="1"]').click(); await page.evaluate(() => document.querySelector('[data-qa-hit]')?.removeAttribute('data-qa-hit')); await page.waitForTimeout(500); return true; } }
+    if (n) { await page.locator('[data-qa-hit="1"]').click(); await page.evaluate(() => document.querySelector('[data-qa-hit]')?.removeAttribute('data-qa-hit')); await settle(page); return true; } }
   return false;
 }
 test('65-s0 켬·끔 첫 장면', async ({ page }) => {
