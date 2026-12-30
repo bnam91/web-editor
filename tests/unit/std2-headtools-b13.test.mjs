@@ -19,9 +19,22 @@ test('H1 Slide Appearance — 머리 눈 = appearanceHeadToolsHTML(보류 표식
   assert.match(secLine(code('props/prop-slide.js'), 'appearance'), /headTools: appearanceHeadToolsHTML\(\{ prefix: 'sld' \}\)/);
 });
 
+/* 둘째 인자 = 옛 '<글>' 또는 켬 삼항 (window.dstdApply?.FAMILY?.card ? '<빈 아닌 영어>' : '<같은 한글>') 둘만(결과 본 뒤 재는 자리 고침 · d7b8cbb97 켬 삼항 · 지디 판) */
+const CRT_KO = '효과(회전·기울기 · 그림자)는 늘 다 있다 — 더 붙일 효과가 없다';
+const H2 = new RegExp(String.raw`\{ id: 'crt-fx-section', headTools: fxAddOffHTML\('crt', (?:'[^']+'|\(window\.dstdApply\?\.FAMILY\?\.card \? '[^']+' : '` +
+  CRT_KO.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + String.raw`'\))\) \}`);
 test('H2 Cert Effects — 머리 = fxAddOffHTML(붙일 효과 없음 · 비활성 + 까닭)', () => {
+  /* 반례 — 옛·삼항 바른 글 초 · 다른 함수 / headTools 걷음 / 빈 영어 / 한글 한 자 빨 */
+  const W = (a) => `{ id: 'crt-fx-section', headTools: fxAddOffHTML('crt', ${a}) }`;
+  const tern = (en, ko) => `(window.dstdApply?.FAMILY?.card ? '${en}' : '${ko}')`;
+  assert.match(W("'까닭'"), H2, '★자가 죽었다 — 옛 꼴');
+  assert.match(W(tern('Nothing to add', CRT_KO)), H2, '★자가 죽었다 — 켬 삼항');
+  assert.doesNotMatch(`{ id: 'crt-fx-section', headTools: fxOtherHTML('crt', ${tern('Nothing to add', CRT_KO)}) }`, H2, '★자가 넓다 — 다른 함수');
+  assert.doesNotMatch(`{ id: 'crt-fx-section' }`, H2, '★자가 넓다 — headTools 걷음');
+  assert.doesNotMatch(W(tern('', CRT_KO)), H2, '★자가 넓다 — 빈 영어');
+  assert.doesNotMatch(W(tern('Nothing to add', CRT_KO.replace('늘', '늙'))), H2, '★자가 넓다 — 한글 한 자');
   const s = code('props/prop-cert.js');
-  assert.match(s, /\{ id: 'crt-fx-section', headTools: fxAddOffHTML\('crt', '[^']+'\) \}/);
+  assert.match(s, H2);
 });
 
 /* ★기대 바뀜(지디 261227 H3 판 (a) · U403 68 Effects 접기 · 깃발 켬만): headTools 뒤 «, ...(FAMILY.frame ? { fold: 'open' } : {})» spread 하나만 덧 허용 · 그 밖 엄격 */
