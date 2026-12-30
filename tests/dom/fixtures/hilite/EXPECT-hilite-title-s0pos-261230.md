@@ -19,9 +19,9 @@ f8 권(탑 전함) 받음: ⓐ = H-text · ⓑ = H-other(any 증명) · ⓒ = H-
 ## 덧 1 (B 보기 전 · 결과 본 뒤 아님 · 탑 전함 대성 낱말 넷 · f3 범위 넓어짐)
 ★털어놓음: f3 이 찾은 자리(_syncGradUi 가 H 단추 title 덮어씀 · 글로우 단추 같이)는 탑 글로 받음 · 앱 js 안 읽음 · 자리 id 는 A 덤프 off.json 에서 봄(#txt-highlight-btn «형광펜 (선택 영역 배경칠)» · #txt-glow-btn «글로우 (선택이 있으면 그 글자만)»)
 잴 것 덧: HL = #txt-highlight-btn title · GL = #txt-glow-btn title(두 탭 중 처음 보이는 것)
-영어(글자째 · 탑 전함 대성 낱말 · ’ = U+2019 그대로):
+영어(글자째 · 탑 전함 대성 낱말 · 따옴표 = 곧은 ' U+0027 · 덧 3 고침):
 - 단색 HL = Highlight (as wide as the text — or just the selected text) · 단색 GL = Glow (just the selected text, if any is selected)
-- 그라데이션 HL = Gradient text can’t be highlighted — switch to a solid color to turn it on · 그라데이션 GL = Gradient text can’t glow — the light would cover it. Switch to a solid color to turn it on
+- 그라데이션 HL = Gradient text can't be highlighted — switch to a solid color to turn it on · 그라데이션 GL = Gradient text can't glow — the light would cover it. Switch to a solid color to turn it on
 | 시험 | 장면 | 기대 A | 기대 B |
 |---|---|---|---|
 | H-all·H-text ⓐ·H-other ⓑ (덧 단언) | 단색 · 앞 표 깃발 | 빨 | HL = 단색 HL · GL = 단색 GL |
@@ -40,3 +40,6 @@ f8 권(탑 전함) 받음: ⓐ = H-text · ⓑ = H-other(any 증명) · ⓒ = H-
 | X-off | XBLK · 다 끔 | 초 | «글로우» 앞머리 ≥1 · GL 0 · 그 요소 든 .prop-section 바이트 = A 고정본 |
 덧 1 고침(지디 «끔 KO = A 고정본 바이트»): G-off 도 #txt-highlight-btn 든 .prop-section 바이트 = A 고정본(D 판에서 뜸) · 덧 1 의 «그라데이션 끔 바이트 안 잼» 거둠
 고정본 = tests/dom/fixtures/hilite/off-3e954b8f9.json 에 열쇠 덧: 'G-off'(두 탭) · 'X-off'(두 탭) · 옛 design·component(단색 H-off) 는 그대로
+
+## 덧 3 (결과 본 뒤 · 대성 정본 · 지디 판 · 두 자)
+★털어놓음: B 6fac17249 판(T 934b92f78) 의 G-text·G-other 빨 = 따옴표 한 자뿐(기대 U+2019 ↔ 앱 곧은 ' U+0027) 을 본 뒤 고침 · 정본 = 대성 WORDS-highlight-glow-ds.md 0c8840c8(곧은 ' · 앞 글 r346 의 굽은 꼴은 보내기 흠) · 지디 판 · 덧 1 :24 의 굽은 두 자 → 곧은 ' · :22 머리말 맞춤 · 그 밖 글자·표·단언 손 0 · 양성 = B 사본 앱 두 title 에 굽은 꼴 심으면 G-text·G-other 빨

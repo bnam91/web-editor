@@ -17,7 +17,7 @@ const W = { HL: 'Highlight (as wide as the text — or just the selected text)',
 const HANGUL = /[\uAC00-\uD7A3]/;
 const FX = path.join(__dirname, 'fixtures/hilite');
 const EXP = path.join(FX, 'EXPECT-hilite-title-s0pos-261230.md');
-const EXP_MD5 = '92ed6f00';
+const EXP_MD5 = '2a61460b';
 const OFF = path.join(FX, 'off-3e954b8f9.json');
 const XBLK = '10';   // 덧 2 ③ = D 판(ROOT A) 실측이 정함
 const MODE = process.env.HL_MODE || 'T';
