@@ -1489,7 +1489,7 @@ const _GRD_ADD_IMG_OPTS = `
           <option value="circle">Circle image</option>`;
 const _grdAddKindSelectHtml = (kinds = _GRD_KINDS, extra = '') => `
         <select class="prop-select" id="grd-line-add-kind" style="flex:1 1 96px;min-width:0;width:auto;"
-                title="고른 종류로 새 줄을 만든다 (단축키 T=텍스트 · G=여백 · K=아이콘)">
+                title="${_fc('Add a row of the chosen type (shortcuts: T = text · G = gap · K = icon)', '고른 종류로 새 줄을 만든다 (단축키 T=텍스트 · G=여백 · K=아이콘)')}">
           <option value="">Add row</option>
           ${_grdKindOptsHtml(kinds, null)}${extra}
         </select>`;
@@ -1666,7 +1666,7 @@ function _grdNestHintHtml(nestHit) {
       <div class="prop-section-title">줄 (중첩 칸 안)</div>
       <div class="prop-hint">이 줄입니다 — 중첩 칸 «안»의 ${_grdEsc(kind)} 줄</div>${/* ★1109t1A 게이트(지디) — 「아직 고치는 건…다음 판」·「주소 r,c…」 두 줄은 사용자에게 개발자 말·약속이라 지웠다(불필요한 프롭힌트) */ ''}
       <div class="prop-row" style="align-items:center;gap:6px;flex-wrap:wrap;">${nestHit.np.includes('/') ? '' : /* ★1109t1A2 깊이 1만 · 중첩 종류는 _GRD_KINDS 에 없다(E12/E13) · 사진/원은 우클릭(이미지 추가/원형 이미지 추가)과 같은 이름 · 만드는 꼴은 grdNewLineSpec('photo'|'circle') 한 곳 */
-          _grdAddKindSelectHtml(_GRD_KINDS, _GRD_ADD_IMG_OPTS) + _GRD_DUP_DEL_BTNS}
+          _grdAddKindSelectHtml(_GRD_KINDS, _GRD_ADD_IMG_OPTS) + _GRD_DUP_DEL_BTNS()}
         <button id="grd-nest-outer-btn" class="prop-btn-sm" title="${_fc('Select the outer row that holds this cell (same as Esc)', '이 칸을 품은 바깥 줄을 고릅니다 (Esc 와 같음)')}">Select parent row</button>
       </div>
     </div>`;
@@ -1674,8 +1674,9 @@ function _grdNestHintHtml(nestHit) {
 const _grdEsc = (v) => String(v).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 /* [줄 복사]·[줄 삭제] — 바깥 줄바와 «두 칸 안» 줄(_grdNestHintHtml)이 같은 단추·같은 배선(_grdWireLineBar)을 쓴다. ⛔두 벌로 적지 마라. */
-const _GRD_DUP_DEL_BTNS = `        <button id="grd-line-dup-btn" class="prop-btn-sm"
-                title="이 줄을 그대로 한 벌 더 만들어 «바로 아래»에 넣습니다 (⌘Z 로 복원)">Duplicate row</button>
+// 함수 = 그릴 때마다 깃발 읽음(읽어 들일 때 한 번이면 켬 영어 안 섬) · 글 바이트 무변
+const _GRD_DUP_DEL_BTNS = () => `        <button id="grd-line-dup-btn" class="prop-btn-sm"
+                title="${_fc('Duplicate this row right below (⌘Z to undo)', '이 줄을 그대로 한 벌 더 만들어 «바로 아래»에 넣습니다 (⌘Z 로 복원)')}">Duplicate row</button>
         <button type="button" id="grd-line-del-btn" class="prop-icon-btn"
                 title="Remove" aria-label="Remove row">−</button>
 `;
@@ -1741,7 +1742,7 @@ ${_grdAddKindSelectHtml(H.kinds, H.kind === 'grid' ? _GRD_ADD_IMG_OPTS : '')}${H
       </div>
       <div class="prop-row" style="align-items:center;gap:6px;flex-wrap:wrap;">
 ${_grdAddKindSelectHtml(H.kinds, H.kind === 'grid' ? _GRD_ADD_IMG_OPTS : '')}
-${_GRD_DUP_DEL_BTNS}      </div>
+${_GRD_DUP_DEL_BTNS()}      </div>
     </div>`;
 }
 
