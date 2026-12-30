@@ -945,6 +945,11 @@ export function showModalIconProperties(block) {
      headTop = 돌아가는 문(이름표 상자 맨 앞 · 0.9.13 NEW-현빈QA-MATRIX-EMPTY-SECTION — 키 없는 절 0) · 없으면 모달 속성으로 못 돌아온다. */
   window.showIconifyProperties(slot, { noAlign: true, headTop: `<button class="prop-btn-full" id="mdl-icn-back">${_fr('← Back to modal', '← 모달 속성으로')}</button>` });
   const back = document.getElementById('mdl-icn-back');
+  /* 머리 이름 = 슬롯 layerName(저장될 수 있는 값이라 한글 그대로) · 켬일 때만 보이는 글을 영어로 — 값·끔 바이트 손 0(대성 K 표 5aba53ab #3) */
+  if (window.dstdApply?.FAMILY?.frame) {
+    const nm = propPanel.querySelector('.prop-block-label .prop-block-name');
+    if (nm && slot.dataset.layerName === '모달 아이콘') nm.textContent = 'Modal icon';
+  }
 
   /* ⭐아이콘블럭 패널의 「교체」 두 버튼을 «모달의 문»으로 돌려놓는다.
      ⛔그대로 두면 사고다 — 그 두 버튼은 콜백 없이 openIconifyModal 을 부르고
