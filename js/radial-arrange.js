@@ -428,10 +428,10 @@ function circleSampleRowHTML(block) {
   const box = 'width:24px;height:24px;padding:0;border-radius:6px;overflow:hidden;cursor:pointer;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--ui-bg-input);color:var(--ui-text-dim);font-size:var(--ui-fs-10);';
   const edge = on => `border:${on ? '2px solid var(--ui-accent-primary)' : '1px solid var(--ui-border-mid)'};`;
   /* ★옛 꼴은 Content 절 «안»에 .prop-section-title(샘플 그림)을 한 번 더 둬 절 안 절이 됐다 ⇒ 라벨 + 단추 묶음 한 줄(fieldRowHTML). */
-  return fieldRowHTML('샘플 그림', `
+  return fieldRowHTML(window.dstdApply?.FAMILY?.asset ? 'Samples' : '샘플 그림', `
       <div id="icb-sample-row" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto;min-width:0;">
         ${S.KEYS.map(k => `<button id="icb-sample-${k}" data-sample="${k}" title="${S.label(k)}" style="${box}${edge(cur === k)}">${S.svg(k)}</button>`).join('')}
-        <button id="icb-sample-none" data-sample="" title="그림 비우기" style="${box}${edge(false)}">✕</button>
+        <button id="icb-sample-none" data-sample="" title="${window.dstdApply?.FAMILY?.asset ? 'Clear image' : '그림 비우기'}" style="${box}${edge(false)}">✕</button>
       </div>`);
 }
 
