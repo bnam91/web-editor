@@ -1,5 +1,5 @@
 /* taeyang-en2-red-tph — 태양 글 덧 939be8f28(06 «태그 높이» → 켬만 Tag height) 빨 시험 · jihye-탑-h(시험 손 · 쓴 이 아님 · 261231)
- * 기대 = taeyang-en2-expect-tph.md (ad4dc4e2 · B diff 안 보고 고정) · 낱말 = A js/dstd/labels.js @lbl-tag-height en «Tag height»
+ * 기대 = taeyang-en2-expect-tph.md v2(Y1 켬 = 표준 줄 글 «Tag H» 지킴 · A 판 뒤 B 전 · B diff 안 봄) · 낱말 = A js/dstd/labels.js @lbl-tag-height en «Tag height»
  * 꼴 = taeyang-text-red-tph X2 그대로: 부팅(FAMILY 다 켬) → 06 넣기 → 켬 → 끔 → 다시 켬(다시 엶) · [전제] = 장면 · ★ = 판정 */
 const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
@@ -19,7 +19,8 @@ async function addBlock(page, add, sel) {
 const probe = (page) => page.evaluate(() => {
   const span = (id) => { const el = document.getElementById(id); const cell = el?.closest('.ui-s2-cell') || el?.closest('[data-part="layout"]'); return el ? (cell?.querySelector(':scope > span')?.textContent.trim() ?? cell?.textContent.trim() ?? '') : null; };
   const h = document.getElementById('label-pill-height-number');
-  return { has: !!h, Y1: span('label-pill-height-number'), Y2: h?.getAttribute('aria-label') ?? null,
+  const row = h?.closest('[data-rid]');   /* 켬 = 다리가 칸을 표준 줄 0-1 칸으로 옮김(A js/dstd/bridge/text.js:129) · 보이는 이름 = 그 줄 글(카탈로그 · asm.js:584 short) */
+  return { has: !!h, Y1: span('label-pill-height-number'), rid: row?.dataset.rid ?? null, Y1s: row ? row.textContent.replace(/\s+/g, ' ').trim() : null, Y2: h?.getAttribute('aria-label') ?? null,
     Y3: document.getElementById('label-pill-height-number-scrub')?.getAttribute('title') ?? null, Y4: span('txt-label-padx-number') };
 });
 
@@ -30,7 +31,7 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => { expect(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0').toEqual([]); });
 
-test('Y 06 태그 높이 이름표 켬 «Tag height» · 끔 «태그 높이» (Y1 span · Y2 aria · Y3 끌기 title · Y4 태그 좌우 지킴)', async ({ page }) => {
+test('Y 06 태그 높이 이름표 켬 «Tag height» · 끔 «태그 높이» (Y1 켬 표준 줄 글 지킴 · Y2 aria · Y3 끌기 title · Y4 태그 좌우 지킴)', async ({ page }) => {
   const id = await addBlock(page, "addTextBlock('label')", '.text-block');
   await flags(page, true); await reopen(page, id); const on1 = await probe(page);
   await flags(page, false); await reopen(page, id); const off = await probe(page);
@@ -41,7 +42,8 @@ test('Y 06 태그 높이 이름표 켬 «Tag height» · 끔 «태그 높이» (
   expect(off.Y3 ?? '', '[전제] Y3 끔 끌기 title 에 «태그 높이»').toContain('태그 높이');
   expect(off.Y4, 'Y4 끔 태그 좌우 = «태그 좌우»').toBe('태그 좌우');
   for (const [k, r] of Object.entries({ '켬(부팅 그대로)': on1, '끔→켬': on2 })) {
-    expect.soft(r.Y1, `★Y1 ${k} 이름표 = «Tag height»`).toBe('Tag height');
+    expect.soft(r.rid, `[전제] Y1 ${k} 칸이 표준 줄 안(data-rid)`).toBe('label-pill-height-number');
+    expect.soft(r.Y1s, `Y1 ${k} 보이는 이름 = 표준 줄 카탈로그 짧은 글 «Tag H»(A 이미 영어 · 지킴 · v2)`).toBe('Tag H');
     expect.soft(r.Y2, `★Y2 ${k} aria = «Tag height»`).toBe('Tag height');
     expect.soft(r.Y3 ?? '', `★Y3 ${k} 끌기 title 에 «Tag height»`).toContain('Tag height');
     expect.soft(r.Y3 ?? '', `★Y3 ${k} 끌기 title 에 한글 «태그 높이» 0`).not.toContain('태그 높이');
