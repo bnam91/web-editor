@@ -86,7 +86,7 @@ export default {
       sec: { content: { 'prop-cell-card': 'lrl-cells-container' },
         position: XY, layout: { 'exclude-padding:0-0': 'lrl-fullbleed-toggle', 'gap:0-0': 'lrl-grid-col-gap-num', 'gap:0-1': 'lrl-grid-row-gap-num', 'lrl-all-height-num:0-0': 'lrl-all-height-num', 'lrl-all-gap-num:0-0': 'lrl-all-gap-num' },   /* U403 blk — All sizes·All gaps = Layout only 44 줄(prop-laurel.js:137·143) */ fill: { 'color-top': 'lrl-all-color-row' },   /* 승격 — 새 fill 44 = color-top */ appearance: APP, template: TPL },
       exc: { position: NO_ROT_SKIP('44'), stroke: SKIP, effects: SKIP, typography: SKIP,
-        content: { skip: ['lrl-cell-gap-num', 'lrl-cell-height-num', 'lrl-cell-fill', 'lrl-cell-leaf'] },   /* 칸 카드 안 칸(칸마다) = 목록 덩이 통째에 든 채 · 문서 줄 넷 = 항목 줄 몫(catfix) */
+        content: { skip: ['lrl-cell-gap-num', 'lrl-cell-height-num', 'lrl-cell-leaf'] },   /* 칸 카드 안 칸(칸마다) = 목록 덩이 통째에 든 채 · 문서 줄 넷 = 항목 줄 몫(catfix) · lrl-cell-fill 걷음 = 새 44 문서(dev38 A24) content 줄 rid 와 같아 줄째 지워짐(ⓘ44 · 다른 셋은 새 rid -0 이라 안 닿음) */
         layout: { stateWhy: { 'gap:0-0': '열이 둘 이상일 때만(prop-laurel.js:144-145 cols > 1)', 'gap:0-1': '줄이 둘 이상일 때만(prop-laurel.js:144-146 rows > 1)' }, skip: ['dimensions', 'indiv-pad', 'clip-content'], notes: [OMIT('44', 'Layout 크기·패딩·Clip 줄', '크기 = 칸마다(Cell 카드)·All sizes 일괄 잎 칸 · 패딩·Clip 배선 없음(prop-laurel.js)'), '44 간격 0-0/0-1 = 열·줄 2+ 때 앱이 그림(산 칸) · 하나면 빈 칸'] },
         fill: { skip: [...TXT_COL_SKIP, 'cvar'], notes: [NO_TXT_COL('44 월계(prop-laurel.js · 글 dataset 지움)'), NO_CVAR('44')] } } },
     { sel: '.bridge-block', p: 'brg', compDoc: 'section-component-45@main',
