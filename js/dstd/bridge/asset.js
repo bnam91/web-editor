@@ -83,13 +83,13 @@ const VB69 = {
   sel: '.vector-block', blocks: ['69', '69m'], block: '69,69m', p: 'vb', compDoc: 'section-component-69@main',   /* 새 문서 69·69m(D4c b1e5a25 · 같은 지문) = kind 머리 + 비율 사슬 한 줄 */
   sec: {
     /* 69 시안 @dev37 머리 = content(kind 줄 걷힘) — 비율 사슬 = layout dimensions:end(prop-vector.js:128) · 펜 칸 둘 = Content */
-    content: { 'vb-pen-edit:0-0': 'vb-pen-edit', 'pen-fill:0-0': 'vb-pen-fill' },   /* prop-vector.js:90 · :94 checkHTML · color-n 줄 = 짝 칸 미정(대성 표) */
+    content: { 'vb-pen-edit:0-0': 'vb-pen-edit', 'pen-fill:0-0': 'vb-pen-fill' },   /* prop-vector.js:90 · :94 checkHTML · color-n = 시안 @dev38 에서 걷힘(앱 칸 없음) */
     position: { ...pos('vb', { rot: 'vb-rotate-deg', r90: 'vb-rotate-90' }), ...ALIGN6 },
     fill: { 'color-top:0-0': ['.ui-fill [id="vb-hex"]', 'vb-g0-hex'], 'color-top:end': 'vb-fill-eye', 'color-top:end2': 'vb-fill-remove' },   /* vb-hex = 펜이면 Stroke 색(prop-vector.js:99 colorId vb) → .ui-fill 안만 · 눈·− = 막힌 채(hiddenWhy 기본 · _VB_RM_WHY) */   /* 69m 다색 = 색 1(vb-g0) 이 겹 줄(prop-vector.js:7 · :25 idPrefix vb-g<k>) · 색 2… = rest(부위 줄 수 = 색 수 · 문서 part-color 한 줄) · 지디 261227 고칠 것 198 (a) */
     size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h', 'dimensions:end': 'vb-ratio' },
     appearance: APPEAR,
     /* stroke@dev28 69 = 색 · 위치|굵기 — 펜/선 = 색 vb-hex·굵기 vb-stroke-w-num · 가져온 SVG 외곽선 = vb-stroke-color-hex·vb-stroke-align(막힘)·vb-stroke-width(prop-vector.js:99·102 · _stroke-section.js:51-54) */
-    stroke: { 'stroke-color:0-0': ['vb-stroke-color-hex', '.ui-stroke [id="vb-hex"]'], 'stroke-pos-weight:0-0': 'vb-stroke-align', 'stroke-pos-weight:0-1': ['vb-stroke-w-num', 'vb-stroke-width'] },
+    stroke: { 'stroke-color:0-0': ['vb-stroke-color-hex', '.ui-stroke [id="vb-hex"]'], 'stroke-pos-weight:0-0': 'vb-stroke-align', 'stroke-pos-weight:0-1': ['vb-stroke-w-num', 'vb-stroke-width'], 'stroke-pos-weight:end': ['vb-stroke-more', 'vb-stroke-pop'] /* ⫶ 설정 = 펜/선 벡터만(prop-vector.js:99-100 · 대성 lost-2) */ },
     effects: { effects: ['vb-fx-add', 'vb-fx-list'] },   /* 위 에셋과 같은 꼴 */
     template: TPL,
   },
@@ -99,7 +99,7 @@ const VB69 = {
     fill: { skip: ['cvar'] },   /* 눈·− = 시안 칸 있음 → 막힌 채 꽂음(drop 걷음 · 대성 261231) */   /* 69·69m 색 무리별 줄(vb-gK-*) = Design Fill(8910 CTGTB4 69 #5 · Component 칸 없음) — comp 걷음 */
     layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', 'gap'] },   /* dimensions:end = 비율 사슬이 받음 */
   },
-  note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '선 = stroke@dev28 색·위치|굵기 칸 · ⫶ 설정(vb-stroke-more·-pop) = 받을 칸 없음 → rest(대성 표)', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
+  note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '선 = stroke@dev28 색·위치|굵기 칸 · ⫶ 설정(vb-stroke-more·-pop) = stroke-pos-weight:end', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
 };
 /* 69m 다색 몸(지디 261227 (가)) — 표 = block._dstdVecMulti(JS 속성 · prop-vector.js:53 탑-b · DOM 0 = 저장·내보내기·복사 안 샘) · pick when(apply.js:66) · 단색 몸 앞 · 색 2 = part-color 칸 0-0 = vb-g1-hex(color:0-0 vb-g0-hex 와 같은 꼴 · e5 «줄 통째 비율 잃음» 고침 · 탑 blk54 fix73) */
 const VB69M_MULTI = { ...VB69, blocks: ['69m'], block: '69m', when: (b) => b._dstdVecMulti === true, sec: { ...VB69.sec, fill: { 'color-top:0-0': 'vb-g0-hex', 'color-top:end': '.ui-fill:has([id="vb-g0-hex"]) [id="vb-fill-eye"]', 'color-top:end2': '.ui-fill:has([id="vb-g0-hex"]) [id="vb-fill-remove"]', 'part-color:0-0': 'vb-g1-hex', 'part-color:end': '.ui-fill:has([id="vb-g1-hex"]) [id="vb-fill-eye"]', 'part-color:end2': '.ui-fill:has([id="vb-g1-hex"]) [id="vb-fill-remove"]' } } };   /* 무리마다 같은 id vb-fill-eye·-remove(prop-vector.js:25 prefix 같음) → 제 색 칸 든 .ui-fill 안 */
@@ -177,7 +177,7 @@ export default {
     {
       sel: '.icon-block', blocks: ['21'], p: 'icn', compDoc: 'section-component-21@main',
       sec: {
-        content: { 'icn-replace-btn:0-0': 'icn-replace-btn', 'icn-replace-btn:0-1': ['icn-svg-file-btn', 'icn-svg-file-input'] },   /* 시안 @dev36 한 줄 Replace|Image file(prop-iconify.js:77-81) · icn-name-label = 받을 칸 없음(대성 표) */
+        content: { 'icn-replace-btn': ['icn-name-label', 'icn-replace-btn', 'icn-svg-file-btn', 'icn-svg-file-input'] },   /* 시안 줄 «No icon · Replace · Image file» = 앱 한 줄(prop-iconify.js:75-81) → 줄째(대성 promo-bridge-lost-2 42e0141c) */
         'special:Library': {
           'icn-preset-cat:0-0': 'icn-preset-cat', 'icn-preset-cat:0-1': 'icn-preset-new-cat-btn' /* mol-select-btn ＋ 칸 */, 'icn-preset-newcat-input': 'icn-preset-newcat-row',
           'icn-preset-grid:0-0': 'icn-preset-grid', 'icn-preset-save-btn:0-0': 'icn-preset-save-btn', 'icn-preset-save-input': 'icn-preset-save-row',
