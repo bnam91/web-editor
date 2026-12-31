@@ -43,7 +43,7 @@ test('Y 06 태그 높이 이름표 켬 «Tag height» · 끔 «태그 높이» (
   expect(off.Y4, 'Y4 끔 태그 좌우 = «태그 좌우»').toBe('태그 좌우');
   for (const [k, r] of Object.entries({ '켬(부팅 그대로)': on1, '끔→켬': on2 })) {
     expect.soft(r.rid, `[전제] Y1 ${k} 칸이 표준 줄 안(data-rid)`).toBe('label-pill-height-number');
-    expect.soft(r.Y1s, `Y1 ${k} 보이는 이름 = 표준 줄 카탈로그 짧은 글 «Tag H»(A 이미 영어 · 지킴 · v2)`).toBe('Tag H');
+    expect.soft(r.Y1s, `Y1 ${k} 보이는 이름 = 표준 줄 카탈로그 온 글 «Tag height»(560de45e3 06@main label-pill-height-number full: true · labels en · 지디 270101)`).toBe('Tag height');
     expect.soft(r.Y2, `★Y2 ${k} aria = «Tag height»`).toBe('Tag height');
     expect.soft(r.Y3 ?? '', `★Y3 ${k} 끌기 title 에 «Tag height»`).toContain('Tag height');
     expect.soft(r.Y3 ?? '', `★Y3 ${k} 끌기 title 에 한글 «태그 높이» 0`).not.toContain('태그 높이');
