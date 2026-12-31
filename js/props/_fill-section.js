@@ -116,7 +116,7 @@ export function wireFillSection({ prefix, adapter }) {
     const on = eye.getAttribute('aria-pressed') !== 'true';
     adapter.hide(on);
     eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? 'Show' : 'Hide');   // S1 덧(지디 XREVIEW-QA-S1): 눈 aria 영어 eye.innerHTML = on ? EYE_OFF : EYE;
-    const lay = eye.closest('.ui-fill-layer'); if (on) lay?.setAttribute('data-hidden', '1'); else lay?.removeAttribute('data-hidden');
+    const lay = eye.closest('.ui-fill-layer') || eye.closest('.prop-std [data-rid]'); if (on) lay?.setAttribute('data-hidden', '1'); else lay?.removeAttribute('data-hidden');
     adapter.commit?.();
   });
   else if (eye) {
