@@ -266,7 +266,7 @@ export function showShapeProperties(block) {
           ${colorFieldHTML({ idPrefix: 'shape-ellipse-c' + i, hex: ellColors[i] || (/gradient/.test(rawColor) ? color : rawColor) })}
         </div>`).join('')}
         <div class="prop-row" style="margin-top:8px;">
-          <button type="button" class="prop-btn" id="shape-ellipse-colors-reset" style="width:100%;">개별 색 지우기</button>
+          <button type="button" class="prop-btn" id="shape-ellipse-colors-reset" style="width:100%;">${window.dstdApply?.FAMILY?.shape ? 'Clear circle colors' : '개별 색 지우기'}</button>
         </div>` : ''}
       </div>` : ''}
       ${shapeType === 'star' ? `
@@ -291,8 +291,8 @@ export function showShapeProperties(block) {
         ${colorFieldHTML({ idPrefix: 'shape-star-one', hex: starSelColors[starSel] || (block.dataset.shapeColor || '#cccccc') })}
       </div>
       <div class="prop-row" style="gap:6px;">
-        <button type="button" class="prop-btn" id="shape-star-one-reset">이 별 색 지우기</button>
-        <button type="button" class="prop-btn" id="shape-star-one-done">개별 선택 끝내기</button>
+        <button type="button" class="prop-btn" id="shape-star-one-reset">${window.dstdApply?.FAMILY?.shape ? 'Clear star color' : '이 별 색 지우기'}</button>
+        <button type="button" class="prop-btn" id="shape-star-one-done">${window.dstdApply?.FAMILY?.shape ? 'Finish' : '개별 선택 끝내기'}</button>
       </div>` : ''}
       ` : ''}`, { headTools: isRedact || isLineish ? '' : fillHeadToolsHTML({ prefix: 'shape-fill', on: fillOn, ...(isPolyStd ? { std: true, offToggle: true } : {}), ...(window.dstdApply?.FAMILY?.shape ? { dstd: true } : {}) }), ...(isPolyStd ? { std: true } : {}) }),   // 표준 Fill(F1) — 칠 없음 = shapeColor 'transparent'(지디 261124 (ㄱ)) · 그땐 머리 ＋만
       /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2 · js/props/_stroke-section.js) — 첫 소비자. 위치 = «칸만 + 막힘»(§4c ②③):
