@@ -18,6 +18,10 @@ T·대본 = jihye-탑-h(이 md5 받은 뒤 · A 덤프 먼저) · 판정 = f8
 |---|---|---|---|---|
 | N2 | 41 인증서 · 스택(mode stack 로 넣음 = 41s `addCertBlock({ mode: 'stack' })` · 새 cert 기본은 격자 cert-block.js:37 · 격자면 Size 절 비어 칸 없음 :70) | Size `#crt-sheetw-number` 이름 | 용지 크기 — prop-cert.js:71 | Sheet size |
 | N3 | 41 · 스택 | Layout `#crt-jitter-number` 이름 | 흩뿌림 — :78 | Scatter |
+| N2a | 41 · 스택 | `#crt-sheetw-number` aria-label | 용지 크기 — _layout-section.js:191 `aria-label="${label}"`(label = prop-cert.js:71) · A 41s 덤프 68e574cb | Sheet size |
+| N2b | 41 · 스택 | `#crt-sheetw-number-scrub` title(끌기) | 용지 크기 · drag to change — _layout-section.js:191 `title="${label} · drag to change"` | Sheet size · drag to change |
+| N3a | 41 · 스택 | `#crt-jitter-number` aria-label | 흩뿌림 — :191(label = prop-cert.js:78) | Scatter |
+| N3b | 41 · 스택 | `#crt-jitter-number-scrub` title(끌기) | 흩뿌림 · drag to change — :191 | Scatter · drag to change |
 | N4 | 41 · 스택 | `#crt-reshuffle` 단추 글 | 다시 섞기 — :79 | Reroll |
 | N4t | 41 · 스택 | `#crt-reshuffle` title | 흩뿌림이 0 보다 클 때 다른 배치로 — :79 | Reroll to a different arrangement when Scatter is above 0 |
 
@@ -57,9 +61,10 @@ T·대본 = jihye-탑-h(이 md5 받은 뒤 · A 덤프 먼저) · 판정 = f8
 | G8 (옛 N7) | 58 목업 · 같음 | 켬 «Section» 그대로 · 한글 0 |
 
 ## 셈
-- 빨 기대 = N2~N4 · N4t = 4 + R1~R6 = 6 + P1~P4 = 4 → 14(앞 18 − 바탕 초 넷) · N2~N4t 자리 = 41s 다시 덤프 뒤 고정(거기서 바탕 초면 또 지킴 옮김 + 털어놓음).
+- 빨 기대 = N2~N4 · N4t = 4 + N2a·N2b·N3a·N3b = 4 + R1~R6 = 6 + P1~P4 = 4 → 18(앞 18 − 바탕 초 넷 + 41s aria·끌기 넷) · N2~N4t 자리 = 41s 다시 덤프 뒤 고정(거기서 바탕 초면 또 지킴 옮김 + 털어놓음).
 - 기대 밖(알림만 · 안 넣음): 35 :185 «제목 색» · 41 빈 장 «제목 N·설명 한 줄»(블럭 데이터) · 목업 토스트(패널 밖).
 - 털어놓음: R1~R6 = 지디 261231 ② 로 B 전 덧(앞 md5 944ce045 갈음 · A 덤프 안 봄 · 고친 손 안 봄).
 - 털어놓음: P1~P3 = 지디 261231 덧 셋으로 B 전 덧(앞 md5 6ccd0981 · 944ce045 갈음 · A 덤프 안 봄 · 고친 손 안 봄).
 - 털어놓음: P4 = 지디 261231 «하나 더» 로 B 전 덧(앞 md5 beb299cb 갈음 · A 덤프 안 봄 · 고친 손 안 봄).
 - 털어놓음: A 덤프 ko4-D-out-7c4c0d68d-jh 5005cbdb(탑-h 읽음) 뒤 갈음 — N1·N5·N6·N7 = A 켬 이미 한글 0(법 3) → 지킴 G5~G8 · N1 은 A 글 «Title size» 가 대성 «Title» 과 달라도 앱 글 이김 · 41 장면 «스택(기본)» 틀림(기본 = 격자) → «mode stack 로 넣음» 바로잡음 · R1~R6·P1~P4 = A 켬 한글 빨 확인(R 은 패널 DOM 안 숨은 단추 title · 73n 만 보임) · 고친 손 안 봄 · B 전(앞 md5 dcbbf4a3 갈음).
+- 털어놓음: N2a·N2b·N3a·N3b = 지디 261231 «41s 한글 aria·title 넣음» 으로 B 전 덧 · 낱말 = 대성 «Sheet size»·«Scatter»·«… · drag to change» 글자째(카탈로그 lbl-sheet-size·lbl-scatter) · A 값 = 41s 덤프 68e574cb ko 목록 · 고친 손 안 봄(앞 md5 ef6fc203 갈음 · T 59eeb0452 판 보류).

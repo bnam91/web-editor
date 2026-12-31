@@ -6,7 +6,7 @@
  * 덧(지디 판 2): 41 모드·배치·대상(#crt-mode·#crt-preset·#crt-fx-target) · 67 타입(#grad-style) 이 켬에서 «보이는 한글»로 남는지 = 같은 probe 로 덤프
  * 난수 고정 = 카드 T 8eca9379c 꼴(mulberry32 · 씨 0x5eed0916 · addInitScript) · 끔 두 판(r1·r2) = 따로 시험(c62 1369801c2 교훈: 한 page 두 부팅 = 저장 문서 다시 읽음)
  * 기대 갈음 = 탑-ial beb299cb(944ce045 갈음 · 스티커 R1~R6 · 도형 P1~P3 덧 · 빨 17)
- * ★단언 판(A 덤프 ko4-D-out-7c4c0d68d-jh 5005cbdb · 41s ko4-D-out-6c0450e32-jh 68e574cb 뒤): 기대 ef6fc203(N1·N5·N6·N7 → 지킴 G5~G8 · 41 → 41s 스택 · 빨 14) · 끔 고정본 fixtures/ko4/off-A.json = 41s 덤프 off-r1.json 바이트 그대로(dec2c9db · r1 = r2)
+ * ★단언 판(A 덤프 ko4-D-out-7c4c0d68d-jh 5005cbdb · 41s ko4-D-out-6c0450e32-jh 68e574cb 뒤): 기대 df40cb3e(N1·N5·N6·N7 → 지킴 G5~G8 · 41 → 41s 스택 · 41s aria·끌기 title N2a·N2b·N3a·N3b 덧 · 빨 18) · 끔 고정본 fixtures/ko4/off-A.json = 41s 덤프 off-r1.json 바이트 그대로(dec2c9db · r1 = r2)
  * KO4_MODE=D KO4_OUT=<폴더> = 덤프만 · 없음 = 단언 판 */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path');
@@ -18,7 +18,7 @@ const HAN = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 const RAND_SEED = 0x5eed0916;
 const crypto = require('crypto');
 const DIR = path.join(__dirname, 'fixtures', 'ko4');
-const EXP = path.join(DIR, 'ko4-name-red-expect-ial.md'), EXP_MD5 = 'ef6fc203';
+const EXP = path.join(DIR, 'ko4-name-red-expect-ial.md'), EXP_MD5 = 'df40cb3e';
 const OFF = path.join(DIR, 'off-A.json');
 /* 기대 줄(ial ef6fc203 표 글자째 · [장면, 탭|star, 칸 id, 잴 것, 켬 기대, 줄, 빨|지킴]) · 자리 = A 켬 덤프에서 그 글이 보인 탭(스티커 − 는 숨은 DOM title)
    잴 것: row = 그 칸 옛 .prop-row 안 보이는 제 글 | std = 그 칸 표준 줄 [data-rid] 안 보이는 제 글 | text = 단추 글 | title | aria | has = 그 탭 보이는 글에 있음 */
@@ -26,6 +26,10 @@ const SH = "The fill is the sticker's shape — it can't be removed yet", HL = "
 const ROWS = [
   ['41s', 'design', 'crt-sheetw-number', 'row', 'Sheet size', 'N2', '빨'],
   ['41s', 'design', 'crt-jitter-number', 'row', 'Scatter', 'N3', '빨'],
+  ['41s', 'design', 'crt-sheetw-number', 'aria', 'Sheet size', 'N2a', '빨'],   // 지디 261231 «41s 한글 aria·title 넣음» · 기대 df40cb3e
+  ['41s', 'design', 'crt-sheetw-number-scrub', 'title', 'Sheet size · drag to change', 'N2b', '빨'],
+  ['41s', 'design', 'crt-jitter-number', 'aria', 'Scatter', 'N3a', '빨'],
+  ['41s', 'design', 'crt-jitter-number-scrub', 'title', 'Scatter · drag to change', 'N3b', '빨'],
   ['41s', 'design', 'crt-reshuffle', 'text', 'Reroll', 'N4', '빨'],
   ['41s', 'design', 'crt-reshuffle', 'title', 'Reroll to a different arrangement when Scatter is above 0', 'N4t', '빨'],
   ['61', 'design', 'stk-icon-fill-remove', 'title', "Can't remove yet — the icon would disappear", 'R1', '빨'],
@@ -62,7 +66,7 @@ const SC = {
   '35': ['return window.addStepBlock({})', 'step-block', 'card', ['stb-title-size-number']],
   '41': ['return window.addCertBlock({})', 'cert-block', 'card', ['crt-sheetw-number', 'crt-jitter-number', 'crt-reshuffle', 'crt-mode', 'crt-preset', 'crt-fx-target']],
   /* ★A 덤프(7c4c0d68d) 뒤 덧: 새 cert 기본 = 격자(cert-block.js:37 현빈 261114) → 스택 칸(N2~N4t · 배치 #crt-preset) 없음 → 스택 장면 41s = addCertBlock({ mode: 'stack' }) · 41(격자)은 모드·대상 잼으로 남김 */
-  '41s': ["return window.addCertBlock({ mode: 'stack' })", 'cert-block', 'card', ['crt-sheetw-number', 'crt-jitter-number', 'crt-reshuffle', 'crt-mode', 'crt-preset', 'crt-fx-target']],
+  '41s': ["return window.addCertBlock({ mode: 'stack' })", 'cert-block', 'card', ['crt-sheetw-number', 'crt-jitter-number', 'crt-reshuffle', 'crt-mode', 'crt-preset', 'crt-fx-target', 'crt-sheetw-number-scrub', 'crt-jitter-number-scrub']],   // 끌기 손잡이 #<칸>-scrub title(_layout-section.js:191 · 지디 261231 N2a·N3a)
   '67': ['return window.addGradientBlock({})', 'gradient-block', 'asset', ['grad-dir-row', 'grad-direction', 'grad-style']],
   '57': ["return window.addMockupBlock({ deviceKey: 'iphone' })", 'mockup-block', 'asset', ['mkp-sec-id-input']],
   '58': ["return window.addMockupBlock({ deviceKey: 'macbook' })", 'mockup-block', 'asset', ['mkp-sec-id-input']],
