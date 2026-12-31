@@ -916,9 +916,22 @@ function judgeSec(sec, n, b, r, A = SEC_ALLOW) {
 }
 /* ★줄마다 조각(지디 261217 · f5 · 머지 겹침 0 — 옛 «끝에 LOST_ALLOW[n] = [...] 한 줄 대입»을 줄마다 같은 자리에 덧대 merge 가 늘 부딪쳤다)
    새 줄 = tests/dom/_c7-allow.d/<차례 두 자리>-<번호>-<블럭>.js 파일 하나(차례 = 들어온 순 · 같은 블럭 목록 안 차례를 지킴): module.exports = { lost: { '<블럭>': [[옛 id, 까닭], …] } } · 파일 이름 순으로 그 블럭 목록 «뒤에» 덧 · 이 파일 손 0 */
-const _fsA = require('fs'), _pathA = require('path'), _DA = _pathA.join(__dirname, '_c7-allow.d');
+const _fsA = require('fs'), _pathA = require('path'), _DA = _pathA.join(__dirname, '_c7-allow.d'); const ON_ROWS = [];
 for (const f of (_fsA.existsSync(_DA) ? _fsA.readdirSync(_DA).filter((x) => x.endsWith('.js')).sort() : [])) {
-  const { lost = {} } = require(_pathA.join(_DA, f));
+  const { lost = {}, on = {} } = require(_pathA.join(_DA, f));
   for (const [n, rows] of Object.entries(lost)) LOST_ALLOW[n] = [...(LOST_ALLOW[n] || []), ...rows];
+  for (const [n, o] of Object.entries(on)) ON_ROWS.push([n, o]);
 }
-module.exports = { ALLOW, LOST_ALLOW, judgeOne, judgeAll, lostBad, SEC_ALLOW, judgeSec };
+/* ★머리 빨 ⑤(탑 261231 · 지디 조건 «줄마다 의도된 동작 근거») — 조각 on: { '<블럭>': { added: [[칸 id, 근거]…], labelsRemoved: [[라벨, 근거]…] } } = dstd 깃발 켬 L6 에서만 그 블럭 ALLOW 에 덧(끔 = ALLOW 그대로) · 근거 빈 줄 = 안 넣음 · 판정은 그대로 «꼭 그 집합» */
+function _onAllow() {
+  const A = JSON.parse(JSON.stringify(ALLOW));
+  for (const [n, o] of ON_ROWS) {
+    const e = A[n]; if (!e) continue;
+    const ok = (rows = []) => rows.filter(([x, why]) => x && String(why || '').trim()).map(([x]) => x);
+    e.added = [...e.added, ...ok(o.added)];
+    e.labelsRemoved = [...e.labelsRemoved, ...ok(o.labelsRemoved)].sort();
+  }
+  return A;
+}
+const ON_ALLOW = _onAllow();
+module.exports = { ALLOW, ON_ALLOW, LOST_ALLOW, judgeOne, judgeAll, lostBad, SEC_ALLOW, judgeSec };
