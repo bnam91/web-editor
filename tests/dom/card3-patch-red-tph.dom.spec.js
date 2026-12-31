@@ -172,7 +172,8 @@ test('OFF card 끔 — 50·50c·54·54i·43 패널 HTML 바이트 = A 덤프 고
   for (const k of Object.keys(want)) for (const t of Object.keys(want[k])) {
     const g = got[k]?.[t] ?? '', w = want[k][t]; if (g === w) continue;
     let i = 0; const gs = String(g), ws = String(w); while (i < gs.length && i < ws.length && gs[i] === ws[i]) i++;
-    console.log(`[끔 다름] ${k}/${t} 첫 다른 자리 ${i}\n  got : ${JSON.stringify(gs.slice(Math.max(0, i - 80), i + 80))}\n  want: ${JSON.stringify(ws.slice(Math.max(0, i - 80), i + 80))}`);
+    const lineAt = (s) => { let n = 0; for (const ln of s.split('\n')) { if (i <= n + ln.length) return ln; n += ln.length + 1; } return ''; };   // 첫 다른 자리 i 가 든 줄(고정 창 0 · 지디 W1)
+    console.log(`[끔 다름] ${k}/${t} 첫 다른 자리 ${i}\n  got : ${JSON.stringify(lineAt(gs))}\n  want: ${JSON.stringify(lineAt(ws))}`);
     diff.push(`${k}/${t} 길이 ${gs.length} ≠ ${ws.length}`);
   }
   expect(diff, '끔 패널 바이트 다름(끔 바이트 0 어김)').toEqual([]);
