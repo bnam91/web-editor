@@ -90,38 +90,43 @@ scenes(test, R);
 /* 양성 대조 — 허용 목록이 «진짜 밖 바뀜»을 잡는지(목록 밖 한 칸 심은 사본 빨 · 안 심은 R 은 허용 안에서 0) */
 test('[양성] 허용 목록 밖 바뀜 하나 심으면 잡힌다 · 목록 밖 블럭의 공백 한 칸도 잡힌다', async () => {
   const B = base(), skip = ['12', ...ASSET, ...SHAPE, '69'];
-  expect(judgeAll(R, B, NN, skip), '대조: 심기 전 = 허용 안').toEqual([]);
+  /* ★[판정] 과 같은 허용 고리(지디 270101 · imac-탑-b-빨) — 켬 장면이면 ON_ALLOW(_c7-allow.d 다 실림) + dstdKeep · 끔이면 ALLOW · 옛 꼴은 늘 끔 ALLOW 로 셈 = 켬 장면 대조 39 줄 빨(four20) · 단언·심는 바뀜 글자째 그대로 */
+  const AL = dstdOn(R) ? ON_ALLOW : ALLOW;
+  /* ★f8 자(지디 270101 갈음): 대조 = «심기 전 0» 대신 fresh = 심은 뒤 빨 − 심기 전 빨 · 심은 줄이 fresh 에 서야 초 · 머리에 남은 빨(L7 19 등)과 무관 · 단언 뜻·심는 바뀜 그대로 */
+  const J = (X, A = AL) => dstdKeep(judgeAll(X, B, NN, skip, A), R), preJ = J(R), fresh = (X, A) => J(X, A).filter((l) => !preJ.includes(l));
+  const LB = (X) => dstdKeep(lostBad(lostIds(X, B, NN)), R), preL = LB(R), freshL = (X) => LB(X).filter((l) => !preL.includes(l));
+  console.log(`[양성] 심기 전 빨 L6 ${preJ.length} · L7 ${preL.length}`, JSON.stringify(preL));
+  expect(fresh(R), '대조: 심기 전 = 허용 안').toEqual([]);
   const R2 = JSON.parse(JSON.stringify(R)); R2['31'].sec.layout = R2['31'].sec.layout.replace('</div>', '<i id="zz-plant"></i></div>');
-  expect(judgeAll(R2, B, NN, skip).join('|'), '심은 칸 id 가 잡힘').toContain('zz-plant');
+  expect(fresh(R2).join('|'), '심은 칸 id 가 잡힘').toContain('zz-plant');
   const R3 = JSON.parse(JSON.stringify(R)); R3['33'].sec.layout = (R3['33'].sec.layout || '') + ' ';
-  expect(judgeAll(R3, B, NN, skip).join('|'), '목록 밖 블럭 33 의 바이트 바뀜이 잡힘').toContain('33:');
+  expect(fresh(R3).join('|'), '목록 밖 블럭 33 의 바이트 바뀜이 잡힘').toContain('33:');
   /* ★0.9.14.1 G1(cf09badea) 양성(탑·지디 L6 판) — L6 허용(ALLOW.removed)은 «Layout 조각 글» 단계에만 · L7(LOST_ALLOW · 패널 전체)엔 0 → 정렬 id 일곱 각각 28 패널에서 빼면 L7 빨 7/7 */
   for (const id of ['ss-align-group', 'ss-align-left', 'ss-align-hcenter', 'ss-align-right', 'ss-align-top', 'ss-align-vcenter', 'ss-align-bottom']) {
     const RG1 = JSON.parse(JSON.stringify(R)); RG1['28'].ids = RG1['28'].ids.filter((x) => x !== id);
-    const got = lostBad(lostIds(RG1, B, NN));
+    const got = freshL(RG1);
     console.log(`G1-L7 ${id} → ${JSON.stringify(got)}`);
     expect.soft(got, `L7 = 28 에서 ${id} 뺀 것을 잡음`).toContain(`28:${id}`);
   }
-  expect(lostBad(lostIds(R, B, NN)), '대조: 안 뺀 R = L7 사라짐 0').toEqual([]);
-  const lostNow = lostIds(R, B, NN);
-  expect(lostBad(lostNow), '대조: 심기 전 사라진 id = 허용 안').toEqual([]);
+  expect(freshL(R), '대조: 안 뺀 R = L7 사라짐 0').toEqual([]);
+  expect(freshL(R), '대조: 심기 전 사라진 id = 허용 안').toEqual([]);
   const R5 = JSON.parse(JSON.stringify(R)); R5['31'].ids = R5['31'].ids.slice(1);
-  expect(lostBad(lostIds(R5, B, NN)).join('|'), '허용 밖 사라진 id 는 잡힘').toContain('31:');
+  expect(freshL(R5).join('|'), '허용 밖 사라진 id 는 잡힘').toContain('31:');
   /* ★c7 #5 양성대조(지디 261213) — 허용 갈음(subs) 칸의 글을 «승인 밖» 글로 바꾼 사본 = 빨 · 허용 줄 없는 칸 title 하나 바꾼 사본 = 빨 */
   const R6 = JSON.parse(JSON.stringify(R)); R6['31'].sec.layout = R6['31'].sec.layout.replace('title="Gap · drag to change"', 'title="Gap · zz"');
   expect(R6['31'].sec.layout, '전제: 31 에 바꿀 글 있음').toContain('title="Gap · zz"');
-  expect(judgeAll(R6, B, NN, skip).join('|'), '허용 갈음 칸의 승인 밖 글이 잡힘').toContain('31:');
+  expect(fresh(R6).join('|'), '허용 갈음 칸의 승인 밖 글이 잡힘').toContain('31:');
   const R7 = JSON.parse(JSON.stringify(R)); R7['44'].sec.layout = R7['44'].sec.layout.replace(/(<span[^>]*class="prop-label"[^>]*>)([^<]+)/, '$1$2 zz');
   expect(R7['44'].sec.layout, '전제: 44 라벨 바꿈').not.toBe(R['44'].sec.layout);
-  expect(judgeAll(R7, B, NN, skip).join('|'), '허용 줄 밖 라벨 바뀜(44)이 잡힘').toContain('44:');
+  expect(fresh(R7).join('|'), '허용 줄 밖 라벨 바뀜(44)이 잡힘').toContain('44:');
   const R4 = JSON.parse(JSON.stringify(R)); R4['09'].sec.layout = R4['09'].sec.layout.replace(/data-order="[^"]*"/, 'data-order="itext"');
-  expect(judgeAll(R4, B, NN, skip).join('|'), '허용된 블럭이라도 허용 값 밖(09 data-order)은 잡힘').toContain('09:');
+  expect(fresh(R4).join('|'), '허용된 블럭이라도 허용 값 밖(09 data-order)은 잡힘').toContain('09:');
   /* ★심플카드 texts 양성대조(f4 · s0pos b821793ff) — 허용 글 자리(31 Above)에 승인 밖 글 = 빨 · 바탕에 없는 옛 글을 허용 줄에 둔 목록 = 빨(자리 0곳) */
   const R8 = JSON.parse(JSON.stringify(R)); R8['31'].sec.layout = R8['31'].sec.layout.replace('title="Above"', 'title="Above zz"');
   expect(R8['31'].sec.layout, '전제: 31 에 Above 글 있음').toContain('title="Above zz"');
-  expect(judgeAll(R8, B, NN, skip).join('|'), '허용 글 자리의 승인 밖 글이 잡힘').toContain('31:');
-  const A9 = { ...ALLOW, '31': { ...ALLOW['31'], texts: [...ALLOW['31'].texts, ['zz-not-in-base', 'zz', 'f4 대조']] } };
-  expect(judgeAll(R, B, NN, skip, A9).join('|'), '바탕에 없는 허용 글 = 빨(자리 0곳)').toContain('31: 허용 글 갈음 자리 0곳');
+  expect(fresh(R8).join('|'), '허용 글 자리의 승인 밖 글이 잡힘').toContain('31:');
+  const A9 = { ...AL, '31': { ...AL['31'], texts: [...AL['31'].texts, ['zz-not-in-base', 'zz', 'f4 대조']] } };
+  expect(fresh(R, A9).join('|'), '바탕에 없는 허용 글 = 빨(자리 0곳)').toContain('31: 허용 글 갈음 자리 0곳');
   /* 지디 261223 판 ⓒ 양성대조 — 켬 꼴 R 에서 허용 파일 줄 하나 = 그 줄만 걷힘 · 근거 칸 빈 줄은 읽을 때 버려짐 · 끔 꼴 R 은 걷힘 0 */
   const ON = { zz: { sec: { layout: '<div data-std-doc="section-layout@main"></div>' } } }, OFF = { zz: { sec: { layout: '<div></div>' } } };
   const LINES = ['33: 사라진 칸 id ["zz-a"] ≠ 허용 []', '33: 새 칸 id ["zz-b"] ≠ 허용 []', '33:zz-a'];
