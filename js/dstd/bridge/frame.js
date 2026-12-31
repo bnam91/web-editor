@@ -84,7 +84,7 @@ const NG_COMP = {
     'ss-grid-ratio:0-0': ['ss-grid-ratio', 'ss-grid-ratio-reset'], 'ss-grid-rowh-0:0-0': [0, 1, 2, 3, 4, 5, 6, 7].map((r) => `ss-grid-rowh-${r}`),   /* 앱 :461 한 줄 «Row height» + 행마다 칸(FRAME_GRID_MAX 8 · 없는 id 는 lives 가 거름) · rowh-1 따로 줄 DROP(지디 261227 판 B) */
   },
   /* 절 나눔 묶음2(지디 261227 ⓓ · 문서 001f437) — 칸 선 = CTGTB4 제 절 special:Cell Lines */
-  'special:Cell Lines': Object.fromEntries(['box-w', 'box-color', 'box-style', 'col-inset', 'outer-s0', 'col-w', 'row-w', 'outer-w', 'outer-style', 'col-span', 'row-span', 'row-inset', 'outer-s1', 'outer-s2', 'outer-s3', 'col-color', 'row-color', 'outer-color'].map((k) => [`ss-gl-${k}:0-0`, `ss-gl-${k}`])),
+  'special:Cell Lines': Object.fromEntries(['box-w', 'box-color', 'box-style', 'col-inset', 'outer-s0', 'col-w', 'row-w', 'outer-w', 'outer-style', 'col-span', 'row-span', 'row-inset', 'outer-s1', 'outer-s2', 'outer-s3', 'col-color', 'row-color', 'outer-color'].map((k) => [`ss-gl-${k}:0-0`, /^outer-s\d$/.test(k) ? `[style]:has(> [id="ss-gl-${k}"])` : `ss-gl-${k}`])),   /* 승격 다리 덧(Cell Lines 이름표 · 지디 막음 판) — 면 체크 넷 = 앱 <label>(class 0)<input id>Top</label> → 칸 열쇠가 input 만 옮겨 Top·Right·Bottom·Left 글이 떨어짐(apply.js:174 칸 비움 · WRAP :74 에 .ui-check 아님) → 라벨째(prop-frame.js:429) */
   ...BG_COMP,
 };
 const NG_COMPX = {}; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — 줄 넷 걷음과 같이 그 까닭 걷음 */   /* 9 줄 stateWhy(지디 261227 · 빈 줄 숨김 판 · e5 닫힘 state) */
