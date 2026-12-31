@@ -19,6 +19,8 @@ const RAND_SEED = 0x5eed0916;
 const SC = {
   '35': ['return window.addStepBlock({})', 'step-block', 'card', ['stb-title-size-number']],
   '41': ['return window.addCertBlock({})', 'cert-block', 'card', ['crt-sheetw-number', 'crt-jitter-number', 'crt-reshuffle', 'crt-mode', 'crt-preset', 'crt-fx-target']],
+  /* ★A 덤프(7c4c0d68d) 뒤 덧: 새 cert 기본 = 격자(cert-block.js:37 현빈 261114) → 스택 칸(N2~N4t · 배치 #crt-preset) 없음 → 스택 장면 41s = addCertBlock({ mode: 'stack' }) · 41(격자)은 모드·대상 잼으로 남김 */
+  '41s': ["return window.addCertBlock({ mode: 'stack' })", 'cert-block', 'card', ['crt-sheetw-number', 'crt-jitter-number', 'crt-reshuffle', 'crt-mode', 'crt-preset', 'crt-fx-target']],
   '67': ['return window.addGradientBlock({})', 'gradient-block', 'asset', ['grad-dir-row', 'grad-direction', 'grad-style']],
   '57': ["return window.addMockupBlock({ deviceKey: 'iphone' })", 'mockup-block', 'asset', ['mkp-sec-id-input']],
   '58': ["return window.addMockupBlock({ deviceKey: 'macbook' })", 'mockup-block', 'asset', ['mkp-sec-id-input']],
@@ -147,7 +149,7 @@ for (const k of Object.keys(SC)) {
         const r = await starRead(page, id, ids); star[lab] = { modeOk: r.modeOk, f: r.f, ko: ko(r.f) };
       }
     }
-    const data = await page.evaluate((i) => { const d = document.getElementById(i).dataset; return { shapeType: d.shapeType || '', ellipseCount: d.ellipseCount || '', starCount: d.starCount || '', shape: d.shape || '', count: d.count || '', countShape: d.countShape || '', device: d.device || '' }; }, id);
+    const data = await page.evaluate((i) => { const d = document.getElementById(i).dataset; return { mode: d.mode || '', shapeType: d.shapeType || '', ellipseCount: d.ellipseCount || '', starCount: d.starCount || '', shape: d.shape || '', count: d.count || '', countShape: d.countShape || '', device: d.device || '' }; }, id);
     dump(`on-${k}`, { id, data, star, errs, family: await page.evaluate(() => ({ ...window.dstdApply.FAMILY })), on1, off, on2,
       ko: Object.fromEntries(Object.entries(on1).map(([t, v]) => [t, v && ko(v)])) });
     expect(errs.filter((e) => !/ResizeObserver/.test(e)), `pageerror 0 ${k}`).toEqual([]);
@@ -155,7 +157,7 @@ for (const k of Object.keys(SC)) {
 }
 
 for (const r of ['r1', 'r2']) {
-  test(`OFF-${r} 끔 — 25·27(+고른 별)·35·41·67·57·58·59·61·63·64·73·73n 패널 HTML 덤프(r1·r2 바이트 같아야 고정본)`, async ({ page }) => {
+  test(`OFF-${r} 끔 — 25·27(+고른 별)·35·41·41s·67·57·58·59·61·63·64·73·73n 패널 HTML 덤프(r1·r2 바이트 같아야 고정본)`, async ({ page }) => {
     test.setTimeout(300000);
     const errs = await boot(page);
     const got = await offAll(page);
