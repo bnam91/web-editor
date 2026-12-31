@@ -25,12 +25,12 @@ export default {
      "reference-images:0-0": ["spl-link-count", "spl-collapse-all", "spl-expand-all"]
     },
     /* 75 Layout = 섹션 간격(세로만)·페이지 패딩 슬롯이 Layout 절 안(prop-page.js:348·352 · 옛 «padding 절이라 못 놓음» TODO 낡음) · 지디 261227 고칠 것 198 (a) */
-    "layout": { "gap:0-1": "section-gap-number", "indiv-pad": "{p}-padx-number", "page-padx-asset:0-0": "{p}-padx-asset" },   /* Exclude asset blocks = 75 제 줄(지디 261227 ② · prop-page.js:354) */
+    "layout": { "section-gap-number:0-0": "section-gap-number", "indiv-pad": "{p}-padx-number", "page-padx-asset:0-0": "{p}-padx-asset" },   /* Exclude asset blocks = 75 제 줄(지디 261227 ② · prop-page.js:354) */
     "export": {
      "head:end-0": "{p}-export-toggle",   /* 머리 끝 접기 = Export 폼 여닫이(prop-page.js:414 aria-controls page-export-form · e5 fix73) */
      "format:0-0": "{p}-export-format",
      "format:0-1": "{p}-export-width",
-     "export-section:0-0": "{p}-export-all-btn"
+     "export-all:0-0": "{p}-export-all-btn"
     }
    },
    "exc": {
@@ -42,8 +42,7 @@ export default {
       "dimensions:end": "Not available for this block",
       "exclude-padding:0-0": "Not available for this block",
       "clip-content:0-0": "Not available for this block"
-     },
-     "skip": ["gap:0-0"], "skipWhy": { "gap:0-0": "페이지는 섹션을 세로로만 쌓아요 — 가로 간격 없음(prop-page.js:348 vertical:true)" }
+     }
     }
    }
   },
@@ -52,22 +51,19 @@ export default {
    "p": "msp",
    /* block = 카탈로그 not·endNot 이 먹는 열쇠(없으면 apply.js blkOf 가 비어 안 걸림) */
    "block": "72",
-   /* 정렬·분배 = Position 집(지디 261227 ⓔ Q6 ②) — 앱엔 Position 절 없음 → apply addSec 가 빈 절 지음 · 단추는 Layout 절 안(prop-multisel.js:726-740) · 분배 = 정렬 줄 끝 칸(canDistribute 일 때만 = 상태) */
-   "addSec": ["position"],
    /* 너비·높이 = 자유 배치 갈래만 · 크기 + 적용 = 흐름 갈래만(없는 id 는 lives 가 거름) */
    "sec": {
-    "position": { "alignment:0-0": ".prop-section[data-sec=\"layout\"] .prop-align-group", "alignment:end": ".msp-dist-btn" },
+    /* 정렬·분배 = Layout 절 제 줄(새 시안 layout only 72 · 승격 다리 261231) — 단추 하나 칸 하나 · 흐름 = 가로 셋 · 자유 = 여섯(prop-multisel.js:296-302·:729-731) */
+    "position": { "position:0-0": "{p}-x", "position:0-1": "{p}-y" },
     /* 여럿 고름 Appearance(Opacity) = 표준 모듈 줄(지디 261227 ⓔ10 · 261223 ⑥ skip 거둠 · prop-multisel.js _msOpHTML) */
     "appearance": { "opacity:0-0": "msp-opacity" },
-    "layout": { "dimensions:0-0": "{p}-w", "dimensions:0-1": "{p}-h" },
+    "layout": { "alignment-ms:0-0": ".prop-section[data-sec=\"layout\"] [data-align=\"left\"]", "alignment-ms:0-1": [".prop-section[data-sec=\"layout\"] [data-align=\"center\"]", ".prop-section[data-sec=\"layout\"] [data-align=\"hcenter\"]"], "alignment-ms:0-2": ".prop-section[data-sec=\"layout\"] [data-align=\"right\"]", "alignment-ms-v:0-0": ".prop-section[data-sec=\"layout\"] [data-align=\"top\"]", "alignment-ms-v:0-1": ".prop-section[data-sec=\"layout\"] [data-align=\"vcenter\"]", "alignment-ms-v:0-2": ".prop-section[data-sec=\"layout\"] [data-align=\"bottom\"]", "distribute-ms:0-1": ".msp-dist-btn", "dimensions:0-0": "{p}-w", "dimensions:0-1": "{p}-h", "gap-1:0-0": "{p}-gap" },
+    "fill": { "color-top:0-0": "{p}-fill-hex", "color-top:end": "{p}-fill-eye", "color-top:end2": "{p}-fill-remove" },
     "typography": { "msp-font-size:0-0": ["{p}-font-size", "{p}-font-size-apply"] }   /* 72 Font size 이름표 줄(카탈로그 7d8430d only 72 · 칸 + 적용 단추 그대로) */
    },
    "exc": {
-    /* 옛 라벨(정렬·분배) = 표준 줄 라벨이 대신 · 보관함 */
-    "position": { "stateWhy": { "alignment:end": "간격이 둘 이상일 때만 분배 단추(prop-multisel.js:712 canDistribute · :735)" }, "drop": [".prop-row:has(> .prop-align-group) > .prop-label", ".prop-field-label:has(+ .prop-row .msp-dist-btn)"] },
-    "fill": { "skip": ["*"] },
     /* drop = 늘 막힌 단추만 — 여러 블럭은 비율 사슬이 없음(prop-multisel.js chain blocked) */
-    "layout": { "stateWhy": { "dimensions:0-0": "자유 배치 여럿 고름일 때만 W·H(prop-multisel.js:266 showFreeLayoutMultiSelPanel · :293 msp-w) — 흐름 여럿 고름(:707)은 크기+적용", "dimensions:0-1": "자유 배치 여럿 고름일 때만 W·H(prop-multisel.js:266 · :293 msp-h)" }, "drop": ["{p}-ratio"] },
+    "layout": { "stateWhy": { "distribute-ms:0-1": "간격이 둘 이상일 때만 분배 단추(prop-multisel.js:712 canDistribute · :735) · 가로 분배(0-0)는 앱에 없음", "dimensions:0-0": "자유 배치 여럿 고름일 때만 W·H(prop-multisel.js:266 showFreeLayoutMultiSelPanel · :293 msp-w) — 흐름 여럿 고름(:707)은 크기+적용", "dimensions:0-1": "자유 배치 여럿 고름일 때만 W·H(prop-multisel.js:266 · :293 msp-h)" }, "drop": ["{p}-ratio"] },
     "typography": {
      /* drop = 늘 막힌 글 정렬 줄 — 여러 고름 일괄 글 정렬 기능 없음(prop-text-template.js typoAlignOffRowHTML) */
      /* + 옛 «폰트 크기 · 텍스트 N개» 라벨(prop-multisel.js:744 · style 없는 첫 field-label) = 표준 줄 이름표와 둘 → 보관함 · 수 N = #msp-font-size title(켬만) · weight-size 줄 = 72 에 없음(카탈로그 7d8430d not 72) → skip 걷음 */
