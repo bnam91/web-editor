@@ -77,10 +77,8 @@ test('S1 Shape — prop-hint = 레거시 모자이크 고지 하나(D11 «보이
   assert.ok(s.includes('id="shape-redact-mosaic-refresh" title="밑 콘텐츠를 찍어 픽셀 모자이크로 가립니다. 옮기거나 크기를 바꾸면 다시 찍습니다 — 안 맞으면 위 버튼. 채우기 색은 무시됩니다."'));
   assert.ok(s.includes('title="도형을 얼굴·주민번호 등 위에 올리면 밑에 깔린 콘텐츠가 실시간으로 흐려집니다. 채우기 색상은 무시됩니다."'));
   assert.ok(s.includes(famTitle(FAM('shape'), 'Only one circle can be used while the mask is on', '가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다.')));
-  /* 27 별 줄 title = 켬·끔 두 갈래 글이 다 소스에(지디 261231 en-kr4 · 끔 = 옛 한글 바이트 그대로 · 켬 = 대성 WORDS 31595655 :483 글자째 · N 자리 = 소스 끼움 ${starSel + 1}) · 줄 닻 id 지킴 */
-  assert.ok(s.includes('id="shape-star-one-row" title="${'), '27 별 줄 닻 = id 뒤 title 끼움');
-  assert.ok(s.includes('${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)'), '27 끔 갈래 = 옛 한글 바이트 그대로');
-  assert.ok(s.includes('Only star ${starSel + 1} changes color — clear it to follow the block color (Esc to finish)'), '27 켬 갈래 = 대성 글자째');
+  /* 27 별 줄 title = 켬·끔 두 갈래를 그 줄 title 속에 한 includes 로 묶음(지디 261231 en-kr4 · f8 꼴 · 깃발 shape · 끔 = 옛 한글 바이트 그대로 · 켬 = 대성 WORDS 31595655 :483 글자째 · N 자리 = 소스 끼움) */
+  assert.ok(s.includes('id="shape-star-one-row" title="${window.dstdApply?.FAMILY?.shape ? `Only star ${starSel + 1} changes color — clear it to follow the block color (Esc to finish)` : `${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)`}"'), '27 별 줄 title = 켬·끔 두 갈래(그 줄 안)');
   assert.ok(!s.includes('shape-ellipse-count-hint') && !s.includes('shape-star-one-hint'));
 });
 
