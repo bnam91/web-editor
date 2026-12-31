@@ -1577,7 +1577,10 @@ export default {
     "note": "#lg-kind-group · js/props/prop-label-group.js:112 · 8910 09#0 kindRow · A · C1 이름표 = 앱 «Text style»(_helpers.js:847) · C2 값 = 앱 끔 덤프 «Tags»",
     "val": {
      "0-0": "Tags"
-    }
+    },
+    "not": [
+     "09"
+    ]
    },
    {
     "mol": "mol-select",
