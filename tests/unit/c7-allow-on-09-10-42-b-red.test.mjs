@@ -4,11 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
 import fs from 'fs';
 import path from 'path';
 
 const require = createRequire(import.meta.url);
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(new URL(import.meta.url))), '..', '..');   // CI16 ②-5(f8 가름): .pathname 대신 fileURLToPath
 const { judgeOne, ON_ALLOW, ALLOW } = require(path.join(ROOT, 'tests', 'dom', '_c7-allow.js'));
 const BASE = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'dom', 'fixtures', 'c7-base.json'), 'utf8'));
 const lay = (n) => BASE[n].sec.layout || '';
