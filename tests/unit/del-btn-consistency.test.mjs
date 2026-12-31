@@ -62,8 +62,10 @@ for (const [file, mark, name] of SITES) {
       assert.equal(body.trim(), '−', `${name}: 안 글자 «−» 하나`);
       /* ★기대 바뀜(s0pos e8513a0e3 · 옛 그리드 패널 낱말 · 지디 15:1x · W8·W9 «title 짧게 Remove + aria 길게 Remove <kind>»): 그리드 줄 − 만 영어 · 나머지 13 자리 «삭제» 그대로 · 단언 수 같음 */
       const EN = mark === 'grd-line-del-btn';
-      assert.match(tag, EN ? /title="Remove"/ : /title="(삭제|\$\{[^"]*'삭제'[^"]*\})"/, `${name}: title ${EN ? '«Remove»' : '«삭제»'}`);
-      assert.match(tag, EN ? /aria-label="Remove row"/ : /aria-label="[^"]*삭제[^"]*"/, `${name}: aria-label ${EN ? '«Remove row»' : '«삭제»'}`);
+      /* ★기대 바뀜(지디 261231 CI D1·D2 GO): 슬라이드 칸 − 만 영어 글자째 «Delete»(prop-slide.js:38) · 넓힘 0 */
+      const SC = mark === 'sld-cell-del';
+      assert.match(tag, EN ? /title="Remove"/ : SC ? /title="\$\{n <= 1 \? 'Only one cell — cannot delete' : 'Delete'\}"/ : /title="(삭제|\$\{[^"]*'삭제'[^"]*\})"/, `${name}: title ${EN ? '«Remove»' : SC ? '«Delete»' : '«삭제»'}`);
+      assert.match(tag, EN ? /aria-label="Remove row"/ : SC ? /aria-label="Delete"/ : /aria-label="[^"]*삭제[^"]*"/, `${name}: aria-label ${EN ? '«Remove row»' : SC ? '«Delete»' : '«삭제»'}`);
       const st = (tag.match(/style="([^"]*)"/) || [, ''])[1];
       assert.doesNotMatch(st, /(^|[;\s])(color|background|border|padding|font-size|width)\s*:/, `${name}: 인라인 꼴 값(${st})`);
     }
@@ -72,7 +74,7 @@ for (const [file, mark, name] of SITES) {
 
 test('D2 막힘 = disabled + 까닭 title(슬라이드 칸)', () => {
   const [[tag]] = btns(rd('js/props/prop-slide.js'), 'sld-cell-del');
-  assert.match(tag, /disabled/); assert.match(tag, /칸이 하나뿐이라 못 뺀다/);
+  assert.match(tag, /disabled/); assert.match(tag, /Only one cell — cannot delete/);   /* 지디 261231 GO · 글자째 */
 });
 
 test('D4 표식 class 낱 규칙 = 꼴 값 0 · hex·--ui-danger 0(꼴은 .prop-icon-btn 한 곳)', () => {
