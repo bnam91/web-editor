@@ -1,7 +1,7 @@
 /* annot-mode-title-en-s0 — 카드 merge 문 · 주석 라벨 모드 단추 title 켬 영어 글자째 두 줄(f8 판 ① · 대성 판 «그대로» · 탑 261231 · s0pos · 앱 0)
  * 낱말 근거 = srv ds-msg/ctab-ty/WORDS-ctab-sticker.md 96ba6658 끝 «덧» 두 줄(annot-label-mode-text title · annot-label-mode-image title)
  * 켬 = 머리 기본 FAMILY · 끔 = apply.js FAMILY 다 false(overlay · 앱 파일 손 0) → 옛 한글 글자째
- * 장면 = annotation-1013 꼴(setup · 펜 메뉴 Annotation → 두 점 → Enter → Esc → selectByLabel = 어노테이션 패널 섬 전제 · card-en-off-nb 에 옮긴 원문 그대로) · 단추 = 같은 묶음 안 data-mode="text"·"image"
+ * 장면 = annotation-1013 꼴(setup · 펜 메뉴 Annotation → 두 점 → Enter → Esc → selectByLabel = 어노테이션 패널 섬 전제 · card-sticker-en-off-nb 에 옮긴 원문 그대로) · 단추 = 같은 묶음 안 data-mode="text"·"image"
  *   ★결과 본 뒤 장면 바꿈(f8 판 261231 · 짐 f42a2a43): 옛 장면 makeAnnotationBlock + showAnnotationProperties 직접 부름 = 켬에서 단추 안 섬(전제 null) → 단언 무변 */
 const fs = require('fs');
 const path = require('path');
@@ -68,6 +68,23 @@ for (const mode of ['on', 'off']) {
     await setup(page);
     const id = await makeAnnotation(page);
     await selectByLabel(page, id);   // 전제 = 골랐고 [data-prop-panel="annotation"] 패널 섬
+    /* ANN_MODE=D CT_OUT=<폴더> = 덤프만(f8 판 261231 ③ · 켬 전제 null 까닭 보기 · 단언 0): 탭마다 #annot-label-mode-group outerHTML · [data-mode] 요소 꼴·부모 */
+    if (process.env.ANN_MODE === 'D') {
+      const look = () => page.evaluate(() => {
+        const P = document.getElementById('panel-right');
+        return { tab: P.querySelector('.prop-panel-tabs [aria-selected="true"]')?.dataset.rpTab ?? null, group: document.getElementById('annot-label-mode-group')?.outerHTML ?? null,
+          modes: [...P.querySelectorAll('[data-mode]')].map((e) => ({ tag: e.tagName, id: e.id, mode: e.dataset.mode, title: e.getAttribute('title'), cls: e.className, pid: e.parentElement?.id || '', pcls: e.parentElement?.className || '', shown: e.getClientRects().length > 0 })) };
+      });
+      const out = [await look()];
+      for (const t of await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-panel-tabs [data-rp-tab]')].map((b) => b.dataset.rpTab))) {
+        await page.click(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`);
+        await expect.poll(() => page.evaluate((x) => document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${x}"]`)?.getAttribute('aria-selected'), t)).toBe('true');
+        out.push(await look());
+      }
+      fs.mkdirSync(process.env.CT_OUT, { recursive: true });
+      fs.writeFileSync(path.join(process.env.CT_OUT, `annot-${mode}.json`), JSON.stringify({ mode, fam, errs, out }, null, 1));
+      return;
+    }
     await expect.poll(() => titles(page), { message: '[전제] 라벨 모드 단추 둘(같은 묶음)' }).not.toBeNull();
     expect(await titles(page), `★${mode} 단추 title`).toEqual(WANT[mode]);
     expect(errs, errs.join(' | ')).toEqual([]);
