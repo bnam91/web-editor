@@ -12,7 +12,7 @@ const { bootApp } = require('./_root-harness.js');
 const MODE = process.env.C3_MODE || 'T';
 const OUT = process.env.C3_OUT || null;
 const DIR = path.join(__dirname, 'fixtures', 'card3');
-const EXP = path.join(DIR, 'card3-patch-red-expect-ial.md'), EXP_MD5 = '5df3eec9';   // 탑-ial 갈음(앞 3cc65174 · A 덤프 뒤 털어놓음 든 판)
+const EXP = path.join(DIR, 'card3-patch-red-expect-ial.md'), EXP_MD5 = 'a6e403db';   // 탑-ial 갈음(앞 3cc65174 · A 덤프 뒤 털어놓음 든 판)
 const OFF = path.join(DIR, 'off-A.json');
 const HAN = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 const RAND_SEED = 0x5eed0916;
