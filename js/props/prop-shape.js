@@ -226,7 +226,7 @@ export function showShapeProperties(block) {
       ${layoutSlotNumberHTML({ id: 'shape-star-round-num', label: 'Point radius', value: starRound, min: ROUND_MIN, max: ROUND_MAX }).replace('<span class="prop-label">Point radius</span>', '<span class="prop-label prop-label--auto" title="Point radius (%)">Point radius</span>').replace('aria-label="Point radius"', 'aria-label="Point radius %"')}${/* g2#20 — «꼭짓점 둥글기 %» 라벨 칸 잘림 72/56 → 짧은 낱말 + title · aria 온 낱말(6a300a8b2 꼴 · 부품 손 0) */ ''}
       ${layoutSlotNumberHTML({ id: 'shape-star-count-num', label: 'Star count', value: starCount, min: STAR_COUNT_MIN, max: STAR_COUNT_MAX })}   <!-- ★C7 ② layout_v1.31·component_v1.6(현빈 13108 L5 · 탑) — 별 «개수» = Design Layout 아니라 Component(이 절 끝) · id·배선·키 그대로 -->
       ` : isEllipse ? `
-      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: 'Count', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다."`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->   <!-- ★C7 ② 같은 줄 — 원 «개수» = Component · id·막힘 title·배선 그대로 -->
+      ${(() => { const row = layoutSlotNumberHTML({ id: 'shape-ellipse-count-num', label: 'Count', value: ellCount, min: ELLIPSE_COUNT_MIN, max: ELLIPSE_COUNT_MAX }); return isRedact ? row.replace('<div class="prop-row ui-lay-slot-num"', `<div class="prop-row ui-lay-slot-num" title="${window.dstdApply?.FAMILY?.shape ? 'Only one circle can be used while the mask is on' : '가림막이 켜져 있으면 원은 1개만 쓸 수 있습니다.'}"`) : row; })()}   <!-- 막힌 까닭 = 갯수 줄 title(옛 prop-hint · B10 · 0.9.14 std2) -->   <!-- ★C7 ② 같은 줄 — 원 «개수» = Component · id·막힘 title·배선 그대로 -->
       ` : ''),   // 표준 블럭 슬롯 숫자(std128-w7 · 별 슬라이더 셋 걷음 · id·키·범위 무변)
       // 별점(평점) 켬·수
       sec('content', shapeType === 'star' ? `
@@ -239,7 +239,7 @@ export function showShapeProperties(block) {
            ★끄면 ★잠금이 ★풀린다(되돌릴 수 있게 · 지디 판정 ⑤). -->
       <div class="prop-row" id="shape-star-rating-row" style="gap:6px;font-size:11px;white-space:nowrap">
         ${checkHTML({ id: 'shape-star-rating-toggle', label: 'Rating', checked: ratingOn, attrs: 'title="Use the stars as a rating — filled and empty stars get their own colors"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
-        <input type="number" class="prop-number" id="shape-star-rating-num" min="${STAR_RATING_MIN}" max="${STAR_RATING_MAX}" value="${starRating ?? STAR_RATING_MAX}" ${ratingOn ? '' : 'readonly aria-disabled="true"'}${ratingOn ? '' : ' title="별점을 켜면 고칠 수 있다"'} style="width:48px">${/* g2#21 — 막힘 까닭 */ ''}
+        <input type="number" class="prop-number" id="shape-star-rating-num" min="${STAR_RATING_MIN}" max="${STAR_RATING_MAX}" value="${starRating ?? STAR_RATING_MAX}" ${ratingOn ? '' : 'readonly aria-disabled="true"'}${ratingOn ? '' : (window.dstdApply?.FAMILY?.shape ? ' title="Turn on Rating to edit"' : ' title="별점을 켜면 고칠 수 있다"')} style="width:48px">${/* g2#21 — 막힘 까닭 */ ''}
         <span id="shape-star-rating-preview" style="color:${ratingOnColor};letter-spacing:1px;${ratingOn ? '' : 'opacity:0.3'}">${starRatingPreview(starRating)}</span>
       </div>` : ''),
       // 플로팅 토글 = Position 절 머리 손잡이(§2-1) · X/Y · 회전
@@ -302,7 +302,7 @@ export function showShapeProperties(block) {
         { fold: std366InScope(block) ? 'open' : undefined   /* 현빈 13540 ⑨ 절 늘 펼침 */, headTools: strokeHeadToolsHTML({ prefix: 'shape-stroke', on: strokeWidth > 0, fold: std366InScope(block) }) }),   // 머리 ＋/− — 없음 = 굵기 0(§4c 없음 열 실측)
       /* 효과 목록(Effects) — ★t13B-05 W4: 원의 옛 «Inner shadow» 토글·세기는 그림자 카드(Inner 줄)로 흡수(현빈 D1) ·
          옛 문서의 dataset.ellipseShadow 는 카드가 «읽기만» 새 꼴로 보이고 고칠 때 배열로 옮긴다(js/effects-shadow.js W4 머리말 · ⛔이 파일은 특정 효과 이름을 안 적는다 = effects-registry A0) */
-      sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${canRedact ? (_fx?.body || '') : (_fx?.body || '').replace(/(id="[^"]*-fx-add"[^>]*?\stitle=")([^"]*)"/, '$1$2 · 블러로 가리기는 사각형·원(1개)만"')}`, { fold: std366InScope(block) ? 'open' : undefined, headTools: _fx?.headTools || '', id: _fx?.id }),   // g2#24 — 같은 도형인데 효과 목록이 다른 까닭 · ★332 ＋ 단추 title
+      sec('effects', `${canRedact ? SHAPE_REDACT_HTML : ''}${canRedact ? (_fx?.body || '') : (_fx?.body || '').replace(/(id="[^"]*-fx-add"[^>]*?\stitle=")([^"]*)"/, `$1$2 · ${window.dstdApply?.FAMILY?.shape ? 'Blur redact works only on a single rectangle or circle' : '블러로 가리기는 사각형·원(1개)만'}"`)}`, { fold: std366InScope(block) ? 'open' : undefined, headTools: _fx?.headTools || '', id: _fx?.id }),   // g2#24 — 같은 도형인데 효과 목록이 다른 까닭 · ★332 ＋ 단추 title
       /* ★0.9.13 77 t13B-04 Offset Path 1차(현빈 261119 ⓑ 일러 꼴 · 지디 261125 R2·R3) — 사각·원(#259 별·다각형 = 제 윤곽) · 거리(±px · 음수 = 안쪽) · 모서리 Round/Miter · «만들기» = 새 도형(원본 무변 · 한 층 아래) · 몸 = js/offset-path.js */
       sec('special', /^(rectangle|ellipse|star|polygon)$/.test(shapeType) && !isRedact ? `
         <div class="prop-row">

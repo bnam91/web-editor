@@ -37,11 +37,11 @@ export default {
     "layoutguide": { "stateWhy": { "grid-col-presets": "그리드 옵션을 열었을 때만 칼럼·거터·프리셋 줄이 보여요(prop-page.js:332 _setOptsHidden · :367 page-grid-opts-btn 여닫이 · e5 fix77)", "grid-cols-gutter": "그리드 옵션을 열었을 때만 칼럼·거터·프리셋 줄이 보여요(prop-page.js:332 _setOptsHidden · :367 page-grid-opts-btn 여닫이 · e5 fix77)" } },
     "layout": {
      "dim": {
-      "dimensions:0-0": "페이지는 너비·높이를 받지 않아요",
-      "dimensions:0-1": "페이지는 너비·높이를 받지 않아요",
-      "dimensions:end": "이 블럭은 이 칸을 받지 않아요",
-      "exclude-padding:0-0": "이 블럭은 이 칸을 받지 않아요",
-      "clip-content:0-0": "이 블럭은 이 칸을 받지 않아요"
+      "dimensions:0-0": "Pages don't take width or height",
+      "dimensions:0-1": "Pages don't take width or height",
+      "dimensions:end": "Not available for this block",
+      "exclude-padding:0-0": "Not available for this block",
+      "clip-content:0-0": "Not available for this block"
      },
      "skip": ["gap:0-0"], "skipWhy": { "gap:0-0": "페이지는 섹션을 세로로만 쌓아요 — 가로 간격 없음(prop-page.js:348 vertical:true)" }
     }

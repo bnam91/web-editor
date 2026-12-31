@@ -31,8 +31,9 @@ export function showDividerProperties(block) {
      새 키 0(자리 = 블럭 align-self 그대로 · 선 margin 은 그 그림) · 이력 = 정렬 문 한 칸(overlay-float 위임 → alignSelectedToParent) · 선도 꽉 폭(가로 · 너비 값 없음/끝)이면 정렬 셋 흐림+까닭 */
   const posEl = posElOf(block);
   const flowLine = compTabInScope(block) && !isFloat(posEl) && flowCrossAxis(posEl) === 'h';   // 세로 쌓기 부모 = 가로 셋 산 갈래만
-  const LINE_FULL_WHY = '선이 꽉 차서 정렬할 자리가 없어요 — 선 폭을 줄이세요';
-  const LINE_KEY_WHY = '선 정렬(왼·오른쪽)이 정해져 있어요 — 선 정렬을 가운데로 두면 여기서 정렬해요';   // merge ①×nk — 10 DIVIDER lineAlign 키 = 그 정본(applyDividerStyle) · 흐름 정렬은 흐림+까닭(죽은 산 칸 0)
+  const _EN = !!window.dstdApply?.FAMILY?.shape;   // 켬만 영어(그릴 때 가름 · 대성 낱말 답 ans-common-words 0fe56568) · 끔 = 옛 한글 바이트
+  const LINE_FULL_WHY = _EN ? 'The line fills the row — make it narrower to align it' : '선이 꽉 차서 정렬할 자리가 없어요 — 선 폭을 줄이세요';
+  const LINE_KEY_WHY = _EN ? 'Line alignment is set (left/right) — set it to center to align here' : '선 정렬(왼·오른쪽)이 정해져 있어요 — 선 정렬을 가운데로 두면 여기서 정렬해요';   // merge ①×nk — 10 DIVIDER lineAlign 키 = 그 정본(applyDividerStyle) · 흐름 정렬은 흐림+까닭(죽은 산 칸 0)
   const lineFull = () => (block.dataset.lineDir || 'horizontal') !== 'vertical' && !(parseInt(block.dataset.lineWidth) > 0) && !(Number(block.dataset.lineWidthPct) < 100);   // merge ①×nk — 10 DIVIDER % 너비 < 100 도 줄인 선
   /* shortcut: applyDividerStyle(drag-utils 공용)이 선 margin·justify 를 가운데로 되씀 → 이 패널 안 다시 그림 뒤엔 restyle 이 되살림 · API(setDivider…) 길로 다시 그리면 가운데로 감 — 그 요청 나오면 applyDividerStyle 이 align-self 를 읽게 */
   const hrAlign = (dir = { 'flex-start': 'l', 'flex-end': 'r' }[block.style.alignSelf] || 'c') => {
@@ -76,10 +77,10 @@ export function showDividerProperties(block) {
       <div class="prop-row">
         <span class="prop-label">스타일</span>
         <select class="prop-select" id="dvd-style">
-          <option value="solid"  ${lineStyle==='solid'  ?'selected':''}>실선</option>
-          <option value="dashed" ${lineStyle==='dashed' ?'selected':''}>파선</option>
-          <option value="dotted" ${lineStyle==='dotted' ?'selected':''}>점선</option>
-          <option value="tick"   ${lineStyle==='tick'   ?'selected':''}>눈금(레일)</option>
+          <option value="solid"  ${lineStyle==='solid'  ?'selected':''}>${_EN ? 'Solid' : '실선'}</option>
+          <option value="dashed" ${lineStyle==='dashed' ?'selected':''}>${_EN ? 'Dashed' : '파선'}</option>
+          <option value="dotted" ${lineStyle==='dotted' ?'selected':''}>${_EN ? 'Dotted' : '점선'}</option>
+          <option value="tick"   ${lineStyle==='tick'   ?'selected':''}>${_EN ? 'Rail' : '눈금(레일)'}</option>
         </select>
       </div>
       <div class="prop-row">
@@ -88,18 +89,18 @@ export function showDividerProperties(block) {
         <input type="number" class="prop-number" id="dvd-weight-number" min="1" max="40" value="${lineWeight}">
       </div>      <!-- C7c merge · 탑 판정(13427 ③) — 9470 10 DIVIDER «너비 %·정렬·px 로 되돌리기» = Component(이 Line 절 · 따로 절 제목 0 = 절 제목 규칙) · id·키·배선 무변 -->
       <div class="prop-row" id="dvd-wpct-row" data-own="special:Line" style="display:${isVertical?'none':'flex'}">
-        <span class="prop-label" title="가로 선의 너비 — 줄 폭의 % (칸 안 구분선 줄과 같은 자)">너비 %</span>
+        <span class="prop-label" title="${_EN ? 'Line width as % of the row' : '가로 선의 너비 — 줄 폭의 % (칸 안 구분선 줄과 같은 자)'}">너비 %</span>
         <input type="range" class="prop-slider" id="dvd-wpct-slider" min="5" max="100" step="1" value="${lineWidthPct}">
         <input type="number" class="prop-number" id="dvd-wpct-number" min="5" max="100" value="${lineWidthPct}">
       </div>
       <div class="prop-row" id="dvd-align-row" data-own="special:Line" style="display:${isVertical?'none':'flex'}">
         <span class="prop-label">정렬</span>
         <div class="prop-align-group" id="dvd-align-group">
-          ${['left', 'center', 'right'].map((a) => `<button class="prop-align-btn${lineAlign === a ? ' active' : ''}" data-align="${a}">${{ left: '왼쪽', center: '가운데', right: '오른쪽' }[a]}</button>`).join('')}
+          ${['left', 'center', 'right'].map((a) => `<button class="prop-align-btn${lineAlign === a ? ' active' : ''}" data-align="${a}">${(!!window.dstdApply?.FAMILY?.shape ? { left: 'Left', center: 'Center', right: 'Right' } : { left: '왼쪽', center: '가운데', right: '오른쪽' })[a]}</button>`).join('')}
         </div>
       </div>
       ${hasPct ? `<div class="prop-row" data-own="special:Line" style="display:${isVertical?'none':'flex'}">
-        <button class="prop-btn" id="dvd-wpct-reset" style="width:100%" title="%너비·정렬 키를 지우고 px 너비(가운데)로">px 로 되돌리기</button>
+        <button class="prop-btn" id="dvd-wpct-reset" style="width:100%" title="${_EN ? 'Clears the % width and alignment, back to a centered px width' : '%너비·정렬 키를 지우고 px 너비(가운데)로'}">${_EN ? 'Reset to px' : 'px 로 되돌리기'}</button>
       </div>` : ''}`, { title: 'Line', fold: window.dstdApply?.FAMILY?.shape && compTabInScope(block) ? 'open' : undefined }),   // U403 F6 — Component 머리 끝 접기(section-component-33 end-slot-fold · 끔 = 옛 바이트)   /* 굵기 상한 40 = 9470 10 DIVIDER(탑 판정 «상한 40 둠» · C7c merge) */
       /* ★표준 Layout L2·L3(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 옛 dvd-width/length/pady/padx-slider 걷음 · 숫자 칸 id·키·범위 무변
          ★전폭 = 너비 칸 max(fullW) — 라벨 끌기·숫자로 max 에 닿으면 «전폭»(키 지움 · 탑 판정 261125 · 새 모드 0) · 전폭 사슬 막힘(부품 chain.blocked)은 사슬 없는 한 칸이라 해당 없음

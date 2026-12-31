@@ -69,7 +69,7 @@ import {
 } from '../blocks/quote-block.js';
 
 const L = QUOTE_LIMITS;
-const V_STACK_WHY = '세로 정렬은 스택에서 쓰지 않습니다 — 부호가 글 위·아래에 차례로 서서 밀 틈이 없습니다. 세로로 밀려면 Marks 의 부호 위치를 쓰세요';
+const V_STACK_WHY_KO = '세로 정렬은 스택에서 쓰지 않습니다 — 부호가 글 위·아래에 차례로 서서 밀 틈이 없습니다. 세로로 밀려면 Marks 의 부호 위치를 쓰세요';
 
 /* ★★⚰️2026-10-12 현빈 1012t1H6 — 「＋ 블럭 넣기 (인용구 밑)」 select(`#qt-kid-add-kind`)를 걷었다.
      ★원문(1012t1H6): 「quote 블럭 : 불필요한 게 우측 프로퍼티에 있음 없애줄 것 ＋ 블럭 넣기 (인용구 밑)… / + 텍스트 / + 제목 / + 이미지 / + 여백」(ref/body.txt).
@@ -107,6 +107,8 @@ const _ICON = `          <svg width="12" height="12" viewBox="0 0 12 12" fill="n
  */
 export function showQuoteProperties(block) {
   if (!block) return;
+  const _EN = !!window.dstdApply?.FAMILY?.text;   // 켬만 영어(대성 WORDS-ctab-ANSWER-ds ㉯ 1e3be3c5 · f3 261230) · 끔 = 옛 한글 바이트
+  const V_STACK_WHY = _EN ? "Vertical align isn't used in Stack: the marks sit above and below the text. To move them, use Mark position in Marks" : V_STACK_WHY_KO;
 
   const shape = quoteShapeOf(block);
   const layout = block.dataset.layout === 'stack' ? 'stack' : 'inline';
@@ -200,7 +202,7 @@ export function showQuoteProperties(block) {
                 ${s.user ? `data-qt-user="1"` : ''}
                 aria-pressed="${s.key === shape.key ? 'true' : 'false'}">${_esc(s.label)}</button>`).join('')
     + `
-        <button class="prop-align-btn" id="qt-shape-add" title="부호 직접 더하기"
+        <button class="prop-align-btn" id="qt-shape-add" title="${_EN ? 'Add a custom mark' : '부호 직접 더하기'}"
                 aria-label="부호 더하기">＋</button>`;
 
   /* ★U2(right-panel-unify) — 절은 틀이 그린다(_panel-frame.js). 옛 「인용구(쉼표)」 한 절을 소유대로 갈랐다:
@@ -263,8 +265,8 @@ export function showQuoteProperties(block) {
       <div class="prop-row">
         <span class="prop-label">꼴</span>
         <div class="prop-type-group" id="qt-layout-group">
-          <button class="prop-type-btn${layout === 'inline' ? ' active' : ''}" data-qt-layout="inline">한 줄</button>
-          <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">스택</button>
+          <button class="prop-type-btn${layout === 'inline' ? ' active' : ''}" data-qt-layout="inline">${_EN ? 'Inline' : '한 줄'}</button>
+          <button class="prop-type-btn${layout === 'stack' ? ' active' : ''}" data-qt-layout="stack">${_EN ? 'Stack' : '스택'}</button>
         </div>
       </div>
       ${/* 13262 ⓑ — 반 칸에 단추 셋이 2+1 로 꺾이던 것 = layout_v1.16 꼴(아래 Text alignment 줄과 같은 min-width 0 · flex 1 1 0 · 새 px 0) */ ''}${layoutAlignHTML({
@@ -283,8 +285,8 @@ ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: 
       ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★C8 A(13417) — 부호↔글 간격 = Marks(Component) · id·키·배선 무변 · ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
       <div class="prop-row">
         <span class="prop-label">부호 켜기</span>
-        ${checkHTML({ id: 'qt-pre-on', label: '앞', checked: preOn, attrs: 'title="앞쪽 부호를 보일지"' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
-        ${checkHTML({ id: 'qt-post-on', label: '뒤', checked: postOn, attrs: 'title="뒤쪽 부호를 보일지"' })}
+        ${checkHTML({ id: 'qt-pre-on', label: _EN ? 'Opening' : '앞', checked: preOn, attrs: `title="${_EN ? 'Show the opening mark' : '앞쪽 부호를 보일지'}"` })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'qt-post-on', label: _EN ? 'Closing' : '뒤', checked: postOn, attrs: `title="${_EN ? 'Show the closing mark' : '뒤쪽 부호를 보일지'}"` })}
       </div>`, { title: 'Marks', id: 'qt-marks-section' }),
     ],
   });

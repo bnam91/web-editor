@@ -13,7 +13,7 @@ const CMP_COLORS = Array.from({ length: 8 }, (_, i) => [`.prop-row:has(+ .prop-c
 /* 꺼진 칸 0(지디 261227) — 그 블럭에서 일 안 하는 칸 = skip(빈 칸 · 안 그림) · 까닭 = exceptions/card.js notes · 다리 노드가 상태에 따라 없을 때도 흐림 0(빈 칸) */
 /* 옛 패널 6(49·51·52·53) — 인포카드 글 칸 = id 없음 → [data-key] 선택자(«[» 로 시작 = apply.js 선택자 읽기) · 줄 이름 = ifc-field-<data-key 소문자> */
 const IFC_CONTENT = (keys) => Object.fromEntries(keys.map((k) => [`ifc-field-${k.toLowerCase()}:0-0`, `.ifc-field[data-key="${k}"]`]));
-const IFC_SIZE_LAB = '.prop-label[title^="숫자 글자 크기"]';   /* prop-infocard.js:72 «크기» 이름표(켬에서 표준 줄이 대신) */
+const IFC_SIZE_LAB = '.prop-label[title^="숫자 글자 크기"], .prop-label[title^="Number font size"]';   /* 다리 열쇠 선택자 = 켬·끔 두 꼴(prop-infocard 켬 영어 title · 탑-b 판 261230) */   /* prop-infocard.js:72 «크기» 이름표(켬에서 표준 줄이 대신) */
 const TYPO_SIZE_ONLY = ['font', 'weight-size:0-0', 'text-style', 'line-height', 'text-alignment'];
 const FILL_NONE = ['color-text', 'color-bg', 'cvar'];
 /* 50 줄 칸 = 줄마다 한 줄(id 0 · data-line) — 줄 통째 문서 줄 하나에 앱 줄 모두(상한 = innercard-block.js:127 lines 40) */
@@ -161,6 +161,7 @@ export default {
       } },
     { sel: '.canvas-block', p: 'cvb', block: '31', compDoc: 'section-component-31@main',
       sec: { template: TPL, kind: { 'cvb-ratio:end': 'cvb-ratio' },   /* D4h Q4 31 kind 머리 비율 사슬(prop-canvas.js:159) */
+        position: { 'alignment:0-0': '[data-sec="position"] [data-float-align-row]', 'rotation:0-0': 'cvb-rot-number', 'rotation:0-1': 'cvb-rot-90', 'rotation:0-2': 'cvb-flip-h', 'rotation:0-3': 'cvb-flip-v' },   /* 31 층 꼴(대성 u40478 · 탑-b) — 층 꼴 패널엔 cvb-align-row id 없음 → 공용 flowAlign 줄 노드째(shape.js:19 XY 꼴 · 보통 꼴은 cvb-align-row 가 곧 그 줄 = 같은 노드) · 회전 = 공용 rotRowHTML id(prop-canvas.js:86 · asset·iconify 와 같은 꼴) — 없으면 회전·정렬 줄이 옛 몸으로 아래에 서 이름표 빈자리 · 떠 있기 꼴 = 앱에 회전 줄 없음 그대로 */
         content: { 'cvb-card-items': 'cvb-card-items', 'cvb-img-shape-group': 'cvb-img-shape-group', 'cvb-desc-number': 'cvb-desc-number', 'cvb-layer-list': 'cvb-layer-list', 'cvbsel-scope': 'cvbsel-scope', 'prop-hint': '.prop-section[data-sec="content"] .prop-hint' },   /* 형제 꼴(#cvbsel-scope ~) 은 범위 칩이 먼저 줄로 떠나면 못 찾아 안내 글이 rest 에서 버려짐(ⓛ 31 card) */
         'special:Icon': { 'cvb-icon-color-pick:0-0': 'cvb-icon-color-pick', 'cvb-iconbg-pick:0-0': 'cvb-iconbg-pick' },
         'special:Card': { 'cvb-title-color-pick:0-0': 'cvb-title-color-pick', 'cvb-desc-color-pick:0-0': 'cvb-desc-color-pick', 'cvbsel-size:0-0': 'cvbsel-size', 'cvbsel-bg': 'cvbsel-bg-pick', 'cvbsel-fit': 'cvbsel-fit', 'cvbsel-img-add:0-0': 'cvbsel-img-add', 'cvbsel-img-del:0-0': 'cvbsel-img-del' },
@@ -174,10 +175,11 @@ export default {
           'card-grad-stop:0-0': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-slider"]', 'card-grad-stop:0-1': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-number"]' },
       },
       exc: {
+        position: { unskip: ['rotation'] },   /* 묶음 공통 skip rotation(회전 없는 블럭)에서 31 만 풂 — 카드 묶음에서 앱 회전 줄이 있는 블럭은 31 뿐(prop-canvas.js rot) */
         layout: { skip: ['dimensions:end', 'clip-content'] },
         typography: { skip: ['text-style', 'line-height'] },
         /* 칸이 표준 줄로 나간 뒤 라벨만 남는 앱 줄 걷음 */
-        fill: { skip: FILL_NONE, stateWhy: { 'card-grad-op:0-0': '어둠 그라데이션을 고르면 있어요', 'card-grad-op:0-1': '어둠 그라데이션을 고르면 있어요', 'card-grad-stop:0-0': '선형 그라데이션일 때 있어요', 'card-grad-stop:0-1': '선형 그라데이션일 때 있어요' }, drop: ['[data-slot-kind="card-overlay"] > .prop-row:not([id]):not(:has(input, button))', '[id="cvb-grad-op-row"]:not(:has(input))', '[id="cvb-grad-stop-row"]:not(:has(input))'] },
+        fill: { skip: FILL_NONE, stateWhy: { 'card-grad-op:0-0': 'Available with the dark gradient', 'card-grad-op:0-1': 'Available with the dark gradient', 'card-grad-stop:0-0': 'Available with a linear gradient', 'card-grad-stop:0-1': 'Available with a linear gradient' }, drop: ['[data-slot-kind="card-overlay"] > .prop-row:not([id]):not(:has(input, button))', '[id="cvb-grad-op-row"]:not(:has(input))', '[id="cvb-grad-stop-row"]:not(:has(input))'] },
         effects: { skip: ['*'] }, selection: { skip: ['*'] },
         'special:Card': { drop: ['.prop-std-rest > .cvb-text-area-dim:not(:has(input, select, button))'] },
       } },

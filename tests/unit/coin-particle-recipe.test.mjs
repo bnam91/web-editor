@@ -156,7 +156,19 @@ test('R8 배선 — 입구 스크립트 1번 · 패널 단추 · 프리셋 속�
   assert.equal(recipeHasPreset('<button data-fxpart-preset="coin" class="prop-align-btn"\n  id="sec-fxpart-recipe">x</button>'), true, '★자가 죽었다 — 반례 ⑵(id 앞 · 줄바꿈)를 못 잡는다');
   assert.equal(recipeHasPreset('<button id="sec-fxpart-recipe" data-fxpart-recipe="coin">x</button><button data-fxpart-preset="gold">y</button>'), false, '★자가 너무 넓다 — 이웃 프리셋 칩을 레시피 단추로 읽었다');
   assert.equal(recipeHasPreset(pan), false, '레시피 단추에 프리셋 속성이 붙었다');
-  const btn = /<button class="([^"]*?)(?:\$\{coinOn \? ' active' : ''\})?" id="sec-fxpart-recipe" data-fxpart-recipe="coin"\s+title="코인 레시피 — 모양·갯수·크기·색을 3D 코인 묶음으로 바꿉니다\(무늬번호는 그대로\)">코인 레시피<\/button>/.exec(pan);
+  /* title·글 = 옛 꼴(한글 그대로) 또는 새 꼴 ${_fr('<빈 글 아닌 영어>', '<같은 한글>')} 둘만(결과 본 뒤 재는 자리 고침 · 지디 판 · 한글 무변) */
+  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const koOrFr = (ko) => `(?:${esc(ko)}|\\$\\{_fr\\('[^']+',\\s*'${esc(ko)}'\\)\\})`;
+  const BTN = new RegExp(String.raw`<button class="([^"]*?)(?:\$\{coinOn \? ' active' : ''\})?" id="sec-fxpart-recipe" data-fxpart-recipe="coin"\s+title="` +
+    koOrFr('코인 레시피 — 모양·갯수·크기·색을 3D 코인 묶음으로 바꿉니다(무늬번호는 그대로)') + '">' + koOrFr('코인 레시피') + String.raw`<\/button>`);
+  /* 반례 — 옛·새 꼴은 잡고 · 한글 한 글자 다름 / 빈 영어는 안 잡는다 */
+  const plant = (t, g) => `<button class="prop-align-btn" id="sec-fxpart-recipe" data-fxpart-recipe="coin"\n   title="${t}">${g}</button>`;
+  const T = '코인 레시피 — 모양·갯수·크기·색을 3D 코인 묶음으로 바꿉니다(무늬번호는 그대로)';
+  assert.ok(BTN.test(plant(T, '코인 레시피')), '★자가 죽었다 — 옛 꼴을 못 잡는다');
+  assert.ok(BTN.test(plant(`\${_fr('Coin recipe — x', '${T}')}`, "${_fr('Coin recipe', '코인 레시피')}")), '★자가 죽었다 — 새 꼴을 못 잡는다');
+  assert.ok(!BTN.test(plant(`\${_fr('Coin recipe — x', '${T}')}`, "${_fr('Coin recipe', '코인 레시피 ')}")), '★자가 넓다 — 한글이 달라도 잡는다');
+  assert.ok(!BTN.test(plant(`\${_fr('', '${T}')}`, "${_fr('Coin recipe', '코인 레시피')}")), '★자가 넓다 — 빈 영어를 받는다');
+  const btn = BTN.exec(pan);
   assert.ok(btn, '패널에 코인 레시피 단추(id·data·title)가 없다');
   assert.equal(btn[1], 'prop-align-btn', '단추 꼴이 프리셋 칩과 같은 class 가 아니다');
   /* 1013t2E3 — 레시피 단추는 프리셋 칩 «무리 안»(같은 격자)의 다섯째 칸이다 */

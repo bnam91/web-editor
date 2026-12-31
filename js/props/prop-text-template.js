@@ -12,6 +12,7 @@ import { fxSectionParts } from '../effects-registry.js';   // 전역 숨은 의�
 import { BULLET_LIST_STYLES, bulletListStyleOf } from './text-type-class.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A3)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutSlotNumberHTML, LAY_SIZING } from './_layout-section.js';   // 표준 Layout(L2~L4 · C3)
+const _en = (ko, en) => (globalThis.dstdApply?.FAMILY?.text ? en : ko);   /* 보이는 이름표 영어 = 글 묶음 깃발 켬만(그릴 때 읽음 · 끔 = 옛 한글 바이트 · 기대 hub-in/taeyang-ko0-expect-261230.md 6bae8651 · 낱말 = 카탈로그 @lbl) */
 
 /* 366 T — Typography «Text alignment» 줄 세로 3 = 앱 기능 0 → 흐림(typography_v1.4 · title 0 = v1.5) · 그림 = 시안 8910 그 판 그대로
  *   12777 R13·R15 — 인용(prop-quote)·다중(prop-multisel)도 이 한 벌 · why = 까닭 title(다중 = 줄 전체가 흐림이라 붙임) */
@@ -56,6 +57,7 @@ export function buildTextPanelSpec(state) {
     flowAlignKey = '', flowAlignWhy = '',   /* 326 덧 — 흐름 정렬 키(자리 요소 dataset.align · prop-text.js textFlowBoxOf) · 없음 = 안 눌림 */
     showAnimGif,   /* GIF 단추를 «그릴» 판(U6 — 덧칠 글이 아니면 참 · 눌림은 prop-text.js 가 어드민 게이트로 disabled+까닭). 거짓이면 GIF 절째 없음 */
   } = state;
+  const _EN = !!window.dstdApply?.FAMILY?.text;   // 켬만 영어(대성 WORDS-ctab-ANSWER-ds ㉯ 1e3be3c5 · f3 261230) · 끔 = 옛 한글 바이트
 
   /* ★t4-01 — 텍스트 그림자는 Effects 「효과 추가」의 «그림자» 카드로 산다(js/effects-shadow.js · 명부 effects-registry 는 앱에 늘 실린다) · 말풍선·태그·아이콘텍스트도(공용 S12 — 아래 Effects).
      ⛔명부가 없을 때의 대체 갈래를 두지 마라(앱엔 그런 판이 없다 · 단위 하네스가 명부를 싣는다). */
@@ -81,8 +83,8 @@ export function buildTextPanelSpec(state) {
     const _ul = tb?.querySelector?.('ul.tb-bullet');
     const _cur = _ul ? bulletListStyleOf(_ul) : '';
     return `
-      <div class="prop-type-group prop-preset-group" title="크기는 Typography 의 글자 크기를 따릅니다">   <!-- 옛 prop-hint → title(B10 · 0.9.14 std2) -->
-        ${BULLET_LIST_STYLES.map(x => `<button class="prop-preset-btn${(_cur || 'disc') === x.v ? ' active' : ''}" data-lst="${x.v}" title="${x.title}">${x.label}</button>`).join('\n        ')}
+      <div class="prop-type-group prop-preset-group" title="${_EN ? 'Size follows the font size in Typography' : '크기는 Typography 의 글자 크기를 따릅니다'}">   <!-- 옛 prop-hint → title(B10 · 0.9.14 std2) -->
+        ${BULLET_LIST_STYLES.map(x => `<button class="prop-preset-btn${(_cur || 'disc') === x.v ? ' active' : ''}" data-lst="${x.v}" title="${_EN ? x.en : x.title}">${x.label}</button>`).join('\n        ')}
       </div>`;
   })();
 
@@ -204,7 +206,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
      id·배선(prop-text-wireup-label 117~133 · 타입 바꿈 wireup-type 표시 토글)·저장 그대로 · 자리만 · 늘 그림(태그 아님·원형 = 숨김 → 타입 바꿈이 펴 보임) */
   const _tagPadX = isOverlayTb ? '' : `
       <div id="txt-label-padx-wrap" data-own="kind" style="display:${isLabel && !labelIsCircle ? 'block' : 'none'}">   <!-- data-own: 칸 낱말 pad 라 padding 으로 읽힘 → 12768 Component(Kind) 자리 -->
-      ${layoutSizeRowHTML({ prefix: 'txt-label-padx', one: { id: 'txt-label-padx-number', label: '태그 좌우', min: 0, max: 100, value: labelPadX } })}
+      ${layoutSizeRowHTML({ prefix: 'txt-label-padx', one: { id: 'txt-label-padx-number', label: _en('태그 좌우', 'Tag horizontal padding'), min: 0, max: 100, value: labelPadX } })}
       </div>`;
   const _paddingHtml = isOverlayTb ? '' : `
       ${/* 공용 S15(g1#24 · S2 와 같은 뿌리) — 손짠 상하·좌우·좌측·우측 줄 넷 → 표준 패딩 슬롯 세 줄(asks A8 그릇 때문에 한 줄 대신 세 줄 · id·키·배선 그대로)
@@ -230,9 +232,9 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
       </div>`;   // ★327(지디·탑 261201) — Tag Style 단추 6 → Kind 절 «Style» 드롭다운(115 꼴) · 고른 꼴 = 옛 단추 몸 그대로(prop-text-wireup-label.js _shapeFns) · 키 = 그려진 인라인(무변) · #label-style-section id 그대로(wireup-type 표시 토글)
   const _tagBg = !isLabel ? '' : `
       <div class="prop-color-row">
-        <span class="prop-label">배경색</span>
+        <span class="prop-label">${_EN ? 'Tag fill' : '배경색'}</span>
         ${labelBgColorHtml || ''}
-        ${checkHTML({ id: 'label-bg-none', label: '없음', checked: currentBgColor === 'transparent' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+        ${checkHTML({ id: 'label-bg-none', label: _en('없음', 'None'), checked: currentBgColor === 'transparent' })}   <!-- 현빈 261123 «온/오프 = 체크» -->
       </div>`;
   const _tagRadius = !isLabel ? '' : `
       ${appearanceSectionHTML({ prefix: 'label', radius: { numberId: 'label-radius-number', value: currentRadius, max: 40, corners: labelCorners } })}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->`;
@@ -242,7 +244,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
        줄 모드(line-host _hideBlockTypo)는 Fill 절에서 «글자색 칸만» 숨긴다 · id·값(--bubble-bg) 그대로. */
   const _bubbleBg = !isSpeechBubble ? '' : `
       <div class="prop-color-row">
-        <span class="prop-label">배경색</span>
+        <span class="prop-label">${_EN ? 'Bubble fill' : '배경색'}</span>
         ${bubbleBgColorHtml || ''}
       </div>`;
   /* 238 — 말풍선 radius 새 키 = 블럭 인라인 --bubble-r · 없으면 지금 값 22 */
@@ -264,9 +266,9 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
         <div class="prop-row">
           <span class="prop-label">말꼬리</span>
           <div class="prop-align-group">
-            <button class="prop-align-btn ${currentTail==='left'?'active':''}" id="bubble-tail-left" title="왼쪽 말꼬리">←</button>
-            <button class="prop-align-btn ${currentTail==='center'?'active':''}" id="bubble-tail-center" title="말꼬리 없음 / 중앙">—</button>
-            <button class="prop-align-btn ${currentTail==='right'?'active':''}" id="bubble-tail-right" title="오른쪽 말꼬리">→</button>
+            <button class="prop-align-btn ${currentTail==='left'?'active':''}" id="bubble-tail-left" title="${_EN ? 'Tail on the left' : '왼쪽 말꼬리'}">←</button>
+            <button class="prop-align-btn ${currentTail==='center'?'active':''}" id="bubble-tail-center" title="${_EN ? 'No tail / Center' : '말꼬리 없음 / 중앙'}">—</button>
+            <button class="prop-align-btn ${currentTail==='right'?'active':''}" id="bubble-tail-right" title="${_EN ? 'Tail on the right' : '오른쪽 말꼬리'}">→</button>
           </div>
         </div>
         <!-- 240(지디 ⓐ 새 키 셋 · 브릿지 Tail 꼴 · 라벨 영어 LABEL-DISAMBIG-0915-EN) — 꼬리 모양·너비·곡률 · 키 없는 옛 문서 = 지금 꼴(기본값 = 지금 값) -->
@@ -284,8 +286,8 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
           w: { id: 'bubble-w-number', min: 60, max: 860, value: bubbleW || '', auto: !bubbleSizeFixed },
           h: { id: 'bubble-h-number', min: 40, max: 2000, value: bubbleH || '', auto: !bubbleSizeFixed },
           mode: { w: { id: 'bubble-size-mode', value: bubbleSizeFixed ? 'fixed' : 'auto', options: [['fixed', ...LAY_SIZING.fixed], ['auto', ...LAY_SIZING.hug]] } } })}</div>   <!-- data-own: 모드 칸 id 의 «size» 낱말이 Size 절로 오판되지 않게(배경색 줄과 같은 까닭 · 말풍선 크기는 Bubble 절) -->
-        <div class="prop-row" title="발신자 이름 표시 — 이름은 캔버스에서 더블클릭해 고친다">
-        ${checkHTML({ id: 'bubble-show-sender', label: '발신자 이름', checked: showSender })}
+        <div class="prop-row" title="${_en('발신자 이름 표시 — 이름은 캔버스에서 더블클릭해 고친다', 'Show the sender name — double-click it on the canvas to edit')}">
+        ${checkHTML({ id: 'bubble-show-sender', label: _en('발신자 이름', 'Sender name'), checked: showSender })}
       </div>
       </div>`;
 

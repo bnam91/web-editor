@@ -283,7 +283,7 @@ export function showTextProperties(tb) {
     isIconText, currentItbGap, itbVertical,
     /* ★282(지디 261205) — 아이콘 색 = imgSrc svg 뿌리 style color(새 저장 키 0) · svg 아니면(자리표 · 사진) 막힘 까닭 */
     itbIconColorHtml: isIconText ? colorFieldHTML({ idPrefix: 'itb-icon-color', hex: itbIconColorOf(tb.dataset.imgSrc) || '#000000', alpha: false }) : '',
-    itbIconColorWhy: !isIconText ? '' : itbIconColorOf(tb.dataset.imgSrc) !== null ? '' : (tb.dataset.imgSrc ? '사진은 색을 바꿀 수 없어요' : '아이콘을 고르면 색을 바꿀 수 있어요'),
+    itbIconColorWhy: !isIconText ? '' : itbIconColorOf(tb.dataset.imgSrc) !== null ? '' : (tb.dataset.imgSrc ? (globalThis.dstdApply?.FAMILY?.text ? "Photos can't be recolored" : '사진은 색을 바꿀 수 없어요') : (globalThis.dstdApply?.FAMILY?.text ? 'Choose an icon to change its color' : '아이콘을 고르면 색을 바꿀 수 있어요')),   // 켬 영어 = 대성 낱말 표 e25d1ac7 · 그릴 때 깃발 읽음 · 끔 = 옛 한글
     mix,
     shadow,
     stroke,

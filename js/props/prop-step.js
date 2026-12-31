@@ -52,8 +52,8 @@ export function showStepProperties(block, activeIdxArg) {
   // 스텝 선택 칩 — 기존 정렬 세그먼트(.prop-align-group/.prop-align-btn)를 그대로 쓴다(신규 룩 없음).
   const chipStrip = steps.length ? `
     <div class="prop-align-group" id="stb-step-chips" style="flex-wrap:wrap;margin-bottom:6px;">
-      ${steps.map((s, i) => `<button class="prop-align-btn${activeIdx === i ? ' active' : ''}" data-step-chip="${i}" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="${(s.title || '').replace(/"/g, '&quot;').slice(0, 40) || '(빈 스텝)'}">스텝 ${i + 1}</button>`).join('')}
-      <button class="prop-align-btn${activeIdx === null ? ' active' : ''}" data-step-chip="all" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="모든 스텝을 한꺼번에 펼칩니다">전체</button>
+      ${steps.map((s, i) => `<button class="prop-align-btn${activeIdx === i ? ' active' : ''}" data-step-chip="${i}" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="${(s.title || '').replace(/"/g, '&quot;').slice(0, 40) || (window.dstdApply?.FAMILY?.card ? '(empty step)' : '(빈 스텝)')}">${window.dstdApply?.FAMILY?.card ? 'Step' : '스텝'} ${i + 1}</button>`).join('')}
+      <button class="prop-align-btn${activeIdx === null ? ' active' : ''}" data-step-chip="all" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="${window.dstdApply?.FAMILY?.card ? 'Expand all steps' : '모든 스텝을 한꺼번에 펼칩니다'}">${window.dstdApply?.FAMILY?.card ? 'All' : '전체'}</button>
     </div>` : '';
 
   function stepsHtml() {
@@ -62,7 +62,7 @@ export function showStepProperties(block, activeIdxArg) {
       <div class="stb-prop-item" data-sec-item data-idx="${i}">
         <div class="prop-row" style="align-items:center">
           <span class="prop-label" style="font-weight:600">${L('스텝', 'Step')} ${i + 1}</span>
-          <button type="button" class="prop-icon-btn stb-del-btn" data-idx="${i}" style="margin-left:auto" title="삭제" aria-label="삭제">−</button>
+          <button type="button" class="prop-icon-btn stb-del-btn" data-idx="${i}" style="margin-left:auto" title="${window.dstdApply?.FAMILY?.card ? 'Remove' : '삭제'}" aria-label="${window.dstdApply?.FAMILY?.card ? 'Remove' : '삭제'}">−</button>
         </div>
         <div class="prop-row">
           <span class="prop-label">${L('제목', 'Title')}</span>
@@ -118,19 +118,19 @@ export function showStepProperties(block, activeIdxArg) {
       sec('kind', `
       <div class="prop-row">
         <span class="prop-label">방향</span>
-        <select class="prop-select" id="stb-orient">${[['vertical', '세로'], ['horizontal', '가로']].map(([v, t]) => `<option value="${v}"${stepOrient === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <select class="prop-select" id="stb-orient">${(window.dstdApply?.FAMILY?.card ? [['vertical', 'Vertical'], ['horizontal', 'Horizontal']] : [['vertical', '세로'], ['horizontal', '가로']]).map(([v, t]) => `<option value="${v}"${stepOrient === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>
       <div class="prop-row">
         <span class="prop-label">스타일</span>
-        <select class="prop-select" id="stb-style">${[['default', '기본'], ['card', '카드'], ['circle', '원형'], ['number', '번호']].map(([v, t]) => `<option value="${v}"${stepStyle === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <select class="prop-select" id="stb-style">${(window.dstdApply?.FAMILY?.card ? [['default', 'Default'], ['card', 'Card'], ['circle', 'Circle'], ['number', 'Number']] : [['default', '기본'], ['card', '카드'], ['circle', '원형'], ['number', '번호']]).map(([v, t]) => `<option value="${v}"${stepStyle === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
       </div>
       <div class="prop-row">   <!-- ★C8 A(layout_v1.29 · 현빈 13077 · 12829) — 스텝 배치(왼·가운데·오른·세로 쌓기) = 블럭 전용 칸 → Component Type 끝 · Layout «Alignment» 걷음 · id·data-align·배선 무변 -->
         <span class="prop-label">정렬</span>
         <div class="prop-align-group" id="stb-align-group" style="flex:1 1 0;min-width:0">
-        ${alignBtn('arrow-h', 'left',   { label: '왼쪽 정렬',   active: stepAlign === 'left',   attrs: { 'data-align': 'left'   }, style: 'flex:1' })}
-        ${alignBtn('arrow-h', 'center', { label: '가운데 정렬', active: stepAlign === 'center', attrs: { 'data-align': 'center' }, style: 'flex:1' })}
-        ${alignBtn('arrow-h', 'right',  { label: '오른쪽 정렬', active: stepAlign === 'right',  attrs: { 'data-align': 'right'  }, style: 'flex:1' })}
-        ${alignBtn('arrow-h', 'stack',  { label: '세로로 쌓기', active: stepAlign === 'stack',  attrs: { 'data-align': 'stack'  }, style: 'flex:1' })}
+        ${alignBtn('arrow-h', 'left',   { label: (window.dstdApply?.FAMILY?.card ? 'Align left' : '왼쪽 정렬'),   active: stepAlign === 'left',   attrs: { 'data-align': 'left'   }, style: 'flex:1' })}
+        ${alignBtn('arrow-h', 'center', { label: (window.dstdApply?.FAMILY?.card ? 'Align center' : '가운데 정렬'), active: stepAlign === 'center', attrs: { 'data-align': 'center' }, style: 'flex:1' })}
+        ${alignBtn('arrow-h', 'right',  { label: (window.dstdApply?.FAMILY?.card ? 'Align right' : '오른쪽 정렬'), active: stepAlign === 'right',  attrs: { 'data-align': 'right'  }, style: 'flex:1' })}
+        ${alignBtn('arrow-h', 'stack',  { label: (window.dstdApply?.FAMILY?.card ? 'Stack vertically' : '세로로 쌓기'), active: stepAlign === 'stack',  attrs: { 'data-align': 'stack'  }, style: 'flex:1' })}
         </div>
       </div>`, _ud),
       sec('content', `
@@ -143,7 +143,7 @@ export function showStepProperties(block, activeIdxArg) {
         omitHidden: true,
       })}`, {   /* ★C7 13320·13073 T1 — 둘째 글 크기 = Component Content 끝(Typography 와 같은 공용 크기 칸 · id stb-desc-size-number 무변) */
         ..._ud,
-        headTools: `<button class="prop-btn" id="stb-add-step" style="padding:3px 6px;line-height:0" title="스텝 추가"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg></button>`,
+        headTools: `<button class="prop-btn" id="stb-add-step" style="padding:3px 6px;line-height:0" title="${window.dstdApply?.FAMILY?.card ? 'Add step' : '스텝 추가'}"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="5.5" y1="1" x2="5.5" y2="10"/><line x1="1" y1="5.5" x2="10" y2="5.5"/></svg></button>`,
       }),
       /* ★표준 Layout(C2) — 옛 슬라이더 stb-num-size/gap/badge-gap/padl/padr 걷음 · 숫자 칸 id·범위·저장 키 무변 */
       sec('size', layoutSizeRowHTML({ prefix: 'stb', one: { id: 'stb-num-size-number', label: 'Badge', icon: 'px', min: 20, max: 80, value: numSize } })),
@@ -152,18 +152,18 @@ export function showStepProperties(block, activeIdxArg) {
       ${layoutGapSlotHTML({ id: 'stb-gap-number', value: gap, min: 8, max: 200 })}
       ${layoutGapSlotHTML({ id: 'stb-badge-gap-number', label: 'Badge gap', value: badgeGap, min: 4, max: 200 })}
       <div class="prop-row">
-        ${checkHTML({ id: 'stb-connector', label: '연결선', checked: connector })}
+        ${checkHTML({ id: 'stb-connector', label: (window.dstdApply?.FAMILY?.card ? 'Connector' : '연결선'), checked: connector })}
       </div>
       <div class="prop-row" id="stb-connector-style-row" style="display:${connector ? 'flex' : 'none'}">
         <span class="prop-label">스타일</span>
         <select id="stb-connector-style-select" class="prop-select" style="flex:1">
-          <option value="line"    ${connectorStyle === 'line'    ? 'selected' : ''}>선</option>
-          <option value="arrow"   ${connectorStyle === 'arrow'   ? 'selected' : ''}>화살표</option>
-          <option value="divider" ${connectorStyle === 'divider' ? 'selected' : ''}>가로 구분선</option>
+          <option value="line"    ${connectorStyle === 'line'    ? 'selected' : ''}>${window.dstdApply?.FAMILY?.card ? 'Line' : '선'}</option>
+          <option value="arrow"   ${connectorStyle === 'arrow'   ? 'selected' : ''}>${window.dstdApply?.FAMILY?.card ? 'Arrow' : '화살표'}</option>
+          <option value="divider" ${connectorStyle === 'divider' ? 'selected' : ''}>${window.dstdApply?.FAMILY?.card ? 'Divider' : '가로 구분선'}</option>
         </select>
       </div>`),
       sec('padding', layoutPadSlotHTML({ lId: 'stb-padl-number', rId: 'stb-padr-number', l: stepPadL, r: stepPadR, max: 300,
-        chainId: 'stb-ph-chain', chainOn: stepPadL === stepPadR, chainWhy: '좌우 잠금/풂' })),   // 옛 머리 사슬 stb-ph-chain 은 슬롯 끝 칸으로(id 무변)
+        chainId: 'stb-ph-chain', chainOn: stepPadL === stepPadR, chainWhy: (window.dstdApply?.FAMILY?.card ? 'Link left and right' : '좌우 잠금/풂') })),   // 옛 머리 사슬 stb-ph-chain 은 슬롯 끝 칸으로(id 무변)
       /* 표준 Typography — 부위마다 정본 한 벌(크기칸만 · 챗 선례). 접두 stb-title/stb-desc ⇒ 숫자칸 id(stb-*-size-number) 옛 그대로 · 저장 키 titleSize/descSize 그대로 · 옛 슬라이더 걷음 */
       sec('typography', [['stb-title', '제목', titleSize, 12, 80]].map(([p, label, size, sizeMin, sizeMax]) => `   /* ★C7 13320·13073 T1 — 둘째 글 크기(설명 stb-desc-size-number) = Component Content 끝(위 sec content · 공용 크기 칸 그대로 · 키 descSize 무변) */
       <span class="prop-field-label">${label}</span>${buildTypographySectionHtml({
@@ -186,8 +186,8 @@ export function showStepProperties(block, activeIdxArg) {
         { label: '설명 색', html: colorFieldHTML({ idPrefix: 'stb-desc-color', hex: descColor, alpha: parseAlphaFromColor(descColor) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="stb-desc-color-field"') },
       ], { own: _f6 ? 'special:Step' : 'selection' }), _f6 ? { ..._ud, title: 'Step' } : {}),   // F6-c — 글 부위 색 셋 → 깃발 켬 = Component «Step»(13590 · id·배선 무변)
       sec('special', `
-      <div class="prop-row" title="시작: 이 step-block의 첫 번호 (다른 step-block과 01/02/03 순차 표시) · 형식: 배지 표기 방식">
-        <span class="prop-label" style="width:auto;flex:0 0 auto">시작</span>
+      <div class="prop-row" title="${window.dstdApply?.FAMILY?.card ? 'Start: first number of this step block (numbers continue across step blocks) · Format: how the badge is written' : '시작: 이 step-block의 첫 번호 (다른 step-block과 01/02/03 순차 표시) · 형식: 배지 표기 방식'}">
+        <span class="prop-label" style="width:auto;flex:0 0 auto">${window.dstdApply?.FAMILY?.card ? 'Start' : '시작'}</span>
         <input type="number" class="prop-number" id="stb-start-number" min="1" max="99" value="${parseInt(block.dataset.startNumber) || 1}" style="width:44px;flex:0 0 auto">
         <select id="stb-badge-fmt-select" class="prop-select" style="flex:1;min-width:0;margin-left:4px">
           <option value="number"  ${badgeFormat === 'number'  ? 'selected' : ''}>1, 2, 3</option>

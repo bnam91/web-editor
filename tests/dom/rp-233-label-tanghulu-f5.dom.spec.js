@@ -13,6 +13,8 @@ const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const WORD = '맛있다';
+/* 나눔 칩 글 = 켬(앱 기본) 영어 글자째(대성 WORDS-ctab-ANSWER-ds 367bc51b ㉯5 · s0pos 고침 261230 · 결과 본 뒤 · 지디 판 · 찾는 자리만 바뀜) */
+const CHIP = { each: 'Per character', whole: 'Whole' };
 
 async function scene(page) {
   await page.setViewportSize({ width: 1600, height: 1100 });
@@ -37,10 +39,10 @@ async function pickFirstTag(page, id) {
   await rpTab(page, 'component');
 }
 async function choose(page, v) { const s = page.locator('#lg-style-select'); await s.scrollIntoViewIfNeeded(); await s.selectOption(v); await raf(page); }
-const vis = (page) => page.evaluate(() => { const shown = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+const vis = (page) => page.evaluate((CHIP) => { const shown = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
   const chip = (t) => [...document.querySelectorAll('#panel-right button, #panel-right [role="radio"], #panel-right [role="tab"]')].find((b) => b.textContent.trim() === t);
   return { overlap: shown(document.getElementById('lg-overlap-number')), tilt: shown(document.getElementById('lg-tilt-number')), oval: shown(document.getElementById('lg-oval-number')),
-    each: shown(chip('글자마다')), whole: shown(chip('통째')) }; });
+    each: shown(chip(CHIP.each)), whole: shown(chip(CHIP.whole)) }; }, CHIP);
 /* 첫 태그 안 글자 상자: 한 글자 상자들 · 글 전체 상자 · 각 상자 회전·글자 각도 */
 const beads = (page, id) => page.evaluate(([i, word]) => {
   const item = document.querySelector(`#${i} .label-item`);
@@ -87,7 +89,7 @@ test('#233 ★① 탕후루 고르면 줄 뜸 · 다른 프리셋 숨음 ③ 글
   expect.soft(bd.shapeAng.length > 0, `★② Tilt 20 = 알 모양 기욺(${JSON.stringify(bd.shapeAng)})`).toBe(true);
   expect.soft(bd.glyphAng, '★② 글자 각도 = 0(늘 수평)').toEqual([0]);
   /* ③ 통째 */
-  const whole = page.locator('#panel-right').getByRole('button', { name: '통째', exact: true }).first();
+  const whole = page.locator('#panel-right').getByRole('button', { name: CHIP.whole, exact: true }).first();
   if (await whole.count()) { await whole.click(); await raf(page); }
   bd = await beads(page, id);
   expect.soft([bd.n1, bd.nWhole, bd.text], `★③ 통째 = 알 1(글자 안 쪼갬)`).toEqual([0, 1, WORD]);
