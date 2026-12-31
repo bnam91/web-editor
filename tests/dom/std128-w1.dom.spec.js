@@ -6,16 +6,11 @@
  * 양성대조: 각 패널 파일을 옛 꼴(input[type=range] 줄 · prop-hint)로 되돌리면 그 칸 빨강. */
 const { test, expect } = require('@playwright/test');
 const { showComp, rpTabFor } = require('./_comp-tab.js');   // ★기대 바뀜(C6b 넓은 판 가름 · 366 C 차례 5 — 그 칸 = Component 절 · Design 보기 숨김 → 탭 열고 누름 · 탑 261208)
-const fs = require('fs');
-const path = require('path');
-const { bootApp, ROOT } = require('./_root-harness.js');
+const { bootApp } = require('./_root-harness.js');
 
-/* 끔 판(f8 가름 261231 · s0pos): dstd FAMILY 다 false 로 낸 apply.js(앱 파일 손 0 · overlay) = 옛 한글 갈래 */
-const offOverlay = () => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]);
-const allOff = (page) => page.evaluate(() => Object.values(window.dstdApply?.FAMILY || { x: 1 }).every((v) => v === false));
-async function scene(page, add, opts) {
+async function scene(page, add) {
   await page.setViewportSize({ width: 1700, height: 1100 });
-  const errs = await bootApp(page, opts);   // opts 없음 = undefined = 하네스 옛 길 그대로 · 부름 글 하나(203 래칫)
+  const errs = await bootApp(page);
   await page.evaluate(async (add) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const sec = await window.addSection(); window.deselectAll?.(); window.selectSection?.(sec);
@@ -89,7 +84,7 @@ test('C6 IconCircle content — prop-hint 0(title 로) · 블럭 넣기 낱말 �
   const errs = await scene(page, 'window.addIconCircleBlock()');
   await expect(page.locator('#icb-kid-add-kind')).toHaveCount(1);
   expect((await secLook(page, '.prop-section[data-sec="content"]')).hint, '★content hint 0').toBe(0);
-  expect(await page.locator('#icb-upload-btn').getAttribute('title'), '★안내 = title(켬 영어 글자째 · f8 가름 261231 · 끔 = C6-off)').toBe('Or drag a file onto the block');
+  expect(await page.locator('#icb-upload-btn').getAttribute('title'), '★안내 = title(켬 영어 글자째 · f8 가름 261231 · 끔 = asset-en-off-nb C6-off)').toBe('Or drag a file onto the block');
   expect(await page.evaluate(() => [...document.getElementById('icb-kid-add-kind').options].some((o) => /[()]/.test(o.textContent))), '★괄호 낱말 0').toBe(false);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -144,14 +139,5 @@ test('C11 Gradient 타입 낱말 괄호 0 · Mockup·Zoom Appearance 머리 엔�
   await page.evaluate(async () => { await window.addGradientBlock(); window.showGradientProperties([...document.querySelectorAll('#canvas .gradient-block')].pop()); });
   await expect(page.locator('#grad-style')).toHaveCount(1);
   expect(await page.evaluate(() => [...document.getElementById('grad-style').options].map((o) => o.textContent.trim())), '★괄호 낱말 0').toEqual(['Linear', 'Radial']);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
-
-test('C6-off 깃발 끔 — IconCircle content prop-hint 0 · 올리기 단추 title = 옛 «…드래그»', async ({ page }) => {
-  const errs = await scene(page, 'window.addIconCircleBlock()', { overlay: offOverlay() });
-  expect(await allOff(page), '[전제] FAMILY 다 false').toBe(true);
-  await expect(page.locator('#icb-kid-add-kind')).toHaveCount(1);
-  expect((await secLook(page, '.prop-section[data-sec="content"]')).hint, '★content hint 0').toBe(0);
-  expect(await page.locator('#icb-upload-btn').getAttribute('title'), '★끔 안내 = 옛 한글 title').toContain('드래그');
   expect(errs, errs.join(' | ')).toEqual([]);
 });

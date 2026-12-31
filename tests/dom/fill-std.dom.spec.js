@@ -5,9 +5,7 @@
  * 양성대조: _patches/fill-f1-CTL.patch(어댑터 none 이 shapeColor 를 안 씀) ⇒ D2 빨강
  */
 const { test, expect } = require('@playwright/test');
-const fs = require('fs');
-const path = require('path');
-const { bootApp, ROOT } = require('./_root-harness.js');
+const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');   // ★④ F4 깃발 켬(통합 줄 2f8f3f3cc): 옮긴 칸(#grad-style · #dvd-hex) = Component 탭 — 누르기 전 탭(offset-path-shape f4 꼴)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
@@ -274,11 +272,9 @@ test('D10 새 radial·zoom = «칠 없음»(옛 기본값) · 옛 «배경 지�
  * D11 탭 방출(goya-cp:gradient) → 정지점 키 gradStops · 종류 · 방향 = 가까운 프리셋(지디 (가) · 100° → «to right») · 견본 툴팁에 맞춘 이름·각도(조용히 안 바뀜) · commit = ⌘Z 한 칸
  * D12 옛 손잡이(종류 select)를 바꾸면 견본 이름칸·시드가 따라온다 · − 막힘(까닭) · 단색/이미지 탭 막힘 표식(cpModes)
  * 양성대조: _patches/fill-f3-CTL.patch(탭 방출이 방향을 안 맞춤) ⇒ D11 빨강 */
-/* 끔 판(f8 가름 261231 · s0pos): dstd FAMILY 다 false 로 낸 apply.js(앱 파일 손 0 · overlay) = 옛 한글 바이트 갈래 */
-const offOverlay = () => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]);
-async function gradScene(page, opts) {
+async function gradScene(page) {
   await page.setViewportSize({ width: 1500, height: 1100 });
-  const errs = await bootApp(page, opts);   // opts 없음 = undefined = 하네스 옛 길 그대로 · 부름 글 하나(203 래칫)
+  const errs = await bootApp(page);
   const id = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); const b = window.addGradientBlock(); const el = (b && b.id && document.getElementById(b.id)) || [...document.querySelectorAll('.gradient-block')].pop(); window.selectBlock?.(el.id); window.showGradientProperties(el); window.clearHistory?.(); return el.id; });
   await page.waitForSelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]', { state: 'attached' });
   return { errs, id };
@@ -292,18 +288,9 @@ test('D11 그라데이션 블럭 — 탭 방출 → 정지점·종류·방향(�
   const g1 = await page.evaluate((id) => { const b = document.getElementById(id); return { dir: b.dataset.gradDirection, style: b.dataset.gradStyle, stops: JSON.parse(b.dataset.gradStops || '[]'), sel: document.getElementById('grad-direction')?.value, tip: document.getElementById('grad-fill-color')?.closest('.prop-color-swatch')?.title || '' }; }, id);
   expect([g1.dir, g1.style, g1.sel], '★100° → 가까운 프리셋 «to right»(키 gradDirection 그대로) · 방향 select 도').toEqual(['to right', 'linear', 'to right']);
   expect(g1.stops, '★정지점 = 탭 값(키 gradStops · alpha = opacity)').toEqual([{ color: '#ff0000', alpha: 1, offset: 0 }, { color: '#0000ff', alpha: 0.5, offset: 1 }]);
-  expect(g1.tip, '★툴팁 = 맞춘 방향 이름 + 탭 각도(조용히 안 바뀜 · 켬 영어 · f8 가름 261231 · 끔 = D11-off)').toMatch(/Left to right.*100°/);
+  expect(g1.tip, '★툴팁 = 맞춘 방향 이름 + 탭 각도(조용히 안 바뀜 · 켬 영어 · f8 가름 261231 · 끔 = asset-en-off-nb D11-off)').toMatch(/Left to right.*100°/);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.gradDirection ?? null, id), { message: '★⌘Z 한 칸 = 옛 방향' }).toBe(g0.ds.gradDirection ?? null);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
-test('D11-off 깃발 끔 — 탭 방출 100° → 툴팁 = 옛 «좌→우…100°»', async ({ page }) => {
-  const { errs } = await gradScene(page, { overlay: offOverlay() });
-  expect(await page.evaluate(() => Object.values(window.dstdApply?.FAMILY || { x: 1 }).every((v) => v === false)), '[전제] FAMILY 다 false').toBe(true);
-  await page.evaluate(() => { const i = document.getElementById('grad-fill-color'); const detail = { type: 'linear', angle: 100, stops: [{ color: '#ff0000', offset: 0, opacity: 1 }, { color: '#0000ff', offset: 1, opacity: 0.5 }], commit: true };
-    i.dispatchEvent(new CustomEvent('goya-cp:gradient', { bubbles: true, detail })); i.dispatchEvent(new CustomEvent('goya-cp:gradient-commit', { bubbles: true, detail })); });
-  const tip = await page.evaluate(() => document.getElementById('grad-fill-color')?.closest('.prop-color-swatch')?.title || '');
-  expect(tip, '★끔 = 옛 방향 이름 + 탭 각도').toMatch(/좌→우.*100°/);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 test('D12 옛 종류 select → 이름칸·시드 따라옴 · − 막힘(까닭)', async ({ page }) => {

@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { bootApp, ROOT } = require('./_root-harness.js');
+const { bootApp } = require('./_root-harness.js');
 const { clickAt, freePointOn } = require('./_click-at.js');
 const { expectOneUndoStep } = require('./_history-step.js');
 
@@ -132,8 +132,6 @@ test('137 B15 여러 고름 머리 = blockHeaderHTML 꼴 — 흐름·떠 있는 
   expect([...errs, ...f.errs], [...errs, ...f.errs].join(' | ')).toEqual([]);
 });
 
-/* 끔 판(f8 가름 261231 · s0pos): dstd FAMILY 다 false 로 낸 apply.js(앱 파일 손 0 · overlay) = 옛 한글 바이트 갈래 */
-const offOverlay = () => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]);
 test('219 콜라보 꺼짐 = 개수 칸 disabled + 까닭 title · 체크 켜면 살아남', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page);
@@ -147,7 +145,7 @@ test('219 콜라보 꺼짐 = 개수 칸 disabled + 까닭 title · 체크 켜면
   console.log('219 off', JSON.stringify(off));
   expect([off.on, off.collab], '전제: 콜라보 꺼짐(체크 끔 · collab 1)').toEqual([false, '1']);
   expect(off.dis, '★꺼짐 = 개수 칸 disabled').toBe(true);
-  expect(off.title, '★까닭 title = 켬 영어 글자째(f8 가름 261231 · 끔 옛 한글 = 아래 219-off)').toBe('Turn on Collab to edit');
+  expect(off.title, '★까닭 title = 켬 영어 글자째(f8 가름 261231 · 끔 옛 한글 = asset-en-off-nb 219-off)').toBe('Turn on Collab to edit');
   /* 켜기 = 체크 진짜 클릭(라벨 부품 · 사람 손) */
   /* 합본 20bd636af(366 C 차례 5): Collab = special:* = Component 절 → Design 보기에선 숨김(rect 0 → 누름 점 (8,0) topbar) · 그럴 때만 Component 탭을 진짜 클릭해 연다 */
   const hidden = () => page.evaluate(() => { const t = document.getElementById('asset-collab-toggle'), l = t && (t.closest('label') || t); return !l || !l.getClientRects().length || !l.getBoundingClientRect().height; });
@@ -163,20 +161,5 @@ test('219 콜라보 꺼짐 = 개수 칸 disabled + 까닭 title · 체크 켜면
   const on = await st();
   console.log('219 on', JSON.stringify(on));
   expect([on.on, on.dis], '★켜면 개수 칸 살아남(disabled 아님)').toEqual([true, false]);
-  expect(errs, errs.join(' | ')).toEqual([]);
-});
-
-test('219-off 깃발 끔 — 콜라보 꺼짐 까닭 title = 옛 «콜라보를 켜면…» · 개수 칸 disabled', async ({ page }) => {
-  await page.setViewportSize({ width: 1500, height: 1100 });
-  const errs = await bootApp(page, { overlay: offOverlay() });
-  expect(await page.evaluate(() => Object.values(window.dstdApply?.FAMILY || { x: 1 }).every((v) => v === false)), '[전제] FAMILY 다 false').toBe(true);
-  await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); await window.addSection();
-    const sec = c.querySelector('.section-block'); window.deselectAll?.(); window.selectSection(sec); window.addAssetBlock('logo');
-    window.showAssetProperties(sec.querySelector('.asset-block')); });
-  await page.waitForSelector('#asset-collab-count-num', { state: 'attached' });
-  const off = await page.evaluate(() => { const n = document.getElementById('asset-collab-count-num');
-    return { dis: !!n && (n.disabled || n.getAttribute('aria-disabled') === 'true'), title: n ? (n.title || n.closest('.prop-row')?.getAttribute('title') || '') : null }; });
-  expect(off.dis, '★꺼짐 = 개수 칸 disabled').toBe(true);
-  expect(off.title, '★끔 = 옛 까닭 title «콜라보를 켜면…»').toMatch(/^콜라보를 켜면/);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
