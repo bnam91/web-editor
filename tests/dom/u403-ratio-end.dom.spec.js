@@ -18,8 +18,8 @@ const fit = (page, id) => page.evaluate((i) => {
   e.scrollIntoView({ block: 'center' });
   const s = e.closest('.slot') || e.parentElement, b = e.getBoundingClientRect(), c = s.getBoundingClientRect();
   const inSlot = b.left >= c.left - 0.5 && b.right <= c.right + 0.5 && b.top >= c.top - 0.5 && b.bottom <= c.bottom + 0.5;
-  const k = s.dataset?.k ?? null, mid = i === 'grd-col-ratio-reset';   // ★승격 기대 갈음 ②(지디 261231): 29·37·55 되돌림 = 끝 칸 아님 → 그 줄 0-1 칸 글 단추(bridge/chart.js:82 'grd-col-ratio:0-1' · sections.js 29·37·55 grd-col-ratio val 0-1 «Equal column widths») = 제 칸 안 · 22 높이 자는 끝 칸만
-  return { id: i, k, h: Math.round(b.height * 10) / 10, w: Math.round(b.width * 10) / 10, slotW: Math.round(c.width * 10) / 10, slotH: Math.round(c.height * 10) / 10, inSlot, styleH: e.style.height || '', ok: mid ? inSlot && k === 'grd-col-ratio:0-1' : inSlot && b.height <= 22.5 };
+  const k = s.dataset?.k ?? null, MID = { 'grd-col-ratio-reset': 'grd-col-ratio:0-1', 'tbl-col-ratio-reset': 'tbl-col-ratio:0-1', 'icn-preset-new-cat-btn': 'icn-preset-cat:0-1' }, mid = MID[i];   // ★덧(f8 판 · 30 = bridge/chart.js:185 · 21 = bridge/asset.js:182 — 같은 0-1 칸 꼴)   // ★승격 기대 갈음 ②(지디 261231): 29·37·55 되돌림 = 끝 칸 아님 → 그 줄 0-1 칸 글 단추(bridge/chart.js:82 'grd-col-ratio:0-1' · sections.js 29·37·55 grd-col-ratio val 0-1 «Equal column widths») = 제 칸 안 · 22 높이 자는 끝 칸만
+  return { id: i, k, h: Math.round(b.height * 10) / 10, w: Math.round(b.width * 10) / 10, slotW: Math.round(c.width * 10) / 10, slotH: Math.round(c.height * 10) / 10, inSlot, styleH: e.style.height || '', ok: mid ? inSlot && k === mid : inSlot && b.height <= 22.5 };
 }, id);
 
 const R = [['29', 'grd-col-ratio-reset'], ['37', 'grd-col-ratio-reset'], ['55', 'grd-col-ratio-reset'], ['30', 'tbl-col-ratio-reset'], ['21', 'icn-preset-new-cat-btn'], ['14', 'asset-ratio'], ['31', 'cvb-ratio', 'design']];   /* 뒤 둘 = 비율 자물쇠(끝 슬롯 껍데기 · 같은 2px · 지디 261227 «R1 에 ratio 자물쇠 둘») · R2 없음 */
