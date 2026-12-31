@@ -1,15 +1,20 @@
 /* qa34a-dimmed-rows.dom.spec.js — ③④ ⓐ 흐린 줄 셋(60309e9a7 · 다른 손 시험): 조커 Rotation · 빈 에셋 VAR · 그림 에셋 눈
  *  ★눈 = aria-disabled(+ 클릭 가드) — 지디: disabled 속성 단언 안 함(맥에서 호버 title 이 먹힘). 진짜 마우스 좌표 클릭 · 고정 대기 0. */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const fs = require('fs');
+const path = require('path');
+const { bootApp, ROOT } = require('./_root-harness.js');
 const { rpTabFor } = require('./_comp-tab.js');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const JOKER_WHY = '이 블럭은 회전이 없어요';
 
-async function scene(page, add, cls) {
+/* 끔 판(f8 가름 261231 · s0pos): dstd FAMILY 다 false 로 낸 apply.js(앱 파일 손 0 · overlay) = 옛 한글 갈래 */
+const offOverlay = () => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]);
+const allOff = (page) => page.evaluate(() => Object.values(window.dstdApply?.FAMILY || { x: 1 }).every((v) => v === false));
+async function scene(page, add, cls, opts) {
   await page.setViewportSize({ width: 1500, height: 1200 });
-  const errs = await bootApp(page);
+  const errs = opts ? await bootApp(page, opts) : await bootApp(page);
   await page.evaluate(async ([add, cls]) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     await window.addSection(); const sec = [...c.querySelectorAll('.section-block')].pop(); window.selectSection(sec);
@@ -90,7 +95,7 @@ test('4 그림 든 에셋 Image 줄 hex 칸 = readonly + aria-disabled + title(�
   await page.evaluate((png) => { window.pushHistory('자리'); window.setAssetImageFromSrc(document.getElementById('qa34aB'), png); window.pushHistory('그림'); }, PNG);
   await realClickBlock(page, 'asset-block'); await panelStill(page);
   await rpTabFor(page, '#asset-img-hex', 'design'); await panelStill(page);
-  const WHY = '그림 칠은 색 값이 없어요';
+  const WHY = 'Image fills have no color value';   // 켬 영어 글자째(f8 가름 261231) · 끔 옛 «그림 칠은 색 값이 없어요» = 아래 4-off
   const r = await page.evaluate(() => { const h = document.getElementById('asset-img-hex'); return h && { v: h.value, ro: h.readOnly, aria: h.getAttribute('aria-disabled'), t: h.title, wT: h.closest('.prop-color-field')?.title }; });
   expect(r, '#asset-img-hex 없음').toBeTruthy();
   expect([r.v, r.ro, r.aria, r.t, r.wT], '칸 값 · readonly · aria-disabled · 칸 title · 감싸개 title').toEqual(['Image', true, 'true', WHY, WHY]);
@@ -125,5 +130,18 @@ test('5 짝 가드: 그라데이션 글자 칠 hex 칸(aria-disabled 아님) = �
   expect(await page.evaluate(() => document.getElementById('txt-color-hex').value), '누르면 첫 정지점 HEX(옛 그대로)').toBe('FF0000');
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => document.getElementById('txt-color-hex').value), '나가면 이름 복귀').toBe('Linear');
+  expect(errs).toEqual([]);
+});
+
+test('4-off 깃발 끔 — 그림 든 에셋 Image 줄 hex 칸 title(칸·감싸개) = 옛 «그림 칠은 색 값이 없어요» · readonly · aria-disabled', async ({ page }) => {
+  const errs = await scene(page, "addAssetBlock('standard')", 'asset-block', { overlay: offOverlay() });
+  expect(await allOff(page), '[전제] FAMILY 다 false').toBe(true);
+  await page.evaluate((png) => { window.pushHistory('자리'); window.setAssetImageFromSrc(document.getElementById('qa34aB'), png); window.pushHistory('그림'); }, PNG);
+  await realClickBlock(page, 'asset-block'); await panelStill(page);
+  await rpTabFor(page, '#asset-img-hex', 'design'); await panelStill(page);
+  const WHY = '그림 칠은 색 값이 없어요';
+  const r = await page.evaluate(() => { const h = document.getElementById('asset-img-hex'); return h && { v: h.value, ro: h.readOnly, aria: h.getAttribute('aria-disabled'), t: h.title, wT: h.closest('.prop-color-field')?.title }; });
+  expect(r, '#asset-img-hex 없음').toBeTruthy();
+  expect([r.v, r.ro, r.aria, r.t, r.wT], '칸 값 · readonly · aria-disabled · 칸 title · 감싸개 title').toEqual(['Image', true, 'true', WHY, WHY]);
   expect(errs).toEqual([]);
 });
