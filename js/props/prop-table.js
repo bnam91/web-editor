@@ -1,6 +1,6 @@
 import { propPanel, state } from '../globals.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
-import { fillSectionHTML } from './_fill-section.js';   // C7 13320 — 표준 Fill 공용
+import { textRemoveWhy, fillSectionHTML } from './_fill-section.js';   // C7 13320 — 표준 Fill 공용
 import { strokeSectionHTML, wireStrokeSection, STROKE_POP_WHY, edgeSelectHTML, wireEdgeSelect } from './_stroke-section.js';
 import { parseRatio, parseRatioStrict, noticeRatioRejected, syncRatioReset, blockHeaderHTML, disclosureSectionHtml, discSecOpen, discSecToggle, checkHTML, alignBtn } from './_helpers.js';
 import { gridPickerHeadHTML, wireGridPicker } from './_grid-picker.js';   // #214 공용 Grid picker 부품
@@ -522,7 +522,7 @@ export function showTableProperties(block) {
       })}`, _f6 ? { std: true, fold: 'open' } : {}),   // F6-a 256·419 — 머리 공용 접기(typography_v1.10) · 글꼴 select(tbl-font-family)는 표 전용 목록이라 그대로(키 fontFamily 꼴 무변)   /* ★C7 13320(현빈 · 지디) — 크기 = 공용 buildTypographySectionHtml «크기 칸만»(id tbl-size-number = 공용 <p>-size-number 그대로 · 키 fontSize 무변) · 글꼴 select(tbl-font-family · 표 전용 목록) = 위 줄 그대로 · 슬라이더 둘·배선 걷음(std128 «슬라이더 0») · 둘째 크기(헤더 tbl-header-size-number) = Component(special 맨 위 · 13073 T1) */
       /* C7 13320(현빈 · 지디 · 탑) — Fill 사본 → 공용 fillSectionHTML: 글자색 = 표준 칠 줄(칸 id tbl-text·배선 무변 · 눈 = 곧 지원 · − 막힘 = 글자가 안 보임) · 헤더 배경 = 아래 슬롯(.tbl-header-ctl·id tbl-header-bg 무변)
          칼럼 색(colored 표 전용 · 사본에만 있던 칸) = Component(special 「Column Colors」 · id tbl-col-bg/fg-N·배선 무변 · 자리만) */
-      sec('fill', fillSectionHTML({ prefix: 'tbl-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'tbl-text', hex: _rgbToHex(curTextColor), alpha: curTextAlpha }),
+      sec('fill', fillSectionHTML({ prefix: 'tbl-fill', std: true, removeWhy: textRemoveWhy(), colorHtml: colorFieldHTML({ idPrefix: 'tbl-text', hex: _rgbToHex(curTextColor), alpha: curTextAlpha }),
         }), { std: true, fold: _f6 ? 'open' : undefined }),   // F6-a 128 — 머리 공용 접기(fill_v1.11)
       /* #217+#218 T1-15360-7-9·7-10(COMP-T1-TRIAGE · 브릿지 Tail 꼴) — 헤더 칸을 한 절 «Header» 로: 크기 · Header fill(Fill 절 밑 슬롯에서 옮김 · id·키 무변) · 글자색 · 글꼴(밑줄 칸 걷음 · 지디) · 헤더 끄면 절 안 칸 숨김 그대로 */
       sec('special', `<div class="tbl-header-ctl" style="display:${curShowHeader ? '' : 'none'}">

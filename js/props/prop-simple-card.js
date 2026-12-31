@@ -13,7 +13,7 @@ const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? t
    (input/blur 가 아예 없어 무효값이 영원히 남던 사본 포함). 2026-09-20 유닛 colorhex. */
 import { wireHexText, parseHex6, formatHex6, parseHex6OrTransparent, formatHex6OrTransparent, isCssBackgroundValue } from './color-picker.js';
 import { panelRenderedColor } from './_panel-rendered.js';
-import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill F5-2c
+import { textRemoveWhy, fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillHiddenOf, setFillHiddenKey } from './_fill-section.js';   // 표준 Fill F5-2c
 import { CVB_H_MIN, CVB_H_MAX } from '../blocks/card-limits.js';   // #cvb-h min/max = updateCanvasBlock 의 자
 
 import { layoutSizeRowHTML, layoutPadSlotHTML, layoutPadExcludeClipHTML, layoutGapSlotHTML, layoutSlotNumberHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout(C2)
@@ -163,7 +163,7 @@ function _showCvbCardSel(block, ix) {
       sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;" title="글꼴·크기는 블럭을 따라요 — 카드마다 따로 못 바꿔요">
       <div class="prop-row"><span class="prop-label" title="${scope === 'title' ? 'Title size' : 'Description size'}">${scope === 'title' ? 'Title size' : 'Body size'}</span><input type="number" class="prop-number" id="cvbsel-size" aria-label="${scope === 'title' ? 'Title size' : 'Description size'}" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" readonly aria-disabled="true" title="글꼴·크기는 블럭을 따라요 — 카드마다 따로 못 바꿔요"></div>
       </div>`, _fd),
-      sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? 'Title color' : 'Description color', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) }), _fd),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
+      sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: textRemoveWhy(), colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? 'Title color' : 'Description color', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) }), _fd),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
       /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 색·굵기 · 위치 없음) · id cvbsel-border-pick/-hex·cvbsel-border-w · 키 borderColor/borderWidth · 배선 무변 */
       sec('stroke', strokeSectionHTML({ prefix: 'cvbsel-border', noAlign: true, colorHtml: _cvbSelField('cvbsel-border', 'Stroke color', bc), width: bw ?? 0, maxWidth: 20, widthId: 'cvbsel-border-w', mixed: bw === null }), _fd),
       sec('special', `${_cvbSelColorRow('cvbsel-bg', 'Card fill', bg)}
