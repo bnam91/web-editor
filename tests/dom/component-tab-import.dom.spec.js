@@ -66,6 +66,8 @@ const ADD = {
   /* U403 덧(탑 261227 · 카탈로그 d368305 에 69·69m 문서 들어옴 → «넣는 식 없음(69)») — 69 = check-census :54 그대로 · 69m = 두 색 벡터(_u403-s2.js:39 SVG2 · 여러 색 상태) */
   '69': ['addVectorBlock()', 'vector-block'], '69m': [`addVectorBlock('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="5" height="10" fill="#ff0000"/><rect x="5" width="5" height="10" fill="#0000ff"/></svg>')`, 'vector-block'],
   annotation: ['ANNOT', 'annotation-block'], ng: ['NG', 'frame-block'], ngc: ['NGC', 'frame-block'],
+  /* 승격 덧(지디 261231 ⓑ · 미카사) — 새 두 문서 section-component-bannerFrame·slideCell@main = 칸·안쪽 틀 블럭 → 바깥을 넣고 openBlock 이 그 안을 고름(아래 «안쪽 고름») · 안쪽 배너 틀 = 48 배너 바로 아래 frame-block(다리 frame.js 안쪽 틀 sel .frame-block[data-banner-preset] > .frame-block) · 슬라이드 칸 = 42 cell 상태와 같은 고름 */
+  bannerFrame: ['addBannerBlock()', 'frame-block'], slideCell: ['addSlideBlock()', 'slide-block'],
   /* 70 섹션(라벨 클릭) · 71 섹션(몸 클릭 · 같은 패널) = selectSection(editor.js:4658) · 74 = 유튜브 썸네일 섹션 addYoutubeThumbSection(block-factory.js:1666 · data-thumb="youtube" · 핀 484) */
   '70': ['SEC', 'section-block'], '71': ['SEC', 'section-block'], '74': ['YT', 'section-block'],
   /* U403 덧 — check-census STATES(ccc4cdb06 :27~29 · :33 · :49~53 · 73 = :56 SPECIAL) 넣는 식·class 그대로 · 앱 addAssetBlock(block-factory.js:907) · addShapeBlock(:3251) · addStickerBlock(blocks/sticker-block.js:875) */
@@ -154,6 +156,9 @@ async function openBlock(page, nn, st = '') {
     /* frame-block = 섹션 기본 글 틀(data-text-frame · 늦게 생김) 뺌 */
     for (let k = 0; k < 200 && !b; k++) { const nw = [...document.querySelectorAll('.' + cls)].filter((e) => !before.has(e)); const nf = nw.filter((e) => e.dataset.textFrame !== 'true'); b = cls === 'frame-block' ? nf.find((e) => !nf.some((o) => o !== e && o.contains(e))) || null : nw.pop() || null; if (!b) await new Promise((r) => setTimeout(r, 50)); }
     if (!b) return { err: '블럭 없음 ' + cls };
+    /* 안쪽 고름(승격 덧 ⓑ) — 문서가 칸·안쪽 틀 블럭인 것 · 바깥 블럭에서 그 안을 고름(42 cell 상태 :179 꼴) */
+    if (nn === 'bannerFrame') { b = b.querySelector(':scope > .frame-block'); if (!b) return { err: '안쪽 배너 틀 없음' }; }
+    if (nn === 'slideCell') { b = b.querySelector('.frame-block[data-sld-cell="1"]'); if (!b) return { err: '슬라이드 칸 없음' }; }
     /* 상태 손 — 이름으로 고름(문자열 eval 0) */
     const PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
     let addr = null, pre = null, clicks = [], open1 = null, once = [];
