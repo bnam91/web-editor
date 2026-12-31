@@ -28,9 +28,9 @@ const st = (page, id) => page.evaluate((id) => { const b = document.getElementBy
 test('D1 도형 Fill = 표준 부품 · 겹 줄 하나 · 옛 id · 눈 산다(F6-1b) · 머리 ＋ 없음', async ({ page }) => {
   const { errs, id } = await scene(page);
   const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const eye = document.getElementById('shape-fill-eye');
-    /* ★켬 갈래(fillstd-f3 68faaf8c #1 · bridge/shape.js:40 drop 'shape-fill-row'): − 든 덩이 = 숨은 보관함(.prop-std-drop · apply.js:100) · 색 칸 셋은 Fill 안 표준 줄 · 끔 = 옛 자 그대로 */
+    /* ★켬 갈래(승격 기대 갈음 · 지디 261231 end2 «꽂음» · bridge/shape.js:32 'color-top:end2': 'shape-fill-remove' · 옛 «− = 보관함» 거둠): − = Fill 안 표준 줄 rid color-top 둘째 끝 칸 · 덩이 #shape-fill-row 는 그대로 보관함 · 색 칸 셋은 Fill 안 표준 줄 · 끔 = 옛 자 그대로 */
     const S = !!f.querySelector('.prop-std');
-    return { ids: S ? ['shape-color-color', 'shape-color-hex', 'shape-color-alpha'].every((i) => f.contains(document.getElementById(i))) && !!document.getElementById('shape-fill-remove')?.closest('.prop-std-drop') : ['shape-color-color', 'shape-color-hex', 'shape-color-alpha', 'shape-fill-remove'].every((i) => f.contains(document.getElementById(i))), eye: eye?.getAttribute('aria-disabled'), why: !!eye?.title,
+    return { ids: S ? ['shape-color-color', 'shape-color-hex', 'shape-color-alpha', 'shape-fill-remove'].every((i) => f.contains(document.getElementById(i))) && !!document.getElementById('shape-fill-remove')?.closest('.prop-std [data-rid="color-top"]') : ['shape-color-color', 'shape-color-hex', 'shape-color-alpha', 'shape-fill-remove'].every((i) => f.contains(document.getElementById(i))), eye: eye?.getAttribute('aria-disabled'), why: !!eye?.title,
       oldLabel: [...f.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === '색상') }; });
   const s = await st(page, id);
   expect([s.layers, s.empty, s.add], '★겹 줄 하나 · 칠 있음 · 머리 ＋ 없음').toEqual([1, false, false]);
@@ -367,9 +367,9 @@ test('D14 글자 그라데이션 이름칸 · 태그 배경 슬롯 · − 까닭
   const where = (ids, box) => page.evaluate(([ids, box]) => ids.map((i) => { const e = document.getElementById(i); return [e?.closest('.prop-section[data-sec]')?.dataset.sec ?? null, !!e?.closest(box), !!e?.closest('#panel-right .prop-section[data-sec="fill"]')]; }), [ids, box]);
   const setHex = (sel, v) => page.evaluate(([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
   const painted = (bid, rgb) => page.evaluate(([bid, rgb]) => { const b = document.getElementById(bid); return [b, ...b.querySelectorAll('*')].some((e) => e.style.backgroundColor === rgb); }, [bid, rgb]);
-  /* ★켬 갈래(fillstd-f3 #8 · bridge/text.js:129 06 'special:Tag' · 11 fill 'color-bg:0-0' bubble-bg-hex :64): 06 태그 배경 = 덧 머리 Component «Tag» 절 · 11 말풍선 배경 = Fill 행 rid color-bg · 끔 = 옛 ⑥-d 자 그대로 · 자리 판(Tag vs Type 끝) = 지디 */
+  /* ★켬 갈래(승격 기대 갈음 · 대성 06@dev33 = Type 한 절 · bridge/text.js:126 06 kind 'label-bg-color:0-0'·'label-bg-none:0-0' · 옛 덧 절 «Tag» 거둠): 06 태그 배경 = Component Type 절(kind) 표준 줄 · 11 말풍선 배경 = Fill 행 rid color-bg(:64 그대로) · 끔 = 옛 ⑥-d 자 그대로 */
   const TX = await page.evaluate(() => window.dstdApply?.FAMILY?.text === true);
-  expect(await where(['label-bg-color', 'label-bg-hex', 'label-bg-none'], TX ? '.prop-section[data-sec="special"][data-sec-state="special:Tag"]' : '#type-section [data-own="kind"]'), `★06 태그 배경 = Component ${TX ? '«Tag» 절' : 'Type 끝'} · Fill 엔 없음 · id 셋 그대로`).toEqual(TX ? [['special', true, false], ['special', true, false], ['special', true, false]] : [['kind', true, false], ['kind', true, false], ['kind', true, false]]);
+  expect(await where(['label-bg-color', 'label-bg-hex', 'label-bg-none'], TX ? '.prop-section[data-sec="kind"] .prop-std' : '#type-section [data-own="kind"]'), `★06 태그 배경 = Component Type ${TX ? '절 표준 줄' : '끝'} · Fill 엔 없음 · id 셋 그대로`).toEqual([['kind', true, false], ['kind', true, false], ['kind', true, false]]);
   await setHex('#label-bg-hex', 'ff0000');
   expect(await painted(lid, 'rgb(255, 0, 0)'), '★06 태그 배경 hex 바꾸면 캔버스 배경 바뀜').toBe(true);
   const bid = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addSpeechBubbleBlock('left'); const b = [...sec.querySelectorAll('.text-block')].pop(); window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });

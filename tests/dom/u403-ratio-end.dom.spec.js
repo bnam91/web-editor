@@ -7,7 +7,7 @@ const { test, expect } = require('@playwright/test');
 const { boot, openBlock } = require('./_u403-S3.js');
 
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
-const compTab = (page) => page.evaluate(() => { const b = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); });
+const compTab = (page, tab = 'component') => page.evaluate((tab) => { const b = document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${tab}"]`); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }, tab);   // ★승격 기대 갈음 — 탭 고름(비율 사슬이 Design 으로 간 블럭)
 const press = (page, id) => page.evaluate((i) => { const e = document.getElementById(i); if (!e) return false; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
   const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
   e.dispatchEvent(new MouseEvent('mousedown', o)); e.dispatchEvent(new MouseEvent('mouseup', o)); e.dispatchEvent(new MouseEvent('click', o)); return true; }, id);
@@ -21,14 +21,14 @@ const fit = (page, id) => page.evaluate((i) => {
   return { id: i, h: Math.round(b.height * 10) / 10, w: Math.round(b.width * 10) / 10, slotW: Math.round(c.width * 10) / 10, slotH: Math.round(c.height * 10) / 10, inSlot, styleH: e.style.height || '', ok: inSlot && b.height <= 22.5 };
 }, id);
 
-const R = [['29', 'grd-col-ratio-reset'], ['37', 'grd-col-ratio-reset'], ['55', 'grd-col-ratio-reset'], ['30', 'tbl-col-ratio-reset'], ['21', 'icn-preset-new-cat-btn'], ['14', 'asset-ratio'], ['31', 'cvb-ratio']];   /* 뒤 둘 = 비율 자물쇠(끝 슬롯 껍데기 · 같은 2px · 지디 261227 «R1 에 ratio 자물쇠 둘») · R2 없음 */
+const R = [['29', 'grd-col-ratio-reset'], ['37', 'grd-col-ratio-reset'], ['55', 'grd-col-ratio-reset'], ['30', 'tbl-col-ratio-reset'], ['21', 'icn-preset-new-cat-btn'], ['14', 'asset-ratio'], ['31', 'cvb-ratio', 'design']];   /* 뒤 둘 = 비율 자물쇠(끝 슬롯 껍데기 · 같은 2px · 지디 261227 «R1 에 ratio 자물쇠 둘») · R2 없음 */
 
 test('R1·R2 Ratio·표칸·아이콘 새 분류 끝 칸 = 22 안 + 누름 동작', async ({ page }) => {
   test.setTimeout(240000);
   await boot(page);
   const bad = [];
-  for (const [n, id] of R) {
-    await openBlock(page, n); await compTab(page); await settle(page);
+  for (const [n, id, tab = 'component'] of R) {   // ★승격 기대 갈음(지디 261231 · f7 b39e9e8d6 · bridge/card.js:168 31 layout 'dimensions:end': 'cvb-ratio' · 새 시안 kind 절 없음): 31 비율 사슬 = Design layout dimensions:end → 그 탭에서 잼 · 다른 여섯 = Component 그대로
+    await openBlock(page, n); await compTab(page, tab); await settle(page);
     const f = await fit(page, id);
     console.log(`[R1] ${n} ${JSON.stringify(f)}`);
     if (!f.ok) bad.push(`R1 ${n} ${id} ${JSON.stringify(f)}`);

@@ -15,7 +15,7 @@ const STATES = [
   ['26', 'shape-polygon', { add: "addShapeBlock('polygon')", cls: 'shape-block', show: 'showShapeProperties' }, [
     ['Width', '#shape-w-num', 'layout'], ['Height', '#shape-h-num', 'layout'], ['비율 사슬', '#shape-ratio', 'layout'] ]],
   ['69', 'vector', { add: 'addVectorBlock()', cls: 'vector-block', show: 'showVectorProperties' }, [
-    ['Width', '#vb-w', 'layout'], ['Height', '#vb-h', 'layout'], ['비율 사슬', '#vb-ratio', 'special'] ]] ];   // ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 69 비율 사슬 = Component 탭 special:Type 절(917f1adfd · bridge/asset.js kind 'vb-ratio:end' · 카탈로그 section-component-69 «Dimensions 끝 → Component kind · 잃음 0») · W·H = size 그대로
+    ['Width', '#vb-w', 'layout'], ['Height', '#vb-h', 'layout'], ['비율 사슬', '#vb-ratio', 'layout'] ]] ];   // ★승격 기대 갈음(지디 261231 · f4 7762f8488 · bridge/asset.js:89 size 'dimensions:end': 'vb-ratio' · 69 시안 @dev37 = kind 줄 걷힘 → 비율 사슬 = layout dimensions:end) — 옛: ★기대 갈음(지디 261227 16 갈래 (가) · b14d25e1): 69 비율 사슬 = Component 탭 special:Type 절(917f1adfd · bridge/asset.js kind 'vb-ratio:end' · 카탈로그 section-component-69 «Dimensions 끝 → Component kind · 잃음 0») · W·H = size 그대로
 const JOKER = { add: 'addJokerBlock()', cls: 'joker-block', show: 'showJokerProperties' };
 
 test('[전제] 칸 6 = 26·69 W·H·비율', () => { expect(STATES.reduce((a, s) => a + s[3].length, 0)).toBe(6); });
