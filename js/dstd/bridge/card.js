@@ -171,7 +171,9 @@ export default {
         fill: { 'color-top:0-0': 'cvb-text-area-controls', 'color-top:end': 'cvb-textbg-fill-eye', 'color-top:end2': 'cvb-textbg-fill-remove',   /* 승격 묶음(promo-bridge kit2 09fd49ce · 새 시안 9ac5079) — color → color-top(눈·− 산 칸) */
           'card-grad-dir:0-0': '.cvb-grad-preset[data-graddir="180"]:not([data-grad-strong])', 'card-grad-dir:0-1': '.cvb-grad-preset[data-graddir="0"]', 'card-grad-dir:0-2': '.cvb-grad-preset[data-grad-strong]', 'card-grad-dir:0-3': '.cvb-grad-preset[data-graddir=""]',
           'card-grad-op:0-0': '[id="cvb-grad-op-row"][style*="flex"] [id="cvb-grad-op-slider"]', 'card-grad-op:0-1': '[id="cvb-grad-op-row"][style*="flex"] [id="cvb-grad-op-number"]',
-          'card-grad-stop:0-0': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-slider"]', 'card-grad-stop:0-1': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-number"]' },
+          'card-grad-stop:0-0': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-slider"]', 'card-grad-stop:0-1': '[id="cvb-grad-stop-row"][style*="flex"] [id="cvb-grad-stop-number"]',
+          'cvbsel-text:0-0': 'cvbsel-text-hex', 'cvbsel-text:end': 'cvbsel-fill-eye', 'cvbsel-text:end2': 'cvbsel-fill-remove' },   /* 고른 카드 판 글자색(prop-simple-card.js:170) — fill@dev34 31 줄(카탈로그 af20ae2) */
+        stroke: { 'stroke-color:0-0': 'cvbsel-border-hex', 'stroke-weight:0-0': 'cvbsel-border-w' },   /* 고른 카드 판 선(prop-simple-card.js:172) — stroke@dev30 31 줄 */
       },
       exc: {
         position: { unskip: ['rotation'] },   /* 묶음 공통 skip rotation 에서 31 만 풂(층 꼴 회전 줄 · 잃음 2차(promo-bridge-lost-2 42e0141c · 새 rid 카탈로그 358cc6f)) */

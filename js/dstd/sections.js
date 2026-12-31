@@ -3215,7 +3215,7 @@ export default {
     "label": "short",
     "lab": "@lbl-count",
     "val": {
-     "0-0": "ico:hash|0"
+     "0-0": "ico:hash|1"
     },
     "rid": "shape-ellipse-count-num",
     "note": "#shape-ellipse-count-num · js/props/prop-shape.js:229 · 8910 25#21 slotNumber · A · 그 판 앱 자리 kind · 라벨 앱 화면 글 «Count»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 머리째) · f3 dev40: 끌기 아이콘 25-2(prop-shape.js:228) · _layout-section.js:191 -scrub = ico:hash"
@@ -3326,7 +3326,7 @@ export default {
     "rid": "shape-star-num",
     "note": "#shape-star-num · js/props/prop-shape.js:219 · 8910 27#20 sliderRow · A · 그 판 앱 자리 kind · catfix: 앱 slot number(prop-shape.js:219~227) · 라벨 앱 화면 글 «Points»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 머리째) · f3 dev40: 끌기 아이콘 27-4(prop-shape.js:219·224·226·227) · _layout-section.js:191 -scrub = ico:hash",
     "val": {
-     "0-0": "ico:hash|0"
+     "0-0": "ico:hash|5"
     }
    },
    {
@@ -3336,7 +3336,7 @@ export default {
     "rid": "shape-star-inner-num",
     "note": "#shape-star-inner-num · js/props/prop-shape.js:224 · 8910 27#22 sliderRow · A · 그 판 앱 자리 kind · catfix: 앱 slot number · 라벨 앱 화면 글 «Ratio»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 머리째) · f3 dev40: 끌기 아이콘 27-4(prop-shape.js:219·224·226·227) · _layout-section.js:191 -scrub = ico:hash",
     "val": {
-     "0-0": "ico:hash|0"
+     "0-0": "ico:hash|40"
     }
    },
    {
@@ -3356,7 +3356,7 @@ export default {
     "rid": "shape-star-count-num",
     "note": "#shape-star-count-num · js/props/prop-shape.js:227 · 8910 27#21 sliderRow · A · 그 판 앱 자리 kind · catfix: 앱 slot number · 라벨 앱 화면 글 «Star count»(지디 261225 ①) · 앱 자리 kind(대성 261225 ⓐ · 머리째) · f3 dev40: 끌기 아이콘 27-4(prop-shape.js:219·224·226·227) · _layout-section.js:191 -scrub = ico:hash · f3 dev40: 27-3 지디 판 ① 줄 차례 = 앱(prop-shape.js:219-227 · Star count 끝)",
     "val": {
-     "0-0": "ico:hash|0"
+     "0-0": "ico:hash|1"
     }
    },
    {
@@ -5612,7 +5612,7 @@ export default {
     "label": "short",
     "lab": "@lbl-color",
     "val": {
-     "0-0": "000000 100"
+     "0-0": "CCCCCC 100"
     },
     "rid": "dvd-color",
     "note": "#dvd-color · js/props/prop-divider.js:? · 8910 33#1 colorRow · A"
@@ -5632,14 +5632,22 @@ export default {
     "label": "short",
     "lab": "@lbl-weight",
     "rid": "dvd-weight-number",
-    "note": "#dvd-weight-number · js/props/prop-divider.js:88 · 8910 33#3 sliderRow · A"
+    "note": "#dvd-weight-number · js/props/prop-divider.js:88 · 8910 33#3 sliderRow · A",
+    "val": {
+     "0-0": "1",
+     "0-1": "1"
+    }
    },
    {
     "mol": "mol-slider",
     "label": "short",
     "lab": "@lbl-width-pct",
     "rid": "dvd-wpct-slider",
-    "note": "#dvd-wpct-slider · js/props/prop-divider.js:92 · 8910 33#4 sliderRow · A · 라벨 앱 화면 글 «@lbl-width-pct»(지디 261225 ①)"
+    "note": "#dvd-wpct-slider · js/props/prop-divider.js:92 · 8910 33#4 sliderRow · A · 라벨 앱 화면 글 «@lbl-width-pct»(지디 261225 ①)",
+    "val": {
+     "0-0": "100",
+     "0-1": "100"
+    }
    },
    {
     "mol": "mol-seg3",
@@ -8264,7 +8272,7 @@ export default {
     "label": "short",
     "lab": "@lbl-width",
     "val": {
-     "0-0": "ico:hash|0"
+     "0-0": "ico:hash|120"
     },
     "rid": "brg-w-number",
     "note": "#brg-w-number · js/props/prop-bridge.js:65 · 8910 45#1 slotNumber · A · 라벨 앱 화면 글 «Width»(지디 261225 ①) · f3 dev40: 끌기 아이콘 45-6(prop-bridge.js:56-57·65-67) · _layout-section.js:191 -scrub = ico:hash"
@@ -8274,7 +8282,7 @@ export default {
     "label": "short",
     "lab": "@lbl-depth",
     "val": {
-     "0-0": "ico:hash|0"
+     "0-0": "ico:hash|88"
     },
     "rid": "brg-d-number",
     "note": "#brg-d-number · js/props/prop-bridge.js:66 · 8910 45#2 slotNumber · A · 라벨 앱 화면 글 «Depth»(지디 261225 ①) · f3 dev40: 끌기 아이콘 45-6(prop-bridge.js:56-57·65-67) · _layout-section.js:191 -scrub = ico:hash"
@@ -8520,7 +8528,7 @@ export default {
     "label": "short",
     "lab": "@lbl-size",
     "val": {
-     "0-0": "ico:hash|0"
+     "0-0": "ico:hash|220"
     },
     "rid": "rdl-center-number",
     "note": "#rdl-center-number · js/props/prop-radial.js:456 · 8910 46#26 slotNumber · A · f3 dev38: A31 둘째 «Center» → 앱 «Size»(prop-radial.js:281) · f3 dev40: 끌기 아이콘 46-18(prop-radial.js:281-282 _slotNum) · _layout-section.js:191 -scrub = ico:hash"
@@ -8586,7 +8594,7 @@ export default {
     "label": "short",
     "lab": "@lbl-gap",
     "val": {
-     "0-0": "0"
+     "0-0": "10"
     },
     "rid": "rdl-labelgap-number",
     "note": "#rdl-labelgap-number · js/props/prop-radial.js:287 · 8910 46#31 slotNumber · A · 라벨 앱 화면 글 «Gap»(지디 261225 ①)"
@@ -10639,7 +10647,8 @@ export default {
     "rid": "stk-arrow-bend",
     "note": "#stk-arrow-bend · js/props/prop-sticker-arrow.js:70~71(+ #stk-arrow-bend-num) · curve 만 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측) · catfix f7 dev50(261231 · sticker-ctag v2 877ce111): C2-7 휨 → Bend · 바탕 section-component-65@dev25.json · catfix f7 dev53(그림 맞댐 ③): 견본 24 → 앱 40(그림 맞댐 끔 · 슬라이더 값)",
     "val": {
-     "0-0": "40"
+     "0-0": "40",
+     "0-1": "40"
     }
    },
    {
@@ -11464,7 +11473,8 @@ export default {
     "label": "short",
     "lab": "@lbl-x",
     "val": {
-     "0-0": "0"
+     "0-0": "0",
+     "0-1": "0"
     },
     "rid": "ss-banner-inner-x-slider",
     "note": "#ss-banner-inner-x-slider · js/props/prop-frame.js:720 · 8910 48#3 slotNumber · A · 라벨 앱 화면 글 «X»(지디 261225 ①)"
@@ -14003,6 +14013,22 @@ export default {
     }
    },
    {
+    "mol": "mol-color",
+    "label": "top",
+    "lab": "@lbl-title-color",
+    "rid": "cvbsel-text",
+    "only": [
+     "31"
+    ],
+    "val": {
+     "0-0": "legacy:#1a1a1a"
+    },
+    "end": "end-slot-eye",
+    "end2": "end-slot-remove",
+    "note": "prop-simple-card.js:170 cvbsel-text · 고른 카드 판 Fill · 다리 잃음 되살림 (나) 조건부 칸(지디 261231 · 앱 56490ab46)",
+    "full": true
+   },
+   {
     "mol": "mol-fill",
     "label": "short",
     "lab": "@lbl-text",
@@ -15010,7 +15036,8 @@ export default {
    },
    "31": {
     "card-grad-op": "Choose a gradient first",
-    "card-grad-stop": "Choose a gradient first"
+    "card-grad-stop": "Choose a gradient first",
+    "cvbsel-text": "Select a card first"
    },
    "32": {
     "color-text:end2": "Already default",
@@ -18240,7 +18267,7 @@ export default {
     "label": "none",
     "val": {
      "0-0": "Grid guide",
-     "0-1": "FF3B30 10"
+     "0-1": "FF0000 10"
     },
     "end": "end-slot-indiv-pad",
     "rid": "grid-guide"
@@ -18272,8 +18299,8 @@ export default {
     "mol": "mol-check-color",
     "label": "none",
     "val": {
-     "0-0": "Padding guide",
-     "0-1": "5AC8FA 10"
+     "0-0": "Padding guide|on",
+     "0-1": "00D6FF 10"
     },
     "rid": "padding-guide"
    },
@@ -19316,7 +19343,8 @@ export default {
      "69",
      "69m",
      "x:showTableCellProperties",
-     "65"
+     "65",
+     "31"
     ],
     "lab": "",
     "by": {
@@ -19861,12 +19889,22 @@ export default {
     "rid": "stroke-color",
     "only": [
      "69",
-     "69m"
+     "69m",
+     "31"
     ],
     "labs": {
+     "31": "",
      "69": "",
      "69m": ""
-    }
+    },
+    "by": {
+     "31": {
+      "val": {
+       "0-0": "none"
+      }
+     }
+    },
+    "note": " · 31 = 고른 카드 판 prop-simple-card.js:172 cvbsel-border(색·굵기 0~20 · 위치 없음) (나) 조건부(지디 261231)"
    },
    {
     "mol": "mol-select-num",
@@ -19909,7 +19947,8 @@ export default {
      "21",
      "32",
      "x:showTableCellProperties",
-     "65"
+     "65",
+     "31"
     ],
     "by": {
      "13": {
@@ -19922,6 +19961,11 @@ export default {
        "0-0": "ico:weight|1.5"
       }
      },
+     "31": {
+      "val": {
+       "0-0": "ico:weight|0"
+      }
+     },
      "65": {
       "val": {
        "0-0": "ico:weight|4"
@@ -19932,7 +19976,8 @@ export default {
        "0-0": "ico:weight|0"
       }
      }
-    }
+    },
+    "note": " · 31 = 고른 카드 판 prop-simple-card.js:172 cvbsel-border(색·굵기 0~20 · 위치 없음) (나) 조건부(지디 261231)"
    },
    {
     "mol": "mol-seg1",
@@ -20105,6 +20150,10 @@ export default {
     "stroke-sides|.ui-stroke-pop [data-rid=\"join\"] .slot": "Dash length isn't available for this block yet",
     "stroke-sides|.ui-stroke-pop [data-rid=\"miter\"] .slot": "Dash length isn't available for this block yet",
     "stroke-sides|[data-rid=\"pos-weight\"] .slot[data-k$=\":0-0\"]:not(.ui-stroke-pop *)": "Position (inside · center · outside) — coming soon · center for now"
+   },
+   "31": {
+    "stroke-color": "Select a card first",
+    "stroke-weight": "Select a card first"
    },
    "32": {
     "stroke-weight": "Only for Line and Radial charts"
