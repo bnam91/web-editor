@@ -92,13 +92,13 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       <span class="prop-field-label">Alignment</span>${/* rpqa g1#36 — 글·에셋 Layout 과 같은 꼴(라벨 위 · 영어) */ ''}
       <div class="prop-row">
         <div class="prop-align-group" id="icn-align-group">
-          <button class="prop-align-btn${(block.dataset.align || 'center') === 'left'   ? ' active' : ''}" data-align="left"   title="좌측 정렬">
+          <button class="prop-align-btn${(block.dataset.align || 'center') === 'left'   ? ' active' : ''}" data-align="left"   title="${window.dstdApply?.FAMILY?.asset ? 'Align left' : '좌측 정렬'}">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="1" y1="6" x2="9" y2="6"/><line x1="1" y1="9" x2="11" y2="9"/><line x1="1" y1="12" x2="7" y2="12"/></svg>
           </button>
-          <button class="prop-align-btn${(block.dataset.align || 'center') === 'center' ? ' active' : ''}" data-align="center" title="중앙 정렬">
+          <button class="prop-align-btn${(block.dataset.align || 'center') === 'center' ? ' active' : ''}" data-align="center" title="${window.dstdApply?.FAMILY?.asset ? 'Align center' : '중앙 정렬'}">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="3" y1="6" x2="11" y2="6"/><line x1="2" y1="9" x2="12" y2="9"/><line x1="4" y1="12" x2="10" y2="12"/></svg>
           </button>
-          <button class="prop-align-btn${(block.dataset.align || 'center') === 'right'  ? ' active' : ''}" data-align="right"  title="우측 정렬">
+          <button class="prop-align-btn${(block.dataset.align || 'center') === 'right'  ? ' active' : ''}" data-align="right"  title="${window.dstdApply?.FAMILY?.asset ? 'Align right' : '우측 정렬'}">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="1" y1="3" x2="13" y2="3"/><line x1="5" y1="6" x2="13" y2="6"/><line x1="3" y1="9" x2="13" y2="9"/><line x1="7" y1="12" x2="13" y2="12"/></svg>
           </button>
         </div>
@@ -107,14 +107,14 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       sec('stroke', strokeable ? strokeSectionHTML({ prefix: 'icn-stroke', noColor: true, noAlign: true, width: strokeW, minWidth: ICON_STROKE_MIN, maxWidth: ICON_STROKE_MAX, step: ICON_STROKE_STEP, widthId: 'icn-stroke-w-number' }) : '', { fold: std && strokeable ? 'open' : undefined }),   // 196(C8b ⑨) — 범위 안 = 머리 공용 접기(굵기만 · ＋/− 없음 = 선 아이콘은 늘 선)
       sec('fill', `${isRaster ? `
       <div class="prop-row">
-        <span class="prop-label" style="font-size:10px;color:#888;line-height:1.4;">이미지(PNG/JPG)는 색을 바꿀 수 없어요</span>
-      </div>` : fillSectionHTML({ prefix: 'icn-fill', hiddenWhy: eyeWhy, hidden: fillHiddenOf(block), removeWhy: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'icn-color', hex: color, alpha: colorAlpha }),
+        <span class="prop-label" style="font-size:10px;color:#888;line-height:1.4;">${window.dstdApply?.FAMILY?.asset ? "Images (PNG/JPG) can't be recolored" : '이미지(PNG/JPG)는 색을 바꿀 수 없어요'}</span>
+      </div>` : fillSectionHTML({ prefix: 'icn-fill', hiddenWhy: eyeWhy, hidden: fillHiddenOf(block), removeWhy: (window.dstdApply?.FAMILY?.asset ? "Can't remove yet — the icon would disappear" : '아이콘이 안 보이게 되는 길이라 지금은 못 지워요'), colorHtml: colorFieldHTML({ idPrefix: 'icn-color', hex: color, alpha: colorAlpha }),
         slotsBelow: fillState ? `<div class="ui-fill-slot" data-slot="below" data-slot-kind="ms-fill"${_igBtn ? ' style="display:none;"' : ''}>
       <div class="prop-row">
-        <span class="prop-label">채움</span>
+        <span class="prop-label">${window.dstdApply?.FAMILY?.asset ? 'Fill' : '채움'}</span>
         <div class="prop-align-group" id="icn-ms-fill-group">
-          <button class="prop-align-btn${fillState === 'fill' ? ' active' : ''}" data-ms-fill="fill" title="채운 모양(Material Symbols)">채움</button>
-          <button class="prop-align-btn${fillState === 'outline' ? ' active' : ''}" data-ms-fill="outline" title="선 모양(Material Symbols)">선</button>
+          <button class="prop-align-btn${fillState === 'fill' ? ' active' : ''}" data-ms-fill="fill" title="${window.dstdApply?.FAMILY?.asset ? 'Filled (Material Symbols)' : '채운 모양(Material Symbols)'}">${window.dstdApply?.FAMILY?.asset ? 'Filled' : '채움'}</button>
+          <button class="prop-align-btn${fillState === 'outline' ? ' active' : ''}" data-ms-fill="outline" title="${window.dstdApply?.FAMILY?.asset ? 'Outlined (Material Symbols)' : '선 모양(Material Symbols)'}">${window.dstdApply?.FAMILY?.asset ? 'Outlined' : '선'}</button>
         </div>
       </div></div>` : '' })}`, std && !isRaster ? { headTools: fillHeadToolsHTML({ prefix: 'icn-fill', on: true, std: true }), std: true } : undefined),   // F3-b — 범위 안 = 409④ 머리 접기 토글   // 표준 Fill F5-1b — 아이콘 색 = 표준 줄(− 막힘 = 아이콘이 안 보임 · 사실) · «채움/선»(Material Symbols) = 슬롯(ms-fill) · 이미지 아이콘 = 옛 까닭 줄 그대로(막힘)
       _igBtn ? sec('special', `
@@ -124,21 +124,21 @@ export function showIconifyProperties(block, { noAlign = false, headTop = '' } =
       <div class="prop-row" style="gap:4px;">
         <span class="prop-label">카테고리</span>
         <select id="icn-preset-cat" class="prop-number" style="flex:1;width:auto;text-align:left;padding:0 6px;">
-          <option value="">로딩중...</option>
+          <option value="">${window.dstdApply?.FAMILY?.asset ? 'Loading…' : '로딩중...'}</option>
         </select>
         <button class="prop-btn" id="icn-preset-new-cat-btn" title="${window.dstdApply?.FAMILY?.asset ? 'Add category' : '새 카테고리 추가'}" style="width:24px;height:24px;padding:0;font-size:14px;line-height:1;">+</button>
       </div>
       <div class="prop-row" id="icn-preset-newcat-row" style="display:none;gap:4px;margin-top:4px;">${window.dstdApply?.FAMILY?.asset ? '<span class="prop-label">New category</span>' : ''}
-        <input type="text" id="icn-preset-newcat-input" placeholder="새 카테고리 이름 입력 후 Enter" class="prop-color-hex" style="flex:1;">
-        <button class="prop-btn" id="icn-preset-newcat-cancel" title="취소" style="width:24px;height:24px;padding:0;font-size:11px;">✕</button>
+        <input type="text" id="icn-preset-newcat-input" placeholder="${window.dstdApply?.FAMILY?.asset ? 'Type a category name, then press Enter' : '새 카테고리 이름 입력 후 Enter'}" class="prop-color-hex" style="flex:1;">
+        <button class="prop-btn" id="icn-preset-newcat-cancel" title="${window.dstdApply?.FAMILY?.asset ? 'Cancel' : '취소'}" style="width:24px;height:24px;padding:0;font-size:11px;">✕</button>
       </div>
       <div id="icn-preset-grid" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px;margin-top:6px;min-height:24px;"></div>
       <div class="prop-row" style="gap:4px;">
         <button class="prop-btn" id="icn-preset-save-btn" title="${window.dstdApply?.FAMILY?.asset ? 'Save this SVG to my library (current category)' : '현재 SVG를 내 라이브러리에 저장 (현재 선택된 카테고리로)'}" style="flex:1;height:24px;padding:0 8px;font-size:11px;">${window.dstdApply?.FAMILY?.asset ? 'Save to library' : '라이브러리에 저장'}</button>
       </div>
       <div class="prop-row" id="icn-preset-save-row" style="display:none;gap:4px;margin-top:4px;">${window.dstdApply?.FAMILY?.asset ? '<span class="prop-label">Name</span>' : ''}
-        <input type="text" id="icn-preset-save-input" placeholder="이름 (Enter로 저장)" class="prop-color-hex" style="flex:1;">
-        <button class="prop-btn" id="icn-preset-save-cancel" title="취소" style="width:24px;height:24px;padding:0;font-size:11px;">✕</button>
+        <input type="text" id="icn-preset-save-input" placeholder="${window.dstdApply?.FAMILY?.asset ? 'Name (press Enter to save)' : '이름 (Enter로 저장)'}" class="prop-color-hex" style="flex:1;">
+        <button class="prop-btn" id="icn-preset-save-cancel" title="${window.dstdApply?.FAMILY?.asset ? 'Cancel' : '취소'}" style="width:24px;height:24px;padding:0;font-size:11px;">✕</button>
       </div>
       <!-- 옛 자리 = 패널 맨 끝(따로 절) — 위 「교체」(작은 단추)와 붙지 않게 마지막 절 끝에 둔다 -->
       <button class="prop-btn-full" id="icn-open-modal-btn">${window.dstdApply?.FAMILY?.asset ? 'Replace from Iconify' : 'Iconify에서 교체'}</button>`, { title: 'Library' }),

@@ -55,7 +55,7 @@ export function showMockupProperties(block) {
         </div>
         ${sourceSec ? `
           <div class="prop-row">
-            <span class="prop-label">연결됨</span>
+            <span class="prop-label">${window.dstdApply?.FAMILY?.asset ? 'Connected' : '연결됨'}</span>
             <button class="prop-action-btn secondary" id="mkp-toggle-sec-btn" style="flex:1;">${_isSecHidden(sourceSec) ? 'Show section' : 'Hide section'}</button>
           </div>
         ` : ''}
