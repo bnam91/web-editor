@@ -498,9 +498,9 @@ test('D19 글 스티커 배경 − / ⌘Z / ＋ · 아이콘·형광펜·원 = �
   expect([s0.layers, s0.add, s0.hex], '[전제] 글 스티커 배경 = 칠 있음 · 옛 id').toEqual([1, false, 'FF0000']);
   await rmClick(page, '#stk-t-fill-remove'); await raf(page);   // ★켬 갈래(fillstd-f3 #11 · bridge/sticker.js:105 drop '{p}-fill-remove')
   const s1 = await st2(page, id, K);
-  /* ★승격 기대 갈음 ②(지디 261231): 켬(표준 줄) = 색 줄 늘 섬 · 머리 ＋ 없음 · 칸 = FFFFFF 0%(prop-sticker.js:383 on: dstd · hex #ffffff · alpha 0 · :489 머리 ＋ 없음) · 끔 = 옛 자 그대로 */
+  /* ★승격 기대 갈음 ②(지디 261231): 켬(표준 줄) = 색 줄 늘 섬 · 머리 ＋ 없음 · 칸 = 지운 색 0%(prop-sticker.js:383 on: dstd · hex fillLast(:662) 없으면 #ffffff · alpha 0 · :489 머리 ＋ 없음) · 끔 = 옛 자 그대로 */
   const STD = await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .prop-std'));
-  if (STD) expect([s1.v, s1.layers, s1.add, s1.hex, await page.evaluate(() => document.getElementById('stk-t-bg-alpha')?.value ?? null)], '★켬 − = bgColor transparent · 색 줄 늘 섬 · ＋ 없음 · FFFFFF 0%').toEqual(['transparent', 1, false, 'FFFFFF', '0']);
+  if (STD) expect([s1.v, s1.layers, s1.add, s1.hex, await page.evaluate(() => document.getElementById('stk-t-bg-alpha')?.value ?? null)], '★켬 − = bgColor transparent · 색 줄 늘 섬 · ＋ 없음 · 지운 색 0%').toEqual(['transparent', 1, false, 'FF0000', '0']);   /* ★내 기대 흠 고침(promoexp13 B · 결과 본 뒤 고침): 칸 hex = fillLast.get(id, '#ffffff')(prop-sticker.js:383 dstd 갈래) · − 가 지우기 전 색을 넣어 둠(:662 fillLast.set · _fill-section.js:25) → 지운 색 FF0000 · 0% · FFFFFF 는 지난 색 없을 때 기본값뿐 */
   else expect([s1.v, s1.layers, s1.add], '★− = bgColor transparent · «칠 없음» · 머리 ＋').toEqual(['transparent', 0, true]);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.bgColor ?? null, id), { message: '★⌘Z 한 칸 = 지우기 전 색' }).toBe('#ff0000');
