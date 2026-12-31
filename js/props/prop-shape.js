@@ -286,7 +286,7 @@ export function showShapeProperties(block) {
       ${starSel !== null ? `<!-- ★★«이 별» 색 (현빈 2026-10-10 1010t1b2 「★개별 별모양 블럭을 선택하고 ★색 지정」)
            ★★이 줄이 ★★«입구»다 — ★이 줄이 ★생기기 전까지 ★data-star-colors 를 ★쓰는 ★자가 ★0건이었다.
            ★더블클릭으로 ★모드에 들어와 ★별을 고르면 ★나타난다. ★Esc·밖 클릭이면 ★사라진다. -->
-      <div class="prop-row" id="shape-star-one-row" title="${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)" style="gap:6px;font-size:11px;white-space:nowrap">
+      <div class="prop-row" id="shape-star-one-row" title="${window.dstdApply?.FAMILY?.shape ? `Only star ${starSel + 1} changes color — clear it to follow the block color (Esc to finish)` : `${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)`}" style="gap:6px;font-size:11px;white-space:nowrap">
         <span class="prop-label" id="shape-star-one-label">Star ${starSel + 1}</span>
         ${colorFieldHTML({ idPrefix: 'shape-star-one', hex: starSelColors[starSel] || (block.dataset.shapeColor || '#cccccc') })}
       </div>
