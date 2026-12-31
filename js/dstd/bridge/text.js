@@ -73,7 +73,8 @@ export default {
         position: { 'alignment:0-0': '[data-float-align-row]', 'alignment:end': ALIGN_END, 'position:0-0': '{p}-x-number', 'position:0-1': '{p}-y-number' },
         layout: { 'dimensions:0-0': '{p}-width-number', 'indiv-pad': 'lg-pady-number', 'gap-1:0-0': 'lg-gap-number', 'lg-all-height-number:0-0': 'lg-all-height-number' },
         typography: { 'weight-size:0-0': '{p}-font-weight', 'weight-size:0-1': '{p}-size-number' },
-        fill: { 'color-bg:0-0': ['lg-fill-hex', 'lg-item-bg-hex'], 'color-bg:end': ['lg-fill-eye', 'lg-item-fill-eye'], 'color-bg:end2': ['lg-fill-remove', 'lg-item-fill-remove'], 'lg-item-color:0-0': 'lg-item-color-hex' },
+        fill: { 'color-bg:0-0': ['lg-fill-hex', 'lg-item-bg-hex'], 'color-bg:end': ['lg-fill-eye', 'lg-item-fill-eye'], 'color-bg:end2': ['lg-fill-remove', 'lg-item-fill-remove'] },
+        selection: { 'lg-item-color:0-0': 'lg-item-color-hex' },   /* 고른 태그 글자색 = Selection Colors(prop-label-group.js:190 · 새 시안 selection@dev30) */
         stroke: { 'stroke-sides': 'lg-stroke-controls' },
         appearance: { corners: APP },
         template: TPL,
@@ -90,7 +91,6 @@ export default {
         layout: { skip: ['dimensions:0-1', 'dimensions:end', 'exclude-padding', 'clip-content'], drop: [REST_TOP('#lg-height-number')] },
         typography: { skip: ['font', 'text-style', 'line-height', 'text-alignment'], drop: [REST_TOP('#lg-font-picker'), REST_TOP('#lg-style-group'), REST_TOP('#lg-ul-color-row'), REST_TOP('#lg-ul-row'), REST_TOP('#lg-lh-number'), REST_TOP('.prop-row[data-typo-align]')] },
         fill: { skip: ['color-text', 'color'] },
-        selection: { skip: ['*'] },
         effects: { skip: ['*'] },
         /* gif: 문서 create-gif = not 09(문서가 정본 · 탑 261230) → 09 다리 열쇠 비움([]) · 단추는 옛 몸 그대로(rest) · 못 쓰면 앱이 GIF 절째 숨김(prop-label-group / _applyAnimGate) · D4 빨 풂 */
         kind: { skip: ['lg-kind-group'], drop: ['.prop-section[data-sec="selection"]:not(:has(input, select, button))', '.prop-section[data-sec="effects"]:not(:has(input, select))', REST_TOP('#lg-kind-group')] },
