@@ -679,8 +679,8 @@ test('D23 도형 눈 = 숨김 키 · 면만 투명 · 색 지킴 · ⌘Z · 다�
   expect(await hs(), '★처음 = 눈 산다 · 키 없음').toEqual({ key: null, fo: '', color: '#ff0000', dis: null, pressed: 'false', dim: null });
   await page.click('#shape-fill-eye'); await raf(page);
   expect(await hs(), '★누름 = 키 1 · 면 투명 · 색 그대로 · 눈 눌림 · 줄 흐림').toEqual({ key: '1', fo: '0', color: '#ff0000', dis: null, pressed: 'true', dim: '1' });
-  const rowHid = () => page.evaluate(() => { const r = document.getElementById('shape-fill-eye')?.closest('.prop-std [data-rid]'); return r ? r.getAttribute('data-hidden') : 'off'; });
-  expect(await rowHid(), '[덧] 켬 = 눈의 표준 줄 data-hidden 1(끔 = 옛 자 · off)').toBe(await page.evaluate(() => document.querySelector('#panel-right .prop-std') ? '1' : 'off'));   // ★켬 갈래 보조(지디 판 · 탑 덧) — 주 단언 = 위 dim(computed opacity)
+  const rowHid = () => page.evaluate(() => { const r = document.getElementById('shape-fill-eye')?.closest('.prop-std [data-rid]'); return r ? r.getAttribute('data-fill-hidden') : `off:${document.querySelectorAll('#panel-right [data-fill-hidden]').length}`; });
+  expect(await rowHid(), '[덧] 켬 = 눈의 표준 줄 data-fill-hidden 1(끔 = 그 표식 0 · off:0)').toBe(await page.evaluate(() => document.querySelector('#panel-right .prop-std') ? '1' : 'off:0'));   // ★켬 갈래 보조(지디 판 · 탑 덧 · 270101 f8 권 = 태양 be5748731 표식 data-fill-hidden) — 주 단언 = 위 dim(computed opacity)
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); await reopen();
   expect((await hs()).key, '★⌘Z 한 칸 = 보임').toBe(null);
   await page.keyboard.press('Meta+Shift+z'); await raf(page); await reopen();
