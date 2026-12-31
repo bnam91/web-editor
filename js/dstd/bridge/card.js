@@ -98,7 +98,7 @@ export default {
         typography: { skip: ['*'] }, fill: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.innercard-block', p: 'icd', block: '50', compDoc: 'section-component-50@main',
-      sec: { content: { 'icd-line-input': ICD_LINES, 'icd-lines-hint': '[data-sec="content"] .prop-hint' }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'shadow-preset:0-0': '[id="icd-fx-shadow"] .prop-align-group' }, template: TPL },
+      sec: { content: { 'icd-line-input': ICD_LINES, 'icd-lines-hint': 'icd-lines-hint' }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color:0-0': 'icd-fill-box' }, effects: { 'shadow-preset:0-0': '[id="icd-fx-shadow"] .prop-align-group' }, template: TPL },
       exc: {
         fill: { skip: FILL_NONE },
         layout: { skip: ['dimensions', 'gap', 'exclude-padding', 'clip-content'] }, typography: { skip: ['*'] }, selection: { skip: ['*'] },
