@@ -39,6 +39,8 @@ export function setFillKindName(hexEl, kind) {
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('focusin', (e) => { const h = e.target; if (h?.classList?.contains('prop-color-hex') && h.dataset.fillKind && h.getAttribute('aria-disabled') !== 'true') { h.value = h.dataset.fillHex || ''; h.select?.(); } });   // 막힌 칸(aria-disabled · 그림 에셋 Image 줄) = 이름 그대로 — 받는 척 금지
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('focusout', (e) => { const h = e.target; if (h?.classList?.contains('prop-color-hex') && h.dataset.fillKind && FILL_KIND_NAME[h.dataset.fillKind] && h.getAttribute('aria-disabled') !== 'true') h.value = FILL_KIND_NAME[h.dataset.fillKind]; });
 
+/* 글자색 − 막힘 까닭(글·인용구·카드 낱칸·표 네 곳 공용) — 부를 때 가름: 켬만 영어(대성 WHY-WORDS 9f89fa3d R18 글자째) · 끔 = 한글 바이트 그대로 · shortcut: 묶음별 아닌 아무 깃발 켬(바로 아래 hiddenWhy 기본값과 같은 길), 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로 */
+export const textRemoveWhy = () => (Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean) ? "Can't remove — the text would become invisible" : '글자가 안 보이게 되는 길이라 지금은 못 지워요');
 /**
  * @param {object} o
  * @param {string} o.prefix       부품 id 접두(예: 'shape-fill') — 눈 `${prefix}-eye` · − `${prefix}-remove` · ＋ `${prefix}-add`
@@ -111,12 +113,14 @@ export function wireFillSection({ prefix, adapter }) {
   const rm = document.getElementById(`${prefix}-remove`);
   const eye = document.getElementById(`${prefix}-eye`);
   const eyeLive = !!eye && eye.getAttribute('aria-disabled') !== 'true' && typeof adapter.hide === 'function';
+  if (eye?.getAttribute('aria-pressed') === 'true') eye.closest('.prop-std [data-rid]')?.setAttribute('data-fill-hidden', '1');   // 다시 그림(⌘Z·다시 열기) = 숨긴 채 그려진 눈 → 같은 표식(배선은 dstdApply 뒤 = 눈이 이미 표준 줄 안)
   if (rm?.getAttribute('aria-disabled') !== 'true') rm?.addEventListener('click', () => { if (eyeLive && eye.getAttribute('aria-pressed') === 'true') adapter.hide(false); adapter.none(); adapter.commit?.(); });
   if (eyeLive) eye.addEventListener('click', () => {
     const on = eye.getAttribute('aria-pressed') !== 'true';
     adapter.hide(on);
     eye.setAttribute('aria-pressed', String(on)); eye.setAttribute('aria-label', on ? 'Show' : 'Hide');   // S1 덧(지디 XREVIEW-QA-S1): 눈 aria 영어 eye.innerHTML = on ? EYE_OFF : EYE;
-    const lay = eye.closest('.ui-fill-layer'); if (on) lay?.setAttribute('data-hidden', '1'); else lay?.removeAttribute('data-hidden');
+    const std = eye.closest('.prop-std [data-rid]'); for (const lay of std ? std.querySelectorAll('.ui-fill-layer') : [eye.closest('.ui-fill-layer')]) { if (on) lay?.setAttribute('data-hidden', '1'); else lay?.removeAttribute('data-hidden'); }   // 켬: 색 칸 겹이 눈과 따로 표준 줄에 실림(22) → 그 줄 안 겹 다 — 숨긴 채 다시 그린 뒤 풀 때 겹 표식이 안 남게 · 끔 = 옛 그대로(눈의 겹 하나)
+    if (on) std?.setAttribute('data-fill-hidden', '1'); else std?.removeAttribute('data-fill-hidden');   // fill-std D23 — 깃발 켬: 눈이 옮겨진 표준 줄(맨 안쪽)에 흐림 표식(끔 판엔 .prop-std 없음 = 손 0)
     adapter.commit?.();
   });
   else if (eye) {

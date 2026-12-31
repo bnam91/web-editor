@@ -266,7 +266,7 @@ export function showShapeProperties(block) {
           ${colorFieldHTML({ idPrefix: 'shape-ellipse-c' + i, hex: ellColors[i] || (/gradient/.test(rawColor) ? color : rawColor) })}
         </div>`).join('')}
         <div class="prop-row" style="margin-top:8px;">
-          <button type="button" class="prop-btn" id="shape-ellipse-colors-reset" style="width:100%;">개별 색 지우기</button>
+          <button type="button" class="prop-btn" id="shape-ellipse-colors-reset" style="width:100%;">${window.dstdApply?.FAMILY?.shape ? 'Clear circle colors' : '개별 색 지우기'}</button>
         </div>` : ''}
       </div>` : ''}
       ${shapeType === 'star' ? `
@@ -286,13 +286,13 @@ export function showShapeProperties(block) {
       ${starSel !== null ? `<!-- ★★«이 별» 색 (현빈 2026-10-10 1010t1b2 「★개별 별모양 블럭을 선택하고 ★색 지정」)
            ★★이 줄이 ★★«입구»다 — ★이 줄이 ★생기기 전까지 ★data-star-colors 를 ★쓰는 ★자가 ★0건이었다.
            ★더블클릭으로 ★모드에 들어와 ★별을 고르면 ★나타난다. ★Esc·밖 클릭이면 ★사라진다. -->
-      <div class="prop-row" id="shape-star-one-row" title="${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)" style="gap:6px;font-size:11px;white-space:nowrap">
+      <div class="prop-row" id="shape-star-one-row" title="${window.dstdApply?.FAMILY?.shape ? `Only star ${starSel + 1} changes color — clear it to follow the block color (Esc to finish)` : `${starSel + 1}번 별만 색이 바뀝니다 — 지우면 블록 색을 따릅니다. (Esc 로 끝내기)`}" style="gap:6px;font-size:11px;white-space:nowrap">
         <span class="prop-label" id="shape-star-one-label">Star ${starSel + 1}</span>
         ${colorFieldHTML({ idPrefix: 'shape-star-one', hex: starSelColors[starSel] || (block.dataset.shapeColor || '#cccccc') })}
       </div>
       <div class="prop-row" style="gap:6px;">
-        <button type="button" class="prop-btn" id="shape-star-one-reset">이 별 색 지우기</button>
-        <button type="button" class="prop-btn" id="shape-star-one-done">개별 선택 끝내기</button>
+        <button type="button" class="prop-btn" id="shape-star-one-reset">${window.dstdApply?.FAMILY?.shape ? 'Clear star color' : '이 별 색 지우기'}</button>
+        <button type="button" class="prop-btn" id="shape-star-one-done">${window.dstdApply?.FAMILY?.shape ? 'Finish' : '개별 선택 끝내기'}</button>
       </div>` : ''}
       ` : ''}`, { headTools: isRedact || isLineish ? '' : fillHeadToolsHTML({ prefix: 'shape-fill', on: fillOn, ...(isPolyStd ? { std: true, offToggle: true } : {}), ...(window.dstdApply?.FAMILY?.shape ? { dstd: true } : {}) }), ...(isPolyStd ? { std: true } : {}) }),   // 표준 Fill(F1) — 칠 없음 = shapeColor 'transparent'(지디 261124 (ㄱ)) · 그땐 머리 ＋만
       /* ★표준 Stroke 절 부품(현빈 261123 GO · 8910 strokestd2 · js/props/_stroke-section.js) — 첫 소비자. 위치 = «칸만 + 막힘»(§4c ②③):

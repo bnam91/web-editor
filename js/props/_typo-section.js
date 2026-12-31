@@ -24,7 +24,7 @@ import { _fontDisplayName, FONT_DEFAULT_LABEL } from './prop-text-utils.js';
 import { escHtml } from './_helpers.js';
 
 /** mix 기본값 — 셋 다 «안 섞임». 호출부가 안 주면 이걸 쓴다. */
-import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill F4 — ⛔이 파일을 vm·사본으로 올리는 하네스는 _fill-section.js 도 함께(261124 grad-stop 하네스 교훈)
+import { textRemoveWhy, fillSectionHTML } from './_fill-section.js';   // 표준 Fill F4 — ⛔이 파일을 vm·사본으로 올리는 하네스는 _fill-section.js 도 함께(261124 grad-stop 하네스 교훈)
 const _NO_MIX = { color: { mixed: false }, fontSize: { mixed: false }, fontWeight: { mixed: false } };
 
 /* Letter Spacing 칸 그림 — 366 T 라이너(liner-transform.js)가 같은 LS 열 꼴을 지을 때 같이 씀(한 벌) */
@@ -390,7 +390,7 @@ export function buildFillSectionHtml({ p, colorHex, alpha, colorHexVal, colorHex
 
   /* 표준 Fill F4(현빈 GO 261124 · 이름 «Fill» = 글자색) — 옛 «글자색» 라벨 줄 → 표준 겹 줄(.ui-fill-layer · 색 칸 id 그대로 · 이름 = 칸 aria-label «글자색») · 눈 막힘(F6) · − 막힘(글자색 «없음» = 글자가 안 보임 · 지디 261124 (가) · «외곽선 글자»는 Stroke 켬 규칙과 따로 카드) */
   const _body = `
-      ${fillSectionHTML({ prefix: `${p}-fill`, ...(eye === undefined ? {} : { hiddenWhy: '', hidden: eye }), ...(std === true ? { std } : {}), removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: `<div class="prop-color-field">
+      ${fillSectionHTML({ prefix: `${p}-fill`, ...(eye === undefined ? {} : { hiddenWhy: '', hidden: eye }), ...(std === true ? { std } : {}), removeWhy: textRemoveWhy(), colorHtml: `<div class="prop-color-field">
           <div class="prop-color-swatch${_swatchExtraClass}" style="background:${_colorSwatchBg}" title="${_mix.color.mixed?'Mix — 일부 선택 후 색상 변경':''}">
             <input type="color" id="${p}-color" value="${colorHex}" aria-label="글자색">
           </div>

@@ -346,9 +346,10 @@ test('E11 「개별 색 지우기」 단추가 접히지 않는다 — 한 줄 �
     const row = b.parentElement.getBoundingClientRect();
     const r = b.getBoundingClientRect();
     const cs = getComputedStyle(b);
-    return { w: r.width, rowW: row.width, h: b.clientHeight, sh: b.scrollHeight, lh: parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4, text: b.textContent };
+    return { w: r.width, rowW: row.width, h: b.clientHeight, sh: b.scrollHeight, lh: parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4, text: b.textContent, en: window.dstdApply?.FAMILY?.shape === true };
   });
-  expect(m.text, '전제 — 그 단추다').toBe('개별 색 지우기');
+  /* ★켬 갈래(en-kr4 8cca8d7bd · 지디 261231): shape 깃발 켬 = 영어 — 기대 = 대성 audit/fix/common-dev29.md(d29fbd9f) :165 «Clear circle colors» 글자째 · 끔 = 옛 한글 그대로 */
+  expect(m.text, `전제 — 그 단추다(shape 깃발 ${m.en ? '켬' : '끔'})`).toBe(m.en ? 'Clear circle colors' : '개별 색 지우기');
   expect(m.rowW, '전제 — 줄이 그려졌다').toBeGreaterThan(100);
   expect(m.sh, `접힘 — scrollHeight ${m.sh} > clientHeight ${m.h}`).toBeLessThanOrEqual(m.h + 1);
   expect(m.w, `폭 ${m.w} / 줄 ${m.rowW}`).toBeGreaterThanOrEqual(m.rowW - 1);

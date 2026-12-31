@@ -148,3 +148,24 @@ for (const [n, add] of ASSET.map((n, i) => [n, ["addAssetBlock('standard')", "ad
 }
 
 
+/* ★c7 L6 37 산 잼(탑·대성 판 261231 · s0pos · 조각 _c7-allow.d/12-L6-37.js slot null·removed grd-valign-group 의 짝) — 켬이면 #grd-valign-group 이 Layout 밖 숨은 보관함으로 감(다리 chart.js:110 drop → apply.js:206) · «없어도 됨» 아님:
+ *   ㉮ 패널 안 하나 ㉯ 숨어 있음(prop-grid.js:4349 늘 숨김) ㉰ 단추 셋 top·middle·bottom · 누름 = Position «자식» 세로 가운데(overlay-float.js:1388 _INNER_TARGET 이 id 로 찾음) → 블럭 dataset.valign · 음 = 그 노드 지운 사본 = 빨 · 끔도 같은 잼(끔 = Layout 안 숨은 덩이) */
+const VG37 = (gone) => { if (gone) document.querySelectorAll('#panel-right #grd-valign-group').forEach((x) => x.remove()); const g = [...document.querySelectorAll('#panel-right #grd-valign-group')];
+  return { n: g.length, hidden: g.length === 1 && !!g[0].closest('[hidden]') && !g[0].getClientRects().length, va: g.length === 1 ? [...g[0].querySelectorAll('[data-va]')].map((b) => b.dataset.va) : [] }; };
+const VG37_OK = { n: 1, hidden: true, va: ['top', 'middle', 'bottom'] };
+test('L6-37v 37 인포 — 세로 정렬 단추 = 패널 안 하나 · 숨음 · top·middle·bottom · Position «자식» 세로 가운데가 닿음', async ({ page }) => {
+  const { errs, r } = await live(page, 'addInfographicBlock()', 'grid-block', VG37);
+  console.log('L6-37v', JSON.stringify(r));
+  expect(r, '★㉮ 패널 안 하나 ㉯ 숨음 ㉰ 단추 셋 top·middle·bottom').toEqual(VG37_OK);
+  const tab = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="design"]');
+  if (await tab.count() && (await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
+  const blk = await page.evaluate(() => { const b = [...document.querySelectorAll('#canvas .grid-block[data-ifg-preset]')].pop(); return { id: b?.id ?? null, va: b?.dataset.valign ?? null }; });
+  expect(blk.id, '[전제] 37 인포 블럭').not.toBe(null);
+  expect(blk.va, '[전제] 세로 정렬 처음 ≠ middle').not.toBe('middle');
+  const kid = page.locator('#panel-right [data-align-target-v="child"]').first();
+  if ((await kid.getAttribute('aria-pressed')) !== 'true') await kid.click();
+  await page.locator('#panel-right [data-float-align-row="child"] [data-float-align="m"]').first().click();
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.valign ?? null, blk.id), '★Position «자식» 세로 가운데 → 숨은 단추 배선 산 채(dataset.valign)').toBe('middle');
+  expect(await page.evaluate(VG37, true), '음 — 그 노드 지운 사본 = 빨(㉮ 0)').not.toEqual(VG37_OK);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});

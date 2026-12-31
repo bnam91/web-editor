@@ -487,9 +487,11 @@ test('D19 글 스티커 배경 − / ⌘Z / ＋ · 아이콘·형광펜·원 = �
   const errs = await bootApp(page);
   const mk = (shape, seed) => page.evaluate(async ([shape, seed]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addStickerBlock({ shape }); const b = [...document.querySelectorAll('.sticker-block')].pop(); if (seed) b.dataset.bgColor = seed; window.renderStickerBlock?.(b); window.selectBlock?.(b.id); window.showStickerProperties(b); window.clearHistory?.(); return b.id; }, [shape, seed]);
   const why = {};
+  const STK_EN = { icon: "Can't remove yet — the icon would disappear", highlight: "Can't remove yet — the highlight would disappear", highlightB: "Can't remove yet — the highlight would disappear", circle: "The fill is the sticker's shape — it can't be removed yet" };   // 원 = 모양 갈래(countShape 기본 = shape · isCountNone 아님 · prop-sticker.js:163)
   for (const [shape, p] of [['icon', 'stk-icon-fill'], ['highlight', 'stk-hl-fill'], ['highlightB', 'stk-hlb-fill'], ['circle', 'stk-bg-fill']]) {
     await mk(shape);
-    why[shape] = await page.evaluate((p) => { const r = document.getElementById(p + '-remove'); return r ? [r.getAttribute('aria-disabled'), /지금은 못 지워요$/.test(r.title)] : null; }, p);
+    /* ★켬 갈래(en-kr4 9b1ef64b6 · 지디 261231): sticker 깃발 켬 = 막힌 − 까닭 영어 — 기대 = 대성 WORDS-ctab-ANSWER-ds.md(31595655) :474 61 · :475 64 · :476 63 · :477 59·73 글자째 · 끔 = 옛 한글 끝말 자 그대로 */
+    why[shape] = await page.evaluate(([p, en]) => { const r = document.getElementById(p + '-remove'); return r ? [r.getAttribute('aria-disabled'), window.dstdApply?.FAMILY?.sticker ? r.title === en : /지금은 못 지워요$/.test(r.title)] : null; }, [p, STK_EN[shape]]);
   }
   expect(why, '★아이콘·형광펜·선 형광펜·원 = − 막힘 + 사실 까닭').toEqual({ icon: ['true', true], highlight: ['true', true], highlightB: ['true', true], circle: ['true', true] });
   const id = await mk('text', '#ff0000');
@@ -677,8 +679,8 @@ test('D23 도형 눈 = 숨김 키 · 면만 투명 · 색 지킴 · ⌘Z · 다�
   expect(await hs(), '★처음 = 눈 산다 · 키 없음').toEqual({ key: null, fo: '', color: '#ff0000', dis: null, pressed: 'false', dim: null });
   await page.click('#shape-fill-eye'); await raf(page);
   expect(await hs(), '★누름 = 키 1 · 면 투명 · 색 그대로 · 눈 눌림 · 줄 흐림').toEqual({ key: '1', fo: '0', color: '#ff0000', dis: null, pressed: 'true', dim: '1' });
-  const rowHid = () => page.evaluate(() => { const r = document.getElementById('shape-fill-eye')?.closest('.prop-std [data-rid]'); return r ? r.getAttribute('data-hidden') : 'off'; });
-  expect(await rowHid(), '[덧] 켬 = 눈의 표준 줄 data-hidden 1(끔 = 옛 자 · off)').toBe(await page.evaluate(() => document.querySelector('#panel-right .prop-std') ? '1' : 'off'));   // ★켬 갈래 보조(지디 판 · 탑 덧) — 주 단언 = 위 dim(computed opacity)
+  const rowHid = () => page.evaluate(() => { const r = document.getElementById('shape-fill-eye')?.closest('.prop-std [data-rid]'); return r ? r.getAttribute('data-fill-hidden') : `off:${document.querySelectorAll('#panel-right [data-fill-hidden]').length}`; });
+  expect(await rowHid(), '[덧] 켬 = 눈의 표준 줄 data-fill-hidden 1(끔 = 그 표식 0 · off:0)').toBe(await page.evaluate(() => document.querySelector('#panel-right .prop-std') ? '1' : 'off:0'));   // ★켬 갈래 보조(지디 판 · 탑 덧 · 270101 f8 권 = 태양 be5748731 표식 data-fill-hidden) — 주 단언 = 위 dim(computed opacity)
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); await reopen();
   expect((await hs()).key, '★⌘Z 한 칸 = 보임').toBe(null);
   await page.keyboard.press('Meta+Shift+z'); await raf(page); await reopen();
@@ -691,6 +693,46 @@ test('D23 도형 눈 = 숨김 키 · 면만 투명 · 색 지킴 · ⌘Z · 다�
   await page.click('#shape-fill-add'); await raf(page);
   const s = await hs();
   expect([s.key, s.fo, s.color], '★숨긴 채 − → ＋ = 숨김 안 남음 · 지난 색').toEqual([null, '', '#ff0000']);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* D23c(지디 270101 C1 고침 짝 · 태양 be5748731 · s0pos) — 켬 판 눈 누름 = 눈이 든 표준 줄(맨 안쪽 [data-rid])에 data-fill-hidden="1" · 색 칸 computed opacity = --ui-disabled-opacity(css :has 0 · JS 표식)
+ *   22 사각 · 35 스텝(카드 꼴 · 칠 줄 = stb-card-bg-row) — 누름→흐림 · ⌘Z→풀림 · ⇧⌘Z→흐림 · 다시 열기→흐림 · 풂→풀림 · ★22 숨긴 채 다시 그린 뒤 풂 = 색 칸 안 흐림(겹 표식 남던 흠)
+ *   끔 = 패널에 표식 0 · A(82e34aac1) 빨(표식 없음 · 22 겹 흐림 남음) / B(be5748731) 초 기대 */
+const U3 = require('./_u403-S3.js');
+const D23C = [{ n: '22', eye: 'shape-fill-eye', hex: 'shape-color-hex' }, { n: '35', eye: 'stb-fill-eye', hex: 'stb-card-bg-hex', card: true }];
+for (const K of D23C) for (const on of [true, false]) test(`D23c ${K.n} ${on ? '켬' : '끔'} — 눈 = ${on ? '표준 줄 표식 data-fill-hidden·흐림 · ⌘Z·⇧⌘Z·다시 열기·풂' : '패널 표식 0'}`, async ({ page }) => {
+  test.setTimeout(90000); const errs = await U3.boot(page); await U3.openBlock(page, K.n);
+  const bid = await page.evaluate(() => { const t = window.__u3T || document.querySelector('#canvas .selected[id]'); return t?.id || ''; });
+  expect(bid, '[전제] 블럭 id').not.toBe('');
+  if (!on) await page.evaluate(() => Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; }));
+  const reopen = async () => { await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock(id); }, bid); await raf(page); await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await raf(page); };
+  await reopen();
+  if (K.card) { await page.evaluate(() => { const e = document.getElementById('stb-style'); e.value = 'card'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await raf(page); await reopen(); }   // 35 칠 줄 = 카드 꼴에서만 보임(prop-step.js:176) · 앱 고르개 길(:219-224 pushHistory) = ⌘Z 가 눈만 되돌림
+  const st = () => page.evaluate(([eyeId, hexId]) => { const eye = document.getElementById(eyeId), row = eye?.closest('.prop-std [data-rid]') || null, hex = document.getElementById(hexId);
+    let op = 1, inRow = false; for (let e = hex; e; e = e === row ? null : e.parentElement) { op *= +getComputedStyle(e).opacity; if (e === row) inRow = true; }
+    const v = +getComputedStyle(document.documentElement).getPropertyValue('--ui-disabled-opacity').trim();
+    return { std: !!row, inRow, mark: row ? row.getAttribute('data-fill-hidden') : null, op: Math.round(op * 1000) / 1000, v, pressed: eye?.getAttribute('aria-pressed') ?? null,
+      panelMarks: document.querySelectorAll('#panel-right [data-fill-hidden]').length }; }, [K.eye, K.hex]);
+  const dim = (s) => [s.mark, s.pressed, Math.abs(s.op - s.v) < 0.01], clear = (s) => [s.mark, s.pressed, s.op];
+  const s0 = await st();
+  if (!on) { expect(s0.std, '[전제] 끔 = 표준 줄 없음').toBe(false);
+    await page.click(`#${K.eye}`); await raf(page); const s1 = await st();
+    expect([s1.pressed, s1.panelMarks], `★끔 눈 누름 = 패널 표식 0 ${JSON.stringify(s1)}`).toEqual(['true', 0]);
+    expect(errs, errs.join(' | ')).toEqual([]); return; }
+  expect([s0.std, s0.inRow, s0.v > 0 && s0.v < 1], `[전제] 켬 = 눈·색 칸 같은 표준 줄 · 흐림 var 있음 ${JSON.stringify(s0)}`).toEqual([true, true, true]);
+  expect(clear(s0), `★처음 = 표식 없음 · 안 흐림 ${JSON.stringify(s0)}`).toEqual([null, 'false', 1]);
+  await page.click(`#${K.eye}`); await raf(page); let s = await st();
+  expect(dim(s), `★누름 = 표식 1 · 흐림(투명도 var) ${JSON.stringify(s)}`).toEqual(['1', 'true', true]);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); await reopen(); s = await st();
+  expect(clear(s), `★⌘Z = 풀림 ${JSON.stringify(s)}`).toEqual([null, 'false', 1]);
+  await page.keyboard.press('Meta+Shift+z'); await raf(page); await reopen(); s = await st();
+  expect(dim(s), `★⇧⌘Z = 흐림 ${JSON.stringify(s)}`).toEqual(['1', 'true', true]);
+  await reopen(); s = await st();
+  expect(dim(s), `★다시 열기 = 흐림 ${JSON.stringify(s)}`).toEqual(['1', 'true', true]);
+  await page.click(`#${K.eye}`); await raf(page); s = await st();
+  if (K.n === '22') expect(s.op, `★22 숨긴 채 다시 그린 뒤 풂 = 색 칸 안 흐림(겹 표식 남음 0 · 태양 덧) ${JSON.stringify(s)}`).toBe(1);
+  expect(clear(s), `★풂 = 풀림 ${JSON.stringify(s)}`).toEqual([null, 'false', 1]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
