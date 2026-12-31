@@ -7004,6 +7004,13 @@ export default {
    "src": "배경 효과 모듈 · 앱 prop-section.js·prop-section-particles.js · 261223"
   },
   {
+   "id": "lbl-reroll-cert",
+   "en": "Reroll",
+   "ko": "다시 섞기",
+   "short_en": "",
+   "src": "41 #crt-reshuffle prop-cert.js:79 · 65 #stk-arrow-reroll prop-sticker-arrow.js:75 · 261231(lbl-reroll 은 배경 효과 «다시 뿌리기» 라 따로 · 지디)"
+  },
+  {
    "id": "lbl-turn-off-particles",
    "en": "Turn off particles",
    "ko": "파티클 끄기",

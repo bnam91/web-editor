@@ -10,7 +10,7 @@ export default {
   },
   layout: {
     notes: [
-      { block: '*', rule: 'dimensions:end skip — 높이 고정(📌)을 받지 않음 · 비율 사슬(asset·grad·vb -ratio)은 rest', src: 'layoutSizeRowHTML', keep: 'U403 A5' },
+      { block: '*', rule: 'dimensions:end skip — 높이 고정(📌)을 받지 않음 · 67·69 = 비율 사슬(grad·vb -ratio)이 받음(layout@dev29) · 14~19 asset-ratio = Component kind', src: 'layoutSizeRowHTML', keep: 'U403 A5' },
       { block: '*', rule: 'gap 줄 skip — 안에 든 것이 없어 간격이 없음', src: '', keep: 'U403 A5' },
       { block: '20,21', rule: 'dimensions:0-1 skip — 크기는 Size 한 칸(정비율)', src: 'layoutSizeRowHTML one', keep: 'U403 A5' },
       { block: '57,58', rule: 'dimensions:0-1 skip — 높이는 기기 비율이 정함', src: 'prop-mockup.js', keep: 'U403 A5' },

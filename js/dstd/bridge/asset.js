@@ -41,7 +41,7 @@ const ASSET_SEC = {
   position: { ...pos('asset', { align: 'asset-align-group' }) },
   size: { 'dimensions:0-0': 'asset-w-number', 'dimensions:0-1': 'asset-h-number' },
   padding: { 'exclude-padding:0-0': 'asset-padx-toggle', 'clip-content:0-0': 'asset-clip-toggle' },
-  fill: { 'color:0-0': ['asset-bg-hex', 'asset-fill-add'], 'color:end': 'asset-fill-eye' },   /* 채움 없음 = 몸 ＋(prop-asset.js canAdd · 탑-b app5) · 있으면 hex — 둘 중 산 것 */
+  fill: { 'asset-fill-kind:0-0': 'asset-fill-kind', 'color-top:0-0': ['asset-bg-hex', 'asset-fill-add'], 'color-top:end': 'asset-fill-eye', 'color-top:end2': 'asset-fill-remove' },   /* fill@dev31 color → color-top(end = 눈 · end2 = − · _fill-section.js:77 {p}-eye·{p}-remove) · 칠 종류 = 시안 asset-fill-kind 줄(prop-asset.js:142) · 채움 없음 = 몸 ＋(prop-asset.js canAdd · 탑-b app5) · 있으면 hex — 둘 중 산 것 */
     /* G1 음성 가름 ⑤ — 문서 [0-0,end] ↔ 앱 [0-0] · 눈 = 채움 숨김 켬/끔(CTGTB4 14~19 asset-fill-eye · _fill-section.js:72) · 글 묶음 {p}-fill-eye 와 같은 꼴 */
   stroke: { 'stroke-sides': 'asset-stroke-controls' },
   appearance: { corners: '.ui-appearance' },
@@ -51,10 +51,14 @@ const ASSET_SEC = {
 };
 /* Component 절(카탈로그 section-component-NN@main · 머리 줄 state = 앱 data-sec-state) — 다리 = 앱 id(노드째) · 덮개 = 문서 줄 rid */
 const RATIO_COMP = { 'asset-ratio:end': 'asset-ratio' };   /* 비율 사슬 = Component kind 줄 끝 칸(D4c 660012c · 지디 261227 «잃는 기능 → Component» · prop-asset.js:375) */
+const TYPE6 = {   /* 14~19 Type = 시안 두 줄 셋씩(component-1N@dev36 prop-type-group · -2 · 지디 261231 ①) ↔ 앱 .prop-type-group 하나에 단추 여섯(prop-asset.js:225-232 · 배선 = 패널 통째 .prop-preset-btn :390·:496 → 단추째 옮겨도 그대로) */
+  'prop-type-group:0-0': '[data-sec-state="kind"] .prop-preset-btn[data-h="780"]:not([data-preset])', 'prop-type-group:0-1': '[data-sec-state="kind"] .prop-preset-btn[data-h="860"]:not([data-preset])', 'prop-type-group:0-2': '[data-sec-state="kind"] .prop-preset-btn[data-h="1032"]:not([data-preset])',
+  'prop-type-group-2:0-0': '[data-sec-state="kind"] .prop-preset-btn[data-h="575"]:not([data-preset])', 'prop-type-group-2:0-1': '[data-sec-state="kind"] .prop-preset-btn[data-preset="logo"]', 'prop-type-group-2:0-2': '[data-sec-state="kind"] .prop-preset-btn[data-preset="a4"]',
+};
 const LOGO_COMP = {
-  kind: { 'prop-type-group:0-0': '[data-sec-state="kind"] .prop-type-group', ...RATIO_COMP },
-  /* 판 ⓓ(지디 261225) = 앱 따라 두 줄 replace·remove(다음 카탈로그 묶음) · 그 전 = 옛 문서 줄 asset-upload-btn 에 둘 */
-  content: { 'asset-fit-group:0-0': 'asset-fit-group', 'asset-pos-btn:0-0': 'asset-pos-btn', 'asset-replace-btn:0-0': 'asset-replace-btn', 'asset-remove-btn:0-0': 'asset-remove-btn', 'asset-upload-btn:0-0': ['asset-upload-btn', 'asset-replace-btn'], 'asset-upload-btn:end': 'asset-remove-btn' },
+  kind: { ...TYPE6, ...RATIO_COMP },
+  /* 판 ⓓ(지디 261225) = 앱 따라 두 줄 replace·remove · 옛 줄 asset-upload-btn = 시안 @dev36 에서 걷힘(앱 빈 에셋 Content 0 · prop-asset.js:169) → 열쇠 걷음 */
+  content: { 'asset-fit-group:0-0': 'asset-fit-group', 'asset-pos-btn:0-0': 'asset-pos-btn', 'asset-replace-btn:0-0': 'asset-replace-btn', 'asset-remove-btn:0-0': 'asset-remove-btn' },
   'special:Trim': { 'vtrim-range:0-0': 'vtrim-range' },
   'special:Collab': {
     'asset-collab-toggle:0-0': 'asset-collab-toggle', 'asset-collab-count-num:0-0': 'asset-collab-count-num', 'asset-collab-xcolor-color:0-0': 'asset-collab-xcolor-hex',
@@ -78,24 +82,27 @@ const ASSET_EXC = {
 const VB69 = {
   sel: '.vector-block', blocks: ['69', '69m'], block: '69,69m', p: 'vb', compDoc: 'section-component-69@main',   /* 새 문서 69·69m(D4c b1e5a25 · 같은 지문) = kind 머리 + 비율 사슬 한 줄 */
   sec: {
-    kind: { 'vb-ratio:end': 'vb-ratio' },   /* 앱에 kind 절 없음 → 덧 머리 절(applyComp) · prop-vector.js:127 */
+    /* 69 시안 @dev37 머리 = content(kind 줄 걷힘) — 비율 사슬 = layout dimensions:end(prop-vector.js:128) · 펜 칸 둘 = Content */
+    content: { 'vb-pen-edit:0-0': 'vb-pen-edit', 'pen-fill:0-0': 'vb-pen-fill' },   /* prop-vector.js:90 · :94 checkHTML · color-n = 시안 @dev38 에서 걷힘(앱 칸 없음) */
     position: { ...pos('vb', { rot: 'vb-rotate-deg', r90: 'vb-rotate-90' }), ...ALIGN6 },
-    fill: { 'color:0-0': ['vb-hex', 'vb-g0-hex'] },   /* 69m 다색 = 색 1(vb-g0) 이 겹 줄(prop-vector.js:7 · :25 idPrefix vb-g<k>) · 색 2… = rest(부위 줄 수 = 색 수 · 문서 part-color 한 줄) · 지디 261227 고칠 것 198 (a) */
-    size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h' },
+    fill: { 'color-top:0-0': ['.ui-fill [id="vb-hex"]', 'vb-g0-hex'], 'color-top:end': 'vb-fill-eye', 'color-top:end2': 'vb-fill-remove' },   /* vb-hex = 펜이면 Stroke 색(prop-vector.js:99 colorId vb) → .ui-fill 안만 · 눈·− = 막힌 채(hiddenWhy 기본 · _VB_RM_WHY) */   /* 69m 다색 = 색 1(vb-g0) 이 겹 줄(prop-vector.js:7 · :25 idPrefix vb-g<k>) · 색 2… = rest(부위 줄 수 = 색 수 · 문서 part-color 한 줄) · 지디 261227 고칠 것 198 (a) */
+    size: { 'dimensions:0-0': 'vb-w', 'dimensions:0-1': 'vb-h', 'dimensions:end': 'vb-ratio' },
     appearance: APPEAR,
-    stroke: { 'stroke-sides': '.ui-stroke' },
+    /* stroke@dev28 69 = 색 · 위치|굵기 — 펜/선 = 색 vb-hex·굵기 vb-stroke-w-num · 가져온 SVG 외곽선 = vb-stroke-color-hex·vb-stroke-align(막힘)·vb-stroke-width(prop-vector.js:99·102 · _stroke-section.js:51-54) */
+    stroke: { 'stroke-color:0-0': ['vb-stroke-color-hex', '.ui-stroke [id="vb-hex"]'], 'stroke-pos-weight:0-0': 'vb-stroke-align', 'stroke-pos-weight:0-1': ['vb-stroke-w-num', 'vb-stroke-width'], 'stroke-pos-weight:end': ['vb-stroke-more', 'vb-stroke-pop'] /* ⫶ 설정 = 펜/선 벡터만(prop-vector.js:99-100 · 대성 lost-2) */ },
     effects: { effects: ['vb-fx-add', 'vb-fx-list'] },   /* 위 에셋과 같은 꼴 */
     template: TPL,
   },
   exc: {
     position: { ...POS_SKIP, ...ALIGN6_WHY, drop: [ALIGN_CHAIN_NA] },
-    fill: { skip: ['cvar'], drop: ['{p}-fill-eye', '{p}-fill-remove'] },   /* 눈·− = 앱이 늘 막아 그림(prop-vector.js _VB_RM_WHY · 숨기기 곧 지원) */   /* 69·69m 색 무리별 줄(vb-gK-*) = Design Fill(8910 CTGTB4 69 #5 · Component 칸 없음) — comp 걷음 */
-    layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', ...LAY_SKIP] },
+    content: { stateWhy: { 'pen-fill:0-0': 'Draw a closed path with the pen first' } },   /* 닫힌 펜 패스만(prop-vector.js:93 hasPen && penClosed · 대성 낱말 261231) */
+    fill: { skip: ['cvar'] },   /* 눈·− = 시안 칸 있음 → 막힌 채 꽂음(drop 걷음 · 대성 261231) */   /* 69·69m 색 무리별 줄(vb-gK-*) = Design Fill(8910 CTGTB4 69 #5 · Component 칸 없음) — comp 걷음 */
+    layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', 'gap'] },   /* dimensions:end = 비율 사슬이 받음 */
   },
-  note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '선 몸 = .ui-stroke 선택자 → stroke-sides 줄', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
+  note: ['69m 다색 = 색 줄 vb-g<k>-* → rest(vb-hex 없음)', '선 = stroke@dev28 색·위치|굵기 칸 · ⫶ 설정(vb-stroke-more·-pop) = stroke-pos-weight:end', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
 };
 /* 69m 다색 몸(지디 261227 (가)) — 표 = block._dstdVecMulti(JS 속성 · prop-vector.js:53 탑-b · DOM 0 = 저장·내보내기·복사 안 샘) · pick when(apply.js:66) · 단색 몸 앞 · 색 2 = part-color 칸 0-0 = vb-g1-hex(color:0-0 vb-g0-hex 와 같은 꼴 · e5 «줄 통째 비율 잃음» 고침 · 탑 blk54 fix73) */
-const VB69M_MULTI = { ...VB69, blocks: ['69m'], block: '69m', when: (b) => b._dstdVecMulti === true, sec: { ...VB69.sec, fill: { 'color:0-0': 'vb-g0-hex', 'part-color:0-0': 'vb-g1-hex' } } };
+const VB69M_MULTI = { ...VB69, blocks: ['69m'], block: '69m', when: (b) => b._dstdVecMulti === true, sec: { ...VB69.sec, fill: { 'color-top:0-0': 'vb-g0-hex', 'color-top:end': '.ui-fill-layer[data-fill-index="0"] .ui-f-row > button.ui-fill-btn:nth-of-type(1)', 'color-top:end2': '.ui-fill-layer[data-fill-index="0"] .ui-f-row > button.ui-fill-btn:nth-of-type(2)', 'part-color:0-0': 'vb-g1-hex', 'part-color:end': '.ui-fill-layer[data-fill-index="1"] .ui-f-row > button.ui-fill-btn:nth-of-type(1)', 'part-color:end2': '.ui-fill-layer[data-fill-index="1"] .ui-f-row > button.ui-fill-btn:nth-of-type(2)' } } };   /* 눈·− = 제 무리 층(data-fill-index · prop-vector.js:26-31 = 한 .ui-fill 안 층 여럿 · 둘째부터 id 걷힘) 의 단추 1·2(_fill-section.js:77 눈 → −) — 옛 .ui-fill:has(vb-gK-hex) 는 0-0 이 색 칸을 먼저 옮겨 안 맞음 = 눈·− 딴 줄(dry8 미카사 · 지디 막음) */
 
 export default {
   p: 'asset',
@@ -108,18 +115,18 @@ export default {
       note: ['Templates = 판정 5 (가) 반영 중 · 시험 전 — 표준 틀(TPL)', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)', '면별 굵기 = 판정 8 (가) 반영 중 · 시험 전 — 선 몸(asset-stroke-controls) 다리 · 덩이 asset-stroke-sides = drop(hidden + data-std-drop)'],
     },
     {
-      sel: '.asset-block', blocks: ['14', '15', '16', '17', '18'], block: '14,15,16,17,18', p: 'asset', compDoc: 'section-component-14@main', sec: { ...ASSET_SEC, kind: { 'prop-type-group:0-0': '[data-sec-state="kind"] .prop-type-group', ...RATIO_COMP } }, exc: ASSET_EXC,   /* 문서 14~18 = 같은 지문(1214790f) → 14 한 벌 */
+      sel: '.asset-block', blocks: ['14', '15', '16', '17', '18'], block: '14,15,16,17,18', p: 'asset', compDoc: 'section-component-14@main', sec: { ...ASSET_SEC, kind: { ...TYPE6, ...RATIO_COMP } }, exc: ASSET_EXC,   /* 문서 14~18 = 같은 지문(1214790f) → 14 한 벌 */
       note: ['14~18 = 같은 패널 · DOM 가름 없음(크기만) — 조사 c 수가 블럭마다 달라도 다리는 한 벌'],
     },
     {
       sel: '.mockup-block', blocks: ['57', '58'], p: 'mkp', compDoc: 'section-component-57@main',
       sec: {
         kind: { 'mkp-device-select:0-0': 'mkp-device-select' },
-        content: { 'mkp-sec-id-input:0-0': 'mkp-sec-id-input', 'mkp-capture-btn:0-0': 'mkp-capture-btn', 'mkp-toggle-sec-btn:0-0': 'mkp-toggle-sec-btn', 'mkp-upload-btn:0-0': 'mkp-upload-btn' },   /* upload = 판 ⓒ(8910 표에 없음 · 잃지 않게) */
+        content: { 'mkp-sec-id-input:0-0': 'mkp-sec-id-input', 'mkp-sec-id-input:0-1': 'mkp-capture-btn' /* 가져오기 = 섹션 줄 둘째 칸(component-57@dev36 · prop-mockup.js:54) */, 'mkp-toggle-sec-btn:0-0': 'mkp-toggle-sec-btn', 'mkp-upload-btn:0-0': 'mkp-upload-btn' },   /* upload = 판 ⓒ(8910 표에 없음 · 잃지 않게) */
         position: { ...pos('mkp'), ...ALIGN6 },
-        size: { 'dimensions:0-0': 'mkp-width-number' },
+        size: { 'dimensions-w:0-0': 'mkp-width-number' },   /* layout@dev29 57 = 한 칸 dimensions-w */
         appearance: APPEAR,
-        effects: { 'shadow-preset:0-0': 'mkp-shadow-group' },   /* 줄 통째 → 칸 열쇠(50 icd-fx-shadow · 41 crt-fx-shadow 꼴 · 지디 261227 198 (a)) */
+        effects: { 'fx-shadow-level:0-0': 'mkp-shadow-group' },   /* effects@dev29 57 fx-shadow-level(None·Soft·Strong · prop-mockup.js:67) */   /* 줄 통째 → 칸 열쇠(50 icd-fx-shadow · 41 crt-fx-shadow 꼴 · 지디 261227 198 (a)) */
         template: TPL,
       },
       exc: {
@@ -134,14 +141,14 @@ export default {
       sel: '.gradient-block', blocks: ['67'], p: 'grad', compDoc: 'section-component-67@main',
       sec: {
         kind: { 'grad-style:0-0': 'grad-style' },
-        fill: { 'color:0-0': 'grad-fill-hex', 'grad-stops': '[data-slot-kind="gradient-stops"]', 'grad-direction': 'grad-dir-row' /* ⑩ 방향 = Design fill(정지점 뒤 · 카탈로그 80fafc9) · 줄째(#grad-dir-row 배선이 display 켬·끔) */ },
+        fill: { 'color-top:0-0': 'grad-fill-hex' /* 눈·− = 깃발 켬 noEnds(prop-gradient.js:89) → 노드 0 · 시안 칸 비움 */, 'grad-stops': '[data-slot-kind="gradient-stops"]', 'grad-direction': 'grad-dir-row' /* ⑩ 방향 = Design fill(정지점 뒤 · 카탈로그 80fafc9) · 줄째(#grad-dir-row 배선이 display 켬·끔) */ },
         template: TPL,
-        size: { 'dimensions:0-0': 'grad-width-num', 'dimensions:0-1': 'grad-height-num', 'grad-ratio:end': 'grad-ratio' /* ⑩ 비율 사슬 = Design layout(dimensions 뒤 · 카탈로그 80fafc9 · prop-gradient.js:423) */ },
+        size: { 'dimensions:0-0': 'grad-width-num', 'dimensions:0-1': 'grad-height-num', 'dimensions:end': 'grad-ratio' /* layout@dev29 67 dimensions 끝 칸 · ⑩ 비율 사슬 = Design layout(dimensions 뒤 · 카탈로그 80fafc9 · prop-gradient.js:423) */ },
         appearance: APPEAR,
       },
       exc: {
         fill: { skip: ['cvar'] },
-        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', ...LAY_SKIP] },
+        layout: { skip: ['indiv-pad', 'exclude-padding', 'clip-content', 'gap'] },   /* dimensions:end = 비율 사슬이 받음 */
       },
       note: ['Gap = 자식 없음 → 줄 skip(꺼진 칸 0)', 'U403 A5(지디·대성 261227) — 깃발 asset 켜면 늘 막힌 칸 안 그림(prop-gradient.js): Appearance 머리 눈(블럭 보이기 보류) · Fill grad-fill-eye «곧 지원»·grad-fill-remove «칠을 지울 수 없어요»', 'Position 절 없음(늘 떠 있음 · 일부러) — 앱에 절 자체가 없어 skip 불필요'],
     },
@@ -150,47 +157,47 @@ export default {
     {
       sel: '.icon-circle-block', blocks: ['20'], p: 'icb', compDoc: 'section-component-20@main',
       sec: {
-        content: { 'icb-upload-btn:0-0': ['icb-upload-btn', 'icb-replace-btn'], 'icb-upload-btn:end': 'icb-remove-btn', 'icb-pos-btn:0-0': 'icb-pos-btn', 'icb-clip-toggle:0-0': 'icb-clip-toggle', 'icb-kid-add-kind:0-0': 'icb-kid-add-kind' },
+        content: { 'icb-upload-btn:0-0': 'icb-upload-btn', 'icb-replace-btn:0-0': 'icb-replace-btn', 'icb-remove-btn:0-0': 'icb-remove-btn' /* 시안 @dev36 = 따로 줄 셋(prop-icon-circle.js:69-75) */, 'icb-pos-btn:0-0': 'icb-pos-btn', 'icb-clip-toggle:0-0': 'icb-clip-toggle', 'icb-kid-add-kind:0-0': 'icb-kid-add-kind' },
         position: { ...pos('icb'), ...ALIGN6 },
-        fill: { 'color:0-0': ['icb-bg-hex', 'icb-fill-add'], 'color:end': 'icb-fill-eye' },   /* 채움 없음 = 몸 ＋(14~19 꼴 · 지디 261227 ⓔ2 · 앱 한 줄 탑-b) */
+        fill: { 'color-top:0-0': ['icb-bg-hex', 'icb-fill-add'], 'color-top:end': 'icb-fill-eye', 'color-top:end2': 'icb-fill-remove' },   /* 채움 없음 = 몸 ＋(14~19 꼴 · 지디 261227 ⓔ2 · 앱 한 줄 탑-b) */
         stroke: { 'stroke-sides': '.ui-stroke' },
-        size: { 'dimensions:0-0': 'icb-size-number' },
-        layout: { 'indiv-pad': PAD_NA + ':not(:has([disabled], [aria-disabled="true"]))' },   /* 지디 261227 ③ — 좌우 패딩 = 가로 배치(cols)일 때 일함 → 다리 · 세로 배치(막힘 xWhy)면 아래 drop 으로 안 그림(꺼진 칸 0 · prop-icon-circle.js:44·61) */
+        size: { 'dimensions-w:0-0': 'icb-size-number' },
+        layout: { 'pad-x:0-0': 'icb-padx-number' },   /* layout@dev29 20 pad-x 한 칸 — 가로 배치만 일함 · 세로 = 앱이 막아 그림(xWhy · prop-icon-circle.js:62) = 막힌 채 꽂음 */
         template: TPL,
         appearance: APPEAR,
       },
       exc: {
         position: { ...POS_SKIP, ...ALIGN6_WHY, drop: [ALIGN_CHAIN_NA] },
         content: { drop: ['icb-kids-section'] },
-        fill: { stateWhy: { 'color:end': '채움이 있을 때만 눈이 있어요 — 채움 없음 = 몸 ＋(prop-icon-circle.js:89 on: _fillOn · _fill-section.js:75 · 지디 261227 ⓔ2)' }, skip: ['cvar'] },   /* 빈 원(채움 끔 = icb-bg-hex 없음) = 색 줄 빈 칸 + 머리 ＋ 길 그대로(8910 blk 20 · W4 K11) */
-        layout: { skip: ['dimensions:0-1', 'exclude-padding', 'clip-content', ...LAY_SKIP], drop: [PAD_NA + ':has([disabled], [aria-disabled="true"])'] },
+        fill: { stateWhy: { 'color-top:end': '채움이 있을 때만 눈이 있어요 — 채움 없음 = 몸 ＋(prop-icon-circle.js:89 on: _fillOn · _fill-section.js:75 · 지디 261227 ⓔ2)' }, skip: ['cvar'] },   /* 빈 원(채움 끔 = icb-bg-hex 없음) = 색 줄 빈 칸 + 머리 ＋ 길 그대로(8910 blk 20 · W4 K11) */
+        layout: { skip: ['dimensions:0-1', 'exclude-padding', 'clip-content', ...LAY_SKIP] },
       },
       note: ['선 몸 = .ui-stroke 선택자 → stroke-sides 줄', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
     },
     {
       sel: '.icon-block', blocks: ['21'], p: 'icn', compDoc: 'section-component-21@main',
       sec: {
-        content: { 'icn-replace-btn:0-0': 'icn-replace-btn', 'icn-svg-file-btn:0-0': ['icn-svg-file-btn', 'icn-svg-file-input'], 'icn-name-label:0-0': 'icn-name-label' },
+        content: { 'icn-replace-btn': ['icn-name-label', 'icn-replace-btn', 'icn-svg-file-btn', 'icn-svg-file-input'] },   /* 시안 줄 «No icon · Replace · Image file» = 앱 한 줄(prop-iconify.js:75-81) → 줄째(대성 promo-bridge-lost-2 42e0141c) */
         'special:Library': {
-          'icn-preset-cat:0-0': 'icn-preset-cat', 'icn-preset-new-cat-btn:end': 'icn-preset-new-cat-btn', 'icn-preset-newcat-input': 'icn-preset-newcat-row',
+          'icn-preset-cat:0-0': 'icn-preset-cat', 'icn-preset-cat:0-1': 'icn-preset-new-cat-btn' /* mol-select-btn ＋ 칸 */, 'icn-preset-newcat-input': 'icn-preset-newcat-row',
           'icn-preset-grid:0-0': 'icn-preset-grid', 'icn-preset-save-btn:0-0': 'icn-preset-save-btn', 'icn-preset-save-input': 'icn-preset-save-row',
           'icn-open-modal-btn:0-0': 'icn-open-modal-btn',   /* 판 ⓒ — 8910 표에 없음 · 잃지 않게(Iconify 창 = 교체와 다른 길) */
         },
         position: pos('icn', { align: 'icn-align-group' }),
-        fill: { 'color:0-0': 'icn-color-hex', 'color:end': 'icn-fill-eye' },
-        stroke: { 'stroke-sides': '.ui-stroke' },
-        size: { 'dimensions:0-0': 'icn-size-number' },
+        fill: { 'color-top:0-0': 'icn-color-hex', 'color-top:end': 'icn-fill-eye', 'color-top:end2': 'icn-fill-remove' },
+        stroke: { 'stroke-weight:0-0': 'icn-stroke-w-number' },   /* stroke@dev28 21 = 굵기 한 칸(prop-iconify.js:107 noColor·noAlign) */
+        size: { 'dimensions-w:0-0': 'icn-size-number' },
         template: TPL,
         appearance: APPEAR,
       },
       exc: {
         position: POS_SKIP,
-        fill: { skip: ['cvar'], drop: ['{p}-fill-remove', '[id="icn-fill-eye"][aria-disabled="true"]'] },   /* − = 늘 막힘 · 눈 = 모달 안에서만 막힘(prop-iconify.js eyeWhy) */
+        fill: { skip: ['cvar'] },   /* − = 늘 막힘 · 눈 = 모달 안에서만 막힘(prop-iconify.js eyeWhy) → 시안 칸 있음 = 막힌 채 꽂음(drop 걷음 · 대성 261231) */
         layout: { skip: ['indiv-pad', 'dimensions:0-1', 'exclude-padding', 'clip-content', ...LAY_SKIP], drop: [PAD_NA] },
         effects: { skip: ['*'] },
         'special:Library': { keepOld: ['icn-preset-grid'] },   /* ✕ 따로 줄 = 문서에서 걷음(D4 4212e90 · ✕ 는 글 칸 줄째 같이 옮김) */   /* 글 칸·✕ = 한 줄(#icn-preset-*-row · 배선이 줄째 display 를 켜고 끔) → 글 칸 줄 통째 · ✕ 줄 = 문서만(catfix) */
       },
-      note: ['Fill = 아이콘 색(icn-color-hex) = 판정 2 (가) 반영 중 · 시험 전 — 표준 Fill 색 줄 = 주 색 다리', 'effects = 판정 6 (가) 반영 중 · 시험 전 — skip * · 옛 layout 절(흐름 정렬) = v2.1 A 로 Layout 한 절에 묶여 몸은 rest', '선 몸 = .ui-stroke 선택자 → stroke-sides 줄', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
+      note: ['Fill = 아이콘 색(icn-color-hex) = 판정 2 (가) 반영 중 · 시험 전 — 표준 Fill 색 줄 = 주 색 다리', 'effects = 판정 6 (가) 반영 중 · 시험 전 — skip * · 옛 layout 절(흐름 정렬) = v2.1 A 로 Layout 한 절에 묶여 몸은 rest', '선 = stroke@dev28 굵기 한 칸(icn-stroke-w-number)', 'Gap = 자식 없음 → 줄 skip(꺼진 칸 0)'],
     },
   ],
 };
