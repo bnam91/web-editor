@@ -33,7 +33,7 @@ function _cellRowsHTML(block, st, selCell) {
         <span class="prop-label">Cell ${i + 1}</span>
         <input type="number" class="prop-number sld-cw" min="${_sldPxRange(L).min}" max="${_sldPxRange(L).max}" step="1" value="${_sldPx(normCardW(c.dataset.w) ?? st.layout.cardW, L)}" aria-label="Cell ${i + 1} ${slideAxis(st.fx) === 'y' ? 'height' : 'width'}" title="This cell ${slideAxis(st.fx) === 'y' ? 'height' : 'width'} (px)">${slideAxis(st.fx) === 'y' ? '' : `
         <input type="number" class="prop-number sld-ch" min="${_sldPxRange(Lc).min}" max="${_sldPxRange(Lc).max}" step="1" value="${_sldPx(normCardH(c.dataset.h) ?? 100, Lc)}" aria-label="Cell ${i + 1} height" title="This cell height (px)">`}
-        ${window.dstdApply?.FAMILY?.frame ? '<span style="display:flex;gap:4px;margin-left:auto">' : ''}<button class="prop-btn sld-cell-up" title="${i === 0 ? 'Already first' : 'Move up'}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
+        ${window.dstdApply?.FAMILY?.frame ? '<span style="display:flex;gap:var(--ui-space-1);margin-left:auto">' : ''}<button class="prop-btn sld-cell-up" title="${i === 0 ? 'Already first' : 'Move up'}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
         <button class="prop-btn sld-cell-down" title="${i === n - 1 ? 'Already last' : 'Move down'}"${i === n - 1 ? ' disabled' : ''}>${TRI_DOWN_ICON_SVG}</button>
         <button type="button" class="prop-icon-btn sld-cell-del" title="${n <= 1 ? 'Only one cell — cannot delete' : 'Delete'}" aria-label="Delete"${n <= 1 ? ' disabled' : ''}>−</button>${window.dstdApply?.FAMILY?.frame ? '</span>' : ''}
       </div>`).join('');
