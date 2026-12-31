@@ -19,7 +19,7 @@ for (const [w, h] of [[1440, 900], [1600, 1400]]) for (const [n, eye] of CASES) 
       /* 탑-b 5ae3ab55b DOM 몫: 알파 = 눈 줄의 label.prop-color-alpha(껍데기 contents 라 closest row 로 못 잡음 → 같은 0-0 칸 안에서) · 알파 오른쪽 ≤ 그 칸 오른쪽 · hex 6자리 안 잘림 */
       /* 같은 줄 알파 = 눈과 세로 가운데 ±12 인 label.prop-color-alpha(꼴에 기대지 않음 · ef2 slot null 8) · 칸 = 알파의 가장 가까운 [data-k] 조상 · hex = 그 색 칸 input */
       const cyE = b.top + b.height / 2;
-      const al = [...document.querySelectorAll('#panel-right label.prop-color-alpha')].find((x) => { const r = x.getBoundingClientRect(); return r.width && Math.abs(r.top + r.height / 2 - cyE) <= 12; });
+      const tok = (v) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;visibility:hidden;width:${v}`; document.body.appendChild(d); const w = d.offsetWidth; d.remove(); return w; };   /* 토큰 → 레이아웃 px(offsetWidth · 배율 무관 · Z3) */ const al = [...document.querySelectorAll('#panel-right label.prop-color-alpha')].find((x) => { const r = x.getBoundingClientRect(); return r.width && Math.abs(r.top + r.height / 2 - cyE) <= tok('var(--ui-space-3)'); });   /* 12 = --ui-space-3 */
       const slot = al && (al.closest('[data-k]') || al.closest('.slot'));
       const alb = al && al.getBoundingClientRect(), sb = slot && slot.getBoundingClientRect();
       const hx = al && al.closest('.prop-color-field')?.querySelector('input[type="text"], input:not([type])');
@@ -64,9 +64,9 @@ for (const n of ['22', '28']) test(`표준 줄 흔들림 표본 ${n} @1440×900`
     const ws = (x) => [...x.querySelectorAll('.slot')].filter((t) => !/:end$/.test(t.dataset.k || '') && t.getClientRects().length && t.closest('.lrow') === x).map((t) => t.getBoundingClientRect().width);
     const info = rows.map((x) => ({ rid: x.dataset.rid, b: Math.round(body(x)), w: ws(x).map((v) => Math.round(v * 10) / 10) }));
     const pick = (c) => { const x = rows.find((y) => { const B = body(y), W = ws(y); return B && W.some((v) => Math.abs(v / B - c / 7) < 0.08); }); if (!x) return null; x.setAttribute('data-u3-pick', String(c)); return x.dataset.rid || '?'; };
-    const over = []; let ends = 0;
+    const tok = (v) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;visibility:hidden;width:${v}`; document.body.appendChild(d); const w = d.offsetWidth; d.remove(); return w; };   /* 토큰 → 레이아웃 px(offsetWidth · 배율 무관 · Z3) */ const endW = tok('calc(var(--ui-opt-col-w) - var(--ui-space-1_5))') + 0.5;   /* 22.5 = 끝 단추 22(--ui-opt-col-w − --ui-space-1_5) + 0.5 */ const over = []; let ends = 0;
     for (const s of document.querySelectorAll('#panel-right .prop-std .slot[data-k$=":end"]')) { const sb = s.getBoundingClientRect(); if (!sb.width) continue; ends++;
-      for (const b of s.querySelectorAll('button, [role="button"], input')) { const bb = b.getBoundingClientRect(); if (!bb.width) continue; if (bb.left < sb.left - 0.5 || bb.right > sb.right + 0.5 || bb.width > 22.5) over.push({ id: b.id || b.className, bw: Math.round(bb.width * 10) / 10, sw: Math.round(sb.width * 10) / 10 }); } }
+      for (const b of s.querySelectorAll('button, [role="button"], input')) { const bb = b.getBoundingClientRect(); if (!bb.width) continue; if (bb.left < sb.left - 0.5 || bb.right > sb.right + 0.5 || bb.width > endW) over.push({ id: b.id || b.className, bw: Math.round(bb.width * 10) / 10, sw: Math.round(sb.width * 10) / 10 }); } }
     return { rows: rows.length, four: pick(4), six: pick(6), ends, over, info: info.slice(0, 14) };
   });
   console.log(`[wobble ${n}] ${JSON.stringify(r)}`);

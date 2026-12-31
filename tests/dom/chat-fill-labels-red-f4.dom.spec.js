@@ -44,9 +44,9 @@ const fillShape = (page) => page.evaluate(() => { const { vis, own } = window.__
   const S = [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"]')].find(vis); if (!S) return null;
   const labs = [...S.querySelectorAll('.prop-field-label, .labtxt, .prop-label')].filter((e) => vis(e) && own(e));
   const hex = [...S.querySelectorAll('input.prop-color-hex')].filter(vis);
-  const rowLabel = (id) => { const i = document.getElementById(id); if (!vis(i)) return null; const t = i.getBoundingClientRect();
+  const tok = (v) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;visibility:hidden;width:${v}`; document.body.appendChild(d); const w = d.offsetWidth; d.remove(); return w; };   /* 토큰 → 레이아웃 px(offsetWidth · 배율 무관 · Z3) */ const rowLabel = (id) => { const i = document.getElementById(id); if (!vis(i)) return null; const t = i.getBoundingClientRect();
     const near = labs.map((l) => ({ l, d: Math.abs(l.getBoundingClientRect().top + l.getBoundingClientRect().height / 2 - (t.top + t.height / 2)) })).sort((a, b) => a.d - b.d)[0];
-    return near && near.d <= 12 ? own(near.l) : null; };
+    return near && near.d <= tok('var(--ui-space-3)') ? own(near.l) : null; };   /* 12 = --ui-space-3 */
   return { labels: labs.map(own), hex: hex.map((h) => h.id), badge: rowLabel('stb-num-bg-hex'), icon: rowLabel('mdl-ic-hex') }; });
 
 /* ⑫ 챗 두 줄 이름표 = 옛 글 «Left fill» · «Right fill» */
