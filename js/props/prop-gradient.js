@@ -19,22 +19,25 @@ import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection }
 import { layoutSizeRowHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2
 
 const DIRS = [
-  { v: 'to bottom',       label: '↓ 위→아래' },
-  { v: 'to top',          label: '↑ 아래→위' },
-  { v: 'to right',        label: '→ 좌→우' },
-  { v: 'to left',         label: '← 우→좌' },
-  { v: 'to bottom right', label: '↘ ↖→↘' },
-  { v: 'to bottom left',  label: '↙ ↗→↙' },
-  { v: 'to top right',    label: '↗ ↙→↗' },
-  { v: 'to top left',     label: '↖ ↘→↖' },
+  { v: 'to bottom',       label: '↓ 위→아래', en: '↓ Top to bottom' },
+  { v: 'to top',          label: '↑ 아래→위', en: '↑ Bottom to top' },
+  { v: 'to right',        label: '→ 좌→우', en: '→ Left to right' },
+  { v: 'to left',         label: '← 우→좌', en: '← Right to left' },
+  { v: 'to bottom right', label: '↘ ↖→↘', en: '↘ Top left to bottom right' },
+  { v: 'to bottom left',  label: '↙ ↗→↙', en: '↙ Top right to bottom left' },
+  { v: 'to top right',    label: '↗ ↙→↗', en: '↗ Bottom left to top right' },
+  { v: 'to top left',     label: '↖ ↘→↖', en: '↖ Bottom right to top left' },
 ];
+const _dirLabel = (d) => (window.dstdApply?.FAMILY?.asset ? d.en : d.label);   /* 우측패널 에셋 리드 f4 261230 — 깃발 asset 켬만 영어(이름표 영어 · 지디) · 끔 = 옛 한글 바이트 그대로 */
 
 /* 표준 Fill F3ⓐ — goya-cp 그라데이션 탭 ↔ 이 블럭(정지점 키 gradStops 그대로) · 방향은 프리셋 8개뿐이라 탭 각도를 «가장 가까운 프리셋»으로 맞춘다(지디 261124 (가) · 키·저장 바이트 무변 · 맞춘 이름을 견본 툴팁에 바로 = 조용히 안 바뀜) */
 const DIR_DEG = { 'to top': 0, 'to top right': 45, 'to right': 90, 'to bottom right': 135, 'to bottom': 180, 'to bottom left': 225, 'to left': 270, 'to top left': 315 };
 export const gradSnapDir = (deg) => { const d = ((Math.round(Number(deg) || 0) % 360) + 360) % 360; return Object.entries(DIR_DEG).reduce((best, [v, a]) => { const diff = Math.min(Math.abs(d - a), 360 - Math.abs(d - a)); return diff < best[1] ? [v, diff] : best; }, ['to bottom', 999])[0]; };
 const _gradCss = (style, dir, stops) => { const parts = stops.map((st) => { const h = (st.color || '#000000').replace('#', ''); return `rgba(${parseInt(h.slice(0, 2), 16) || 0},${parseInt(h.slice(2, 4), 16) || 0},${parseInt(h.slice(4, 6), 16) || 0},${st.alpha ?? 1}) ${Math.round((st.offset || 0) * 100)}%`; }).join(', ');
   return style === 'radial' ? `radial-gradient(circle, ${parts})` : `linear-gradient(${dir}, ${parts})`; };
-const _dirTip = (dir, deg) => `방향 = ${(DIRS.find((d) => d.v === dir) || DIRS[0]).label}${deg != null ? ` (탭 ${Math.round(deg)}° → 가까운 8방향으로 맞춤)` : ''} — 견본 = 칠 고르기(그라데이션 탭)`;
+const _dirTip = (dir, deg) => (window.dstdApply?.FAMILY?.asset
+  ? `Direction = ${_dirLabel(DIRS.find((d) => d.v === dir) || DIRS[0])}${deg != null ? ` (picker ${Math.round(deg)}° → snapped to the nearest of 8)` : ''} — edit colors in the swatch (Gradient tab)`
+  : `방향 = ${(DIRS.find((d) => d.v === dir) || DIRS[0]).label}${deg != null ? ` (탭 ${Math.round(deg)}° → 가까운 8방향으로 맞춤)` : ''} — 견본 = 칠 고르기(그라데이션 탭)`);
 
 export function showGradientProperties(block) {
   const style       = block.dataset.gradStyle      || 'linear';
@@ -80,17 +83,17 @@ export function showGradientProperties(block) {
       <div class="prop-row" id="grad-dir-row" style="${style==='radial'?'display:none':''}">
         <span class="prop-label">방향</span>
         <select class="prop-select" id="grad-direction" style="flex:1">
-          ${DIRS.map(d => `<option value="${d.v}" ${direction===d.v?'selected':''}>${d.label}</option>`).join('')}
+          ${DIRS.map(d => `<option value="${d.v}" ${direction===d.v?'selected':''}>${_dirLabel(d)}</option>`).join('')}
         </select>
       </div>`),
       sec('fill', fillSectionHTML({ prefix: 'grad-fill', noEnds: !!window.dstdApply?.FAMILY?.asset, kind: style === 'radial' ? 'radial' : 'linear', removeWhy: '그라데이션 블럭은 칠을 지울 수 없어요 — 블럭째 지우세요',
         colorHtml: colorFieldHTML({ idPrefix: 'grad-fill', hex: _stops0[0]?.color || startColor, alpha: 100, gradientCss: _gradCss(style, direction, _stops0) })
-          .replace('class="prop-color-alpha-input"', 'class="prop-color-alpha-input" readonly title="정지점마다 투명도 — 아래 목록"')
-          .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly title="그라디언트 색은 견본(칩)이나 아래 정지점에서 고쳐요"'),   // QA ④ c16 — 머리줄 hex 쓰는 길 없음(onApply 0) → 받는 척 0
+          .replace('class="prop-color-alpha-input"', 'class="prop-color-alpha-input" readonly title="' + (window.dstdApply?.FAMILY?.asset ? 'Opacity is set per stop — see the list below' : '정지점마다 투명도 — 아래 목록') + '"')
+          .replace('class="prop-color-hex"', 'class="prop-color-hex" readonly title="' + (window.dstdApply?.FAMILY?.asset ? 'Edit gradient colors in the swatch or the stops below' : '그라디언트 색은 견본(칩)이나 아래 정지점에서 고쳐요') + '"'),   // QA ④ c16 — 머리줄 hex 쓰는 길 없음(onApply 0) → 받는 척 0
         slotsBelow: `<div class="ui-fill-slot" data-slot="below" data-slot-kind="gradient-stops">
-      <div class="grad-stops-bar" id="grad-stops-bar" title="바를 클릭해 중간색 추가 · 핸들 드래그로 위치 · − 로 삭제(최소 2개)"></div>   ${/* std128 W1 Gradient fill(MATRIX ③ :89) — hint 문장 = 바 title */ ''}
+      <div class="grad-stops-bar" id="grad-stops-bar" title="${window.dstdApply?.FAMILY?.asset ? 'Click the bar to add a stop · drag a handle to move it · − removes it (at least 2)' : '바를 클릭해 중간색 추가 · 핸들 드래그로 위치 · − 로 삭제(최소 2개)'}"></div>   ${/* std128 W1 Gradient fill(MATRIX ③ :89) — hint 문장 = 바 title */ ''}
       <div id="grad-stops-list"></div>
-      <button type="button" id="grad-add-stop" class="prop-btn" style="margin-top:6px;width:100%;font-size:12px;">+ 중간색 추가</button></div>`, std: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined }),   // 0.9.14 F4-b — 깃발 f4 켜면 Design 표준 Fill(data-std-form · 공용 접기 · 벡터 꼴) · 끄면 옛 바이트   // 표준 Fill F3ⓐ — 겹 줄(이름칸 Linear/Radial · 견본 = goya-cp 그라데이션 탭) + 옛 정지점 바·목록 = 슬롯(옛 id · 걷기는 따로 결정)
+      <button type="button" id="grad-add-stop" class="prop-btn" style="margin-top:6px;width:100%;font-size:12px;">${window.dstdApply?.FAMILY?.asset ? '+ Add stop' : '+ 중간색 추가'}</button></div>`, std: compTabInScope(block) }), { fold: compTabInScope(block) ? 'open' : undefined }),   // 0.9.14 F4-b — 깃발 f4 켜면 Design 표준 Fill(data-std-form · 공용 접기 · 벡터 꼴) · 끄면 옛 바이트   // 표준 Fill F3ⓐ — 겹 줄(이름칸 Linear/Radial · 견본 = goya-cp 그라데이션 탭) + 옛 정지점 바·목록 = 슬롯(옛 id · 걷기는 따로 결정)
       /* IAL 없음 = 일부러(0.9.13 234 · 탑 워커 fill 측정 ial-C Z0) — 그라데이션 블럭은 늘 떠 있다(섹션 직속 · position:absolute · 제 x/y) · 스티커·줌과 같은 까닭 */
       /* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — 슬라이더 걷음 · 숫자 칸 id·범위·dataset.gradWidth/gradHeight 무변 · 비율 사슬 기본 끔 */
       sec('size', `${layoutSizeRowHTML({ prefix: 'grad', chain: { on: ratioLockOn(block, false) },
@@ -275,15 +278,16 @@ export function showGradientProperties(block) {
     if (!_keep && _pendingFocus && _pendingFocus.cls) {
       _keep = { idx: _modelIdx(_pendingFocus.idx), cls: _pendingFocus.cls, start: null, end: null };
     }
+    const _en = !!window.dstdApply?.FAMILY?.asset;   /* 정지점 줄 글 = 깃발 asset 켬만 영어(f4 261230) · 끔 = 옛 한글 */
     listEl.innerHTML = stops.map((s, i) => `
       <div class="prop-color-row grad-stop-row" data-idx="${i}">
         <div class="prop-color-swatch" style="background:${s.color};position:relative;width:24px;height:24px;border-radius:4px;overflow:hidden;">
           <input type="color" class="grad-stop-color" value="${s.color}" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
         </div>
-        <input type="text" class="prop-color-hex grad-stop-hex" maxlength="7" value="${s.color.replace('#','').toUpperCase()}" aria-label="stop ${i+1} 색">
-        <div class="prop-icon-input"><input type="text" class="grad-stop-alpha" value="${Math.round(s.alpha*100)}" aria-label="stop ${i+1} opacity"><span class="prop-unit">%</span></div>
-        <div class="prop-icon-input"><input type="number" class="grad-stop-offset" min="0" max="100" value="${Math.round(s.offset*100)}" aria-label="stop ${i+1} 위치"><span class="prop-unit">%</span></div>
-        <button type="button" class="prop-icon-btn grad-stop-del" title="${stops.length<=2?'스톱이 둘뿐이라 못 뺀다':'삭제'}" aria-label="삭제" ${stops.length<=2?'disabled':''}>−</button>
+        <input type="text" class="prop-color-hex grad-stop-hex" maxlength="7" value="${s.color.replace('#','').toUpperCase()}" aria-label="${_en ? 'Stop' : 'stop'} ${i+1} ${_en ? 'color' : '색'}">
+        <div class="prop-icon-input"><input type="text" class="grad-stop-alpha" value="${Math.round(s.alpha*100)}" aria-label="${_en ? 'Stop' : 'stop'} ${i+1} opacity"><span class="prop-unit">%</span></div>
+        <div class="prop-icon-input"><input type="number" class="grad-stop-offset" min="0" max="100" value="${Math.round(s.offset*100)}" aria-label="${_en ? 'Stop' : 'stop'} ${i+1} ${_en ? 'position' : '위치'}"><span class="prop-unit">%</span></div>
+        <button type="button" class="prop-icon-btn grad-stop-del" title="${stops.length<=2?(_en ? 'A gradient needs at least 2 stops' : '스톱이 둘뿐이라 못 뺀다'):(_en ? 'Remove' : '삭제')}" aria-label="${_en ? 'Remove' : '삭제'}" ${stops.length<=2?'disabled':''}>−</button>
       </div>`).join('');
     listEl.querySelectorAll('.grad-stop-row').forEach((row) => {
       const i = parseInt(row.dataset.idx);

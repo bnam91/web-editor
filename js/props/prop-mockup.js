@@ -36,7 +36,7 @@ export function showMockupProperties(block) {
       sec('kind', `
       <!-- std128 W1 Mockup kind(MATRIX ③ Mockup 35-40) — 라벨 자리 = 이름(«기기») · 값 = 글자 · 단추 = prop-action-btn(인라인 색·크기 걷음) · id 무변 -->
       <div class="prop-row">${/* A3(지디 261128 · g3#21) — 고르는 줄 = select 한 줄(Type 띠 맨 위) · 옛 «iPhone [변경]»(변경 = 새 목업 넣기 창이었다 → 이 블럭 기기를 바꾸는 길이 없었다) 걷음 · 키 dataset.device 그대로 */ ''}
-        <select class="prop-select" id="mkp-device-select" aria-label="기기" title="기기" style="flex:1;min-width:0;">
+        <select class="prop-select" id="mkp-device-select" aria-label="${window.dstdApply?.FAMILY?.asset ? 'Device' : '기기'}" title="${window.dstdApply?.FAMILY?.asset ? 'Device' : '기기'}" style="flex:1;min-width:0;">
           ${Object.entries(devices).map(([k, dv]) => `<option value="${k}"${k === deviceKey ? ' selected' : ''}>${dv.label}</option>`).join('')}
         </select>
       </div>`),
@@ -50,8 +50,8 @@ export function showMockupProperties(block) {
       <!-- std128 W1 Mockup content(MATRIX ③ Mockup 47-67) — 세로 손짠 줄 → 라벨 + 값 한 줄(prop-row) · 입력칸 = prop-input · 단추 = prop-action-btn(인라인 색 걷음) · id 무변 -->
         <div class="prop-row">
           <span class="prop-label">섹션</span>
-          <input type="text" class="prop-input" id="mkp-sec-id-input" placeholder="sec_xxx" aria-label="섹션 ID" value="${sourceSec}" style="flex:1;min-width:0;">
-          <button class="prop-action-btn secondary" id="mkp-capture-btn" style="width:auto;flex:0 0 auto;padding:0 var(--ui-space-2);">가져오기</button>${/* g3#20 — 단추 width:100% 가 칸을 짜부라뜨림 → 글자 폭만 */ ''}
+          <input type="text" class="prop-input" id="mkp-sec-id-input" placeholder="sec_xxx" aria-label="${window.dstdApply?.FAMILY?.asset ? 'Section ID' : '섹션 ID'}" value="${sourceSec}" style="flex:1;min-width:0;">
+          <button class="prop-action-btn secondary" id="mkp-capture-btn" style="width:auto;flex:0 0 auto;padding:0 var(--ui-space-2);">${window.dstdApply?.FAMILY?.asset ? 'Import' : '가져오기'}</button>${/* g3#20 — 단추 width:100% 가 칸을 짜부라뜨림 → 글자 폭만 */ ''}
         </div>
         ${sourceSec ? `
           <div class="prop-row">
@@ -60,7 +60,7 @@ export function showMockupProperties(block) {
           </div>
         ` : ''}
         <!-- 직접 이미지 업로드 -->
-        <button class="prop-btn-full" id="mkp-upload-btn">${imgSrc ? '이미지 바꾸기' : '이미지 파일 업로드'}</button>   <!-- 옛 «이미지 등록됨 ✓» 날 글자 = 단추 낱말(에셋 «이미지 바꾸기» 꼴) -->`),
+        <button class="prop-btn-full" id="mkp-upload-btn">${imgSrc ? (window.dstdApply?.FAMILY?.asset ? 'Replace image' : '이미지 바꾸기') : (window.dstdApply?.FAMILY?.asset ? 'Upload image' : '이미지 파일 업로드')}</button>   <!-- 옛 «이미지 등록됨 ✓» 날 글자 = 단추 낱말(에셋 «이미지 바꾸기» 꼴) -->`),
       sec('appearance', appearanceSectionHTML({ prefix: 'mkp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: std }), { fold: std ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'mkp' }) }),   // std128 W1(MATRIX ③ Mockup 70) — 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)   // A4 Opacity
       // 그림자
       sec('effects', effectRowHTML({ id: 'mkp-fx-shadow', label: '그림자', body: `
