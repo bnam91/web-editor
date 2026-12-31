@@ -28,7 +28,7 @@ T·대본 = 탑-h(이 md5 받은 뒤 · D 덤프 먼저 = 켬 card 50·54·43 + 
 | 54-3 | 54 | id=qa-checklist · id=qa-feedback | 0 · 0 | 항목·피드백 없으면 절째 숨김(:43 · :68) = 감싸개도 0 | 지킴 |
 | 54-4 | 54i | sec=Checklist · sec=Feedback | 1 · 1 | :66 · :68 | 지킴 |
 | 54-5 | 54 | sec=Checklist · sec=Feedback | 0 · 0 | 같음 | 지킴 |
-| 54-6 | 54 · 54i | special 절 보이는 글(차례대로) | 54 = Ticket · — · — · Undecided / 54i = 그 넷 + Checklist · ☐ · Check one · ☐ · Check two · Feedback · Looks good | A 덤프 on-54·on-54i component texts 실측 그대로(«Title» 보이는 글 0 = 짐작 걷음) | 지킴(바로잡음 · 아래 털어놓음) |
+| 54-6 | 54 · 54i | special 절 보이는 글(차례대로) | 54 = Ticket · Ticket · — · Title · — · Verdict · Undecided(절 머리 + [Ticket·—][Title·—][Verdict·Undecided]) / 54i = 그 Ticket 덩이 + Checklist · ☐ · Check one · ☐ · Check two · Feedback · Looks good | 카탈로그 4417ba7 section-component-54@main @dev47 · labels en(지디 270101 ② 확정) · 옛 A 실측 «Ticket · — · — · Undecided» = 이름표 없음 | 빨(지킴→빨 · 아래 털어놓음) |
 | 54-7 | 54 · 54i | ko(component) | 0 | 위 영어 이미 · 남은 한글 있으면 = 이 패치 밖 → 바탕 덤프로 셈 뒤 지킴(아래 털어놓음 규칙) | 지킴 |
 
 ## 43 비교표(prop-comparison.js)
@@ -39,9 +39,10 @@ T·대본 = 탑-h(이 md5 받은 뒤 · D 덤프 먼저 = 켬 card 50·54·43 + 
 | 43-3 | 43 · 끔 | `#cmp-app-eye` aria-disabled="true" | 1 | :221 끔 갈래 · _appearance-section.js:33 | 지킴(끔 바이트에 듦) |
 
 ## 셈
-- 빨 기대 = 50-1~50-4(넷) · 54-1·54-2(둘) = 6 · 지킴 = 나머지(50-5·54-6·43-1 포함) + 끔 바이트(A off.json md5 d895c870 그대로).
+- 빨 기대 = 50-1~50-4(넷) · 54-1·54-2·54-6(셋) = 7 · 지킴 = 나머지(50-5·43-1 포함) + 끔 바이트(A off.json md5 d895c870 그대로).
 - 규칙: 바탕 D 덤프에서 이미 초인 빨 기대 줄 = 짝 아님 → 지킴으로 옮기고 털어놓음 한 줄(B 보기 전 · 넓힘 아님 · 앞 ㉯ C6·C7 꼴). 장면 못 세우면 «안 잼» 털어놓음(빼지 않음 · 지디 261231).
 - 앞 card5054 기대에서 뺀 것: 54 Ticket 개수(2) · Verdict — 이 패치(감싸개 id) 밖이라 이번 셈 밖(바탕에 이미 든 영어인지 덤프가 말함).
 - 낱말 자리 털어놓음: f4 표 c4a80dc7 에는 50 Caption·안내 줄이 없음(그 표 = 6c9c3d966 바탕 줄 · :54·:59 그림자만) → 50 글 = 대성 답 ②④(changes-v2 :4 «Cap→Caption» · gate1 :7 안내 글) 그대로.
 
 - ★털어놓음(261231 · A 덤프 card3-D-out-e8d5a89b6 본 뒤 · B 안 봄 · 앞 md5 3cc65174 갈음): 50-5(ko 0)·43-1(눈 0) = A 에서 이미 초 → 짝 아님 · 지킴으로 옮김(f8 판 · 지디 받음). 54-6 = «Title 1» 은 바탕 코드(prop-qa.js:48)만 보고 쓴 짐작 · A 켬 화면엔 Title 글 없음 → 빼지 않고 A 실측 글 그대로 지킴으로 바로잡음(지디 261231). 빨 8→6.
+- ★털어놓음(270101 · 지디 270101 ② · 앞 md5 5df3eec9 갈음): 54-6 기대 글 = 카탈로그 4417ba7 section-component-54@main @dev47 줄(labels en) «Ticket|Ticket|—|Title|—|Verdict|Undecided» 로 갈음 · 54i 뒤 덩이 그대로 · A(56490ab46 승격 전) 화면엔 이름표 없음 → 54-6 지킴→빨 · 빨 6→7 · 탑-h spec 042a6e9b9 와 같은 글 · B 안 봄.
