@@ -32,7 +32,7 @@ const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.t
     if (r.kind === 'sec') { cur = (r.state && parts.find((p) => p.state === r.state)) || null; if (!cur) parts.push(cur = { state: r.state || null, heads: [], rows: [] }); cur.heads.push(r.rid); cur.dAdd ||= /덧 머리/.test(r.note || '') && /· D ·/.test(r.note || ''); continue; }
     /* 첫 #id = 글자로 시작 · 앞이 줄 머리나 빈칸(«01#0» 꼴 거름) · «-{color}» 꼴 = 앞 몫으로 [id^=] · «#id» 가 앱에선 class 인 줄 있음(icd-line-input · cmp-row-type · prop-cell-card) = id 또는 class */
     const m = /(?:^|\s)#([A-Za-z][\w-]*)/.exec(r.note || ''), x = m && m[1];
-    cur?.rows.push({ rid: r.rid, id: x || null, q: x ? (x.endsWith('-') ? `:is([id^="${x}"], [class^="${x}"], [class*=" ${x}"])` : `:is([id="${x}"], [id^="${x}-"], .${x})`) : null, keep: /keepOld/.test(r.note || ''), mod: !!r.mod, hold: r.hold || null, not: r.not || null, only: r.only || null });
+    cur?.rows.push({ rid: r.rid, id: x || null, q: x ? (x.endsWith('-') ? `:is([id^="${x}"], [class^="${x}"], [class*=" ${x}"])` : `:is([id="${x}"], [id^="${x}-"], .${x})`) : null, keep: /keepOld/.test(r.note || ''), hint: r.mol === 'mol-hint' ? Object.values(r.val || {}).filter((v) => typeof v === 'string' && v.trim()) : null, mod: !!r.mod, hold: r.hold || null, not: r.not || null, only: r.only || null });
   }
   const aid = ALIAS[nn] && `section-component-${ALIAS[nn]}@main`;
   return { id, pid: aid && rowSig(aid) === rowSig(id) ? aid : id, nn, fam: (/· (\w+) ·/.exec(d.ids.split('\n')[0]) || [])[1], parts };
@@ -236,6 +236,8 @@ const docCheck = async (page, doc) => page.evaluate(({ doc, skip }) => {
       if ((skip[p.state] || []).includes(r.rid)) {
         const x = (v) => `:is([id="${CSS.escape(v)}"], [id^="${CSS.escape(v)}-"], .${CSS.escape(v)})`, cq = r.q || x(r.rid);
         if (s.querySelector(cq)) continue;
+        /* 글만 줄(mol-hint · 누르는 칸 0 · 43 cmp-col1-head «Column 2 ★») = 그 줄 글(val 글자째)이 같은 절 안에 보임(innerText · 글 없으면 빨 · 그 꼴 아닌 줄 손 0 · 대성 (가) · 지디 261231) */
+        if (!r.q && r.hint?.length && r.hint.every((t) => s.innerText.includes(t))) continue;
         if (r.q) { fail.push(`skip ${r.rid} 칸 절 안 없음`); continue; }
       }
       if (!s.querySelector(`.prop-std .lrow${q(r.rid)}` + (r.mod ? `, .prop-std .cat-mod${q(r.rid)}` : ''))) fail.push(`lrow ${r.rid} 없음`);
@@ -531,6 +533,18 @@ test('ⓘ양skip② 43 Column Colors skip 줄 칸(cmp-c0HdBg) 덩이에서 지�
   expect([f0, k > 0, f1.length > 0], `★칸 있음 = 빨 0 · 덩이에서 지우면 빨 ${JSON.stringify(f1)}`).toEqual([[], true, true]);
 });
 
+test('ⓘ양skip③ 43 글만 skip 줄(cmp-col1-head «Column 2 ★») 글 지움 → 빨', async ({ page }) => {
+  const doc = DOCS.find((d) => d.nn === '43'), r = doc.parts.flatMap((p) => p.rows).find((x) => x.rid === 'cmp-col1-head');
+  await boot(page, true);
+  const o = await openBlock(page, '43');
+  expect(o.err, '[상태] 43').toBeUndefined();
+  test.skip(!((await skipOf(page)).content || []).includes('cmp-col1-head'), '이 판 다리에 43 content skip cmp-col1-head 없음(승격 전 다리)');
+  expect(r?.hint?.length > 0, '[전제] cmp-col1-head = 글만 줄(mol-hint · val 글)').toBe(true);
+  const f0 = fails(await docCheck(page, doc)).filter((x) => x.includes('cmp-col1-head'));
+  const k = await page.evaluate((t) => { let n = 0; const w = document.createTreeWalker(document.querySelector('#panel-right'), NodeFilter.SHOW_TEXT); for (let x; (x = w.nextNode());) if (x.data.includes(t)) { x.data = x.data.replaceAll(t, ''); n++; } return n; }, r.hint[0]);
+  const f1 = fails(await docCheck(page, doc)).filter((x) => x.includes('cmp-col1-head'));
+  expect([f0, k > 0, f1.length > 0], `★글 있음 = 빨 0 · 글 지우면 빨 ${JSON.stringify(f1)}`).toEqual([[], true, true]);
+});
 /* ⓢ 섹션 탭(지디 261226 · 사용자 눈 기준) — ① 숨은 블럭 있음(hid) → 섹션 패널 Component 탭 켜짐 + 눌러 #sec-pin-hidden-row 보임 · ② 숨은 블럭 0(기본) → Component 빈 절 0
  * 빈 절 = Component 절(Design 아닌 content·kind·special) 몸 안에 보일 칸(input·select·textarea·button·라벨·값 글)이 하나도 없음(절 몸까지 조상 display:none 이면 안 보임으로 셈)
  * ② 자(지디 261226 GO · 사용자 눈): 탭 켜짐 → 눌러 연 뒤 «보이는»(getClientRects>0) Component 절 중 빈 절 0 / 탭 꺼짐 → disabled 단언 + 눌러도(force) Component 로 안 바뀜 + 보이는 Component 절 0
