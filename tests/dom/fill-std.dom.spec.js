@@ -8,6 +8,9 @@ const { test, expect } = require('@playwright/test');
 const { bootApp } = require('./_root-harness.js');
 const { rpTab } = require('./_comp-tab.js');   // ★④ F4 깃발 켬(통합 줄 2f8f3f3cc): 옮긴 칸(#grad-style · #dvd-hex) = Component 탭 — 누르기 전 탭(offset-path-shape f4 꼴)
 const raf = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+/* ★켬 갈래(fillstd-f3 68faaf8c #4·#11): 다리가 − 를 보관함으로 뺀 판(data-std-drop · apply.js:208) = 안 보임 단언 + 배선 사건 직접(D2 13540 ① 꼴) · 끔 = 옛 누름 그대로 */
+const rmClick = async (page, sel) => { if (await page.locator(sel).getAttribute('data-std-drop') === null) return page.click(sel);
+  await expect(page.locator(sel), '★켬 = − 보관함(안 보임 · id·배선 남김)').toBeHidden(); await page.locator(sel).dispatchEvent('click'); };
 
 async function scene(page, color) {
   await page.setViewportSize({ width: 1500, height: 1100 });
@@ -25,7 +28,9 @@ const st = (page, id) => page.evaluate((id) => { const b = document.getElementBy
 test('D1 도형 Fill = 표준 부품 · 겹 줄 하나 · 옛 id · 눈 산다(F6-1b) · 머리 ＋ 없음', async ({ page }) => {
   const { errs, id } = await scene(page);
   const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const eye = document.getElementById('shape-fill-eye');
-    return { ids: ['shape-color-color', 'shape-color-hex', 'shape-color-alpha', 'shape-fill-remove'].every((i) => f.contains(document.getElementById(i))), eye: eye?.getAttribute('aria-disabled'), why: !!eye?.title,
+    /* ★켬 갈래(승격 기대 갈음 · 지디 261231 end2 «꽂음» · bridge/shape.js:32 'color-top:end2': 'shape-fill-remove' · 옛 «− = 보관함» 거둠): − = Fill 안 표준 줄 rid color-top 둘째 끝 칸 · 덩이 #shape-fill-row 는 그대로 보관함 · 색 칸 셋은 Fill 안 표준 줄 · 끔 = 옛 자 그대로 */
+    const S = !!f.querySelector('.prop-std');
+    return { ids: S ? ['shape-color-color', 'shape-color-hex', 'shape-color-alpha', 'shape-fill-remove'].every((i) => f.contains(document.getElementById(i))) && !!document.getElementById('shape-fill-remove')?.closest('.prop-std [data-rid="color-top"]') : ['shape-color-color', 'shape-color-hex', 'shape-color-alpha', 'shape-fill-remove'].every((i) => f.contains(document.getElementById(i))), eye: eye?.getAttribute('aria-disabled'), why: !!eye?.title,
       oldLabel: [...f.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === '색상') }; });
   const s = await st(page, id);
   expect([s.layers, s.empty, s.add], '★겹 줄 하나 · 칠 있음 · 머리 ＋ 없음').toEqual([1, false, false]);
@@ -85,8 +90,9 @@ async function scene2(page, K, seed) {
   await page.waitForSelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]', { state: 'attached' });
   return { errs, id };
 }
+/* ★켬 갈래(fillstd-f3 #2·#5 · D6·D10): 빈 ＋ 줄(.ui-fill-layer[data-fill-empty] · _fill-section.js:79 dstd 때만) = 칠 겹 아님 — st(위)와 같은 :not · 끔 판엔 그 줄이 없어 무변 */
 const st2 = (page, id, K) => page.evaluate(([id, key, p, hex]) => { const b = document.getElementById(id), f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
-  return { v: b.dataset[key] ?? null, layers: f ? (f.querySelector('.ui-fill[data-part="fill"]')?.querySelectorAll(':scope > .ui-fill-layer[data-fill-index="0"]').length ?? 0) : -1, add: !!document.getElementById(`${p}-add`), hex: document.getElementById(hex)?.value ?? null }; }, [id, K.key, K.p, K.hex]);
+  return { v: b.dataset[key] ?? null, layers: f ? (f.querySelector('.ui-fill[data-part="fill"]')?.querySelectorAll(':scope > .ui-fill-layer[data-fill-index="0"]:not([data-fill-empty])').length ?? 0) : -1, add: !!document.getElementById(`${p}-add`), hex: document.getElementById(hex)?.value ?? null }; }, [id, K.key, K.p, K.hex]);
 /* ★기대 바뀜(409 ④ · 지디 ④ ⑵ (가) · 현빈 12383② · 12384② · 지디 ② 판정 «③ 블럭(에셋·프레임)도 눈·− 숨김») — 표준 꼴 블럭(K.std)은 칠 줄 끝 −(#p-remove) 안 보임 · 머리 끝 접기 토글(#p-toggle)
  *   옛 «− = 키 없음 값 · 칠 없음 · 머리 ＋ · ⌘Z 한 칸 · ＋ = 지난 색» → 새 «토글 끔 = 칠 안 보임 · 값 그대로 · ⌘Z 한 칸 · 켬 = 같은 값»
  *   옛 «칠 없음» 뜻은 사람 길로 지킴: 끔 → 저장 → 다시 열기 → 여전히 안 보임 · 섹션 PNG(native·h2c) 칠 화소 0 ([전제] 켠 채 PNG = 화소 있음) */
@@ -219,8 +225,9 @@ test('D8 새 에셋(키 없음) = 옛 그대로 켬·A0A0A0 · 체커 줄 = 슬�
   expect(out.asset, '★새 에셋 = 키 없음 · Image 줄(레이어 1) + 머리 ＋').toEqual([null, 1, true]);
   expect(out.canvas, '★새 레이어 캔버스 = bg transparent(옛 기본) · «칠 없음» + 머리 ＋').toEqual(['transparent', 0, true]);
   await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addAssetBlock(); const b = [...sec.querySelectorAll('.asset-block')].pop(); window.selectBlock?.(b.id); window.showAssetProperties(b); });
-  const slot = await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .ui-fill-slot[data-slot="below"][data-slot-kind="checker"] #asset-checker-tone-on'));
-  expect(slot, '★체커 어둡게 = 슬롯(data-slot-kind=checker) · 옛 id 그대로').toBe(true);
+  /* ★켬 갈래(fillstd-f3 #3 · prop-asset.js:255 _dA): 체커 톤 = Fill 머리 끝 칸(checkerToneEndSlotHTML · data-part=end-slot) · 몸 슬롯 아님 · 끔 = 옛 슬롯 자 그대로 */
+  const slot = await page.evaluate(() => !!document.querySelector(window.dstdApply?.FAMILY?.asset ? '#panel-right .prop-section[data-sec="fill"] #asset-checker-tone-on[data-part="end-slot"]:not(.ui-fill-slot *)' : '#panel-right .prop-section[data-sec="fill"] .ui-fill-slot[data-slot="below"][data-slot-kind="checker"] #asset-checker-tone-on'));
+  expect(slot, '★체커 어둡게 = 슬롯(data-slot-kind=checker · 켬 = 머리 끝 칸) · 옛 id 그대로').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -242,7 +249,7 @@ for (const [kind, K] of Object.entries(F23)) {
     const s0 = await st2(page, id, K);
     expect([s0.layers, s0.add, s0.hex], '[전제] 칠 있음 · 옛 색 칸 id(HEX) 그대로').toEqual([1, false, 'FF0000']);
     if (K.std) { await stdOff(page, context, id, K, '#ff0000'); expect(errs, errs.join(' | ')).toEqual([]); return; }   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 표준 꼴 = 눈 길(stdOff)
-    await page.click(`#${K.p}-remove`); await raf(page);
+    await rmClick(page, `#${K.p}-remove`); await raf(page);   // ★켬 갈래(fillstd-f3 #4 · bridge/frame.js:261 drop 'zm-fillstd-remove')
     const s1 = await st2(page, id, K);
     expect([s1.v, s1.layers, s1.add], '★− = 그 블럭 «없음» · «칠 없음» · 머리 ＋').toEqual([K.none, 0, true]);
     await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
@@ -300,9 +307,13 @@ test('D12 옛 종류 select → 이름칸·시드 따라옴 · − 막힘(까닭
   await rpTab(page, 'design');   // ★④ — 아래 Fill 칸(이름칸·−)은 Design
   const r = await page.evaluate(() => ({ name: document.getElementById('grad-fill-hex')?.value, seed: JSON.parse(document.getElementById('grad-fill-color')?.dataset.cpGradient || '{}').type, rm: document.getElementById('grad-fill-remove')?.getAttribute('aria-disabled'), why: document.getElementById('grad-fill-remove')?.title || '' }));
   expect([r.name, r.seed], '★종류 select = Radial → 이름칸·탭 시드 Radial').toEqual(['Radial', 'radial']);
+  /* ★켬 갈래(fillstd-f3 #6 · prop-gradient.js:89 noEnds: FAMILY.asset · bridge/asset.js:146 «늘 막힌 칸 안 그림»): − 단추 자체 0 = 지우는 길 0 · 끔 = 옛 «막힘 + 까닭 · 숨음 · 사건 직접» 그대로 */
+  if (await page.evaluate(() => window.dstdApply?.FAMILY?.asset === true)) expect(await page.locator('#grad-fill-remove').count(), '★켬 = − 안 그림(늘 막힌 칸 0)').toBe(0);
+  else {
   expect([r.rm, /지울 수 없/.test(r.why)], '★− 막힘 + 까닭').toEqual(['true', true]);
   await expect(page.locator('#grad-fill-remove'), '★표준 꼴 = − 안 보임(13540 ① · css:1528)').toBeHidden();   // ★기대 바뀜 현빈 13540 ①(통합 줄 · 수지 5c2860436): 옛 force 누름 = «not visible»
   await page.locator('#grad-fill-remove').dispatchEvent('click');   // ★13540 ① − 숨김 · 배선(막힘 그대로) 잼 — 옛 page.click({ force })
+  }
   expect(await page.evaluate((id) => !!document.getElementById(id)?.dataset.gradStops || !!document.getElementById(id)?.dataset.gradStart, id), '★막힌 − = 칠 그대로').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -315,8 +326,9 @@ test('D13 텍스트 Fill = 표준 겹 줄 · 옛 id · 눈·− 막힘 · 글자
   const id = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addTextBlock('body'); const b = [...sec.querySelectorAll('.text-block')].pop(); b.id = b.id || 'txtF'; window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });
   await page.waitForSelector('#panel-right .prop-section[data-sec="fill"] [data-part="fill"]', { state: 'attached' });
   /* 표준(카탈로그 sections/section-fill@main.json) 이 그렇게 정함 — 절 Fill · 행 rid color(mol-color 색 칸 한 줄) · 깃발 켬 판(.prop-std)은 겹 줄 자리 = 그 행 · 끔 판은 옛 .ui-fill-layer 그대로 */
-  const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const L = f.querySelector('.prop-std') ? '.prop-std [data-rid="color"]' : '.ui-fill-layer[data-fill-index="0"]'; const ok = (i) => !!f.querySelector(L + ' #' + i);
-    return { layers: f.querySelectorAll(f.querySelector('.prop-std') ? '.prop-std [data-rid="color"]' : '.ui-fill-layer').length, ids: ['txt-color', 'txt-color-hex', 'txt-color-alpha'].every(ok), aria: document.getElementById('txt-color')?.getAttribute('aria-label'),
+  /* ★켬 갈래(fillstd-f3 #7 · bridge/text.js:29): 글자색 = 행 rid color-text(옛 자 rid color = 글자색 아님) · 끔 = 옛 .ui-fill-layer 그대로 */
+  const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const L = f.querySelector('.prop-std') ? '.prop-std [data-rid="color-text"]' : '.ui-fill-layer[data-fill-index="0"]'; const ok = (i) => !!f.querySelector(L + ' #' + i);
+    return { layers: f.querySelectorAll(f.querySelector('.prop-std') ? '.prop-std [data-rid="color-text"]' : '.ui-fill-layer').length, ids: ['txt-color', 'txt-color-hex', 'txt-color-alpha'].every(ok), aria: document.getElementById('txt-color')?.getAttribute('aria-label'),
       oldLabel: [...f.querySelectorAll('.prop-label')].some((l) => l.textContent.trim() === '글자색'), eye: document.getElementById('txt-fill-eye')?.getAttribute('aria-disabled'), rm: document.getElementById('txt-fill-remove')?.getAttribute('aria-disabled') }; });
   /* ★기대 바뀜(0.9.13 217 · 미카사 15판 ◑ «눈 = 곧 지원 토스트만»): 눈 산다(막힘 속성 0) · − 는 그대로 막힘 — 동작은 D26·D27 text 칸 */
   expect(ui, '★겹 줄 하나 · 옛 id · 이름 = aria «글자색» · 옛 라벨 줄 없음 · 눈 산다 · − 막힘').toEqual({ layers: 1, ids: true, aria: '글자색', oldLabel: false, eye: null, rm: 'true' });
@@ -355,12 +367,14 @@ test('D14 글자 그라데이션 이름칸 · 태그 배경 슬롯 · − 까닭
   const where = (ids, box) => page.evaluate(([ids, box]) => ids.map((i) => { const e = document.getElementById(i); return [e?.closest('.prop-section[data-sec]')?.dataset.sec ?? null, !!e?.closest(box), !!e?.closest('#panel-right .prop-section[data-sec="fill"]')]; }), [ids, box]);
   const setHex = (sel, v) => page.evaluate(([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
   const painted = (bid, rgb) => page.evaluate(([bid, rgb]) => { const b = document.getElementById(bid); return [b, ...b.querySelectorAll('*')].some((e) => e.style.backgroundColor === rgb); }, [bid, rgb]);
-  expect(await where(['label-bg-color', 'label-bg-hex', 'label-bg-none'], '#type-section [data-own="kind"]'), '★06 태그 배경 = Component Type 끝 · Fill 엔 없음 · id 셋 그대로').toEqual([['kind', true, false], ['kind', true, false], ['kind', true, false]]);
+  /* ★켬 갈래(승격 기대 갈음 · 대성 06@dev33 = Type 한 절 · bridge/text.js:126 06 kind 'label-bg-color:0-0'·'label-bg-none:0-0' · 옛 덧 절 «Tag» 거둠): 06 태그 배경 = Component Type 절(kind) 표준 줄 · 11 말풍선 배경 = Fill 행 rid color-bg(:64 그대로) · 끔 = 옛 ⑥-d 자 그대로 */
+  const TX = await page.evaluate(() => window.dstdApply?.FAMILY?.text === true);
+  expect(await where(['label-bg-color', 'label-bg-hex', 'label-bg-none'], TX ? '.prop-section[data-sec="kind"] .prop-std' : '#type-section [data-own="kind"]'), `★06 태그 배경 = Component Type ${TX ? '절 표준 줄' : '끝'} · Fill 엔 없음 · id 셋 그대로`).toEqual([['kind', true, false], ['kind', true, false], ['kind', true, false]]);
   await setHex('#label-bg-hex', 'ff0000');
   expect(await painted(lid, 'rgb(255, 0, 0)'), '★06 태그 배경 hex 바꾸면 캔버스 배경 바뀜').toBe(true);
   const bid = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addSpeechBubbleBlock('left'); const b = [...sec.querySelectorAll('.text-block')].pop(); window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });
   await page.waitForSelector('#bubble-bg-color', { state: 'attached' });
-  expect(await where(['bubble-bg-color', 'bubble-bg-hex', 'bubble-bg-alpha'], '#txt-bubble-section [data-own="special:Bubble"]'), '★11 말풍선 배경 = Component Bubble 절 끝 · Fill 엔 없음 · id 셋 그대로').toEqual([['special', true, false], ['special', true, false], ['special', true, false]]);
+  expect(await where(['bubble-bg-color', 'bubble-bg-hex', 'bubble-bg-alpha'], TX ? '.prop-std [data-rid="color-bg"]' : '#txt-bubble-section [data-own="special:Bubble"]'), TX ? '★11 말풍선 배경 = Fill 행 color-bg(켬) · id 셋 그대로' : '★11 말풍선 배경 = Component Bubble 절 끝 · Fill 엔 없음 · id 셋 그대로').toEqual(TX ? [['fill', true, true], ['fill', true, true], ['fill', true, true]] : [['special', true, false], ['special', true, false], ['special', true, false]]);
   await setHex('#bubble-bg-hex', '00ff00');
   expect(await painted(bid, 'rgb(0, 255, 0)'), '★11 말풍선 배경 hex 바꾸면 캔버스 배경 바뀜').toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -421,8 +435,10 @@ test('D16 laurel — 일괄 색 = 표준 줄 · − 막힘(잎이 안 보임) ·
   await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addLaurelBlock(); const b = [...sec.querySelectorAll('.laurel-block')].pop(); window.selectBlock?.(b.id); window.showLaurelProperties(b); });
   await page.waitForSelector('#lrl-all-leaf-color', { state: 'attached' });
   const r = await page.evaluate(() => ({ inLayer: !!document.querySelector('.ui-fill-layer #lrl-all-leaf-hex'), rm: document.getElementById('lrl-fill-remove')?.getAttribute('aria-disabled'), why: document.getElementById('lrl-fill-remove')?.title,
-    preset: !!document.querySelector('.ui-fill-slot[data-slot-kind="leaf-fill-preset"] #lrl-all-fill') }));
-  expect(r, '★일괄 색 = 겹 줄 · − 막힘 까닭 · 프리셋 = 슬롯').toEqual({ inLayer: true, rm: 'true', why: '잎이 안 보이게 되는 길이라 지금은 못 지워요', preset: true });
+    preset: !!document.querySelector('.ui-fill-slot[data-slot-kind="leaf-fill-preset"] #lrl-all-fill'), shape: window.dstdApply?.FAMILY?.shape === true }));
+  /* ★켬 갈래(fillstd-f3 #9 · prop-laurel.js:150 = FAMILY.shape 켬이면 영어 · D17 7c6c3d0b1 꼴) — why 만 깃발 따라 · 켬 글 = 대성 WORDS-ctab-ANSWER-ds.md(f6ca4b58) :397 E3 «앱 글 꼴» 글자째 · 끔 = 옛 한글 그대로 · inLayer·rm·preset 손 0 */
+  const { shape, ...got } = r;
+  expect(got, `★일괄 색 = 겹 줄 · − 막힘 까닭 · 프리셋 = 슬롯(shape 깃발 ${shape ? '켬' : '끔'})`).toEqual({ inLayer: true, rm: 'true', why: shape ? "Can't remove yet — the leaves would disappear" : '잎이 안 보이게 되는 길이라 지금은 못 지워요', preset: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -454,7 +470,10 @@ test('D18 그리드 블럭 배경 — 머리 ＋/− 정본 · 배경색 = 표�
   const tg = page.locator('#grd-bbg-fill-add'); await tg.scrollIntoViewIfNeeded(); await tg.click();
   await page.waitForSelector('#grd-bbg-color', { state: 'attached' });
   const r = await page.evaluate(() => { const s = document.getElementById('grd-bbg-section');
-    return { inLayer: ['grd-bbg-color', 'grd-bbg-hex', 'grd-bbg-alpha'].every((i) => !!s.querySelector('.ui-fill-layer #' + i)), rm: document.getElementById('grd-bbg-fill-remove')?.getAttribute('aria-disabled'),
+    /* ★켬 갈래(fillstd-f3 #10 · bridge/chart.js:36 'color-bg:0-0' grd-bbg-hex): 배경색 = Fill 표준 행 rid color-bg(.ui-fill-layer 밖) · 끔 = 옛 자 그대로
+       ★승격 기대 갈음 ②(지디 261231 · promoexp10 f81205cd): 블럭 바탕 줄 rid color-bg → grd-bbg-color(bridge/chart.js:34 'grd-bbg-color:0-0' · sections.js:13149) */
+    const F = document.querySelector('#panel-right .prop-section[data-sec="fill"] .prop-std');
+    return { inLayer: ['grd-bbg-color', 'grd-bbg-hex', 'grd-bbg-alpha'].every((i) => !!(F ? F.querySelector('[data-rid="grd-bbg-color"] #' + i) : s.querySelector('.ui-fill-layer #' + i))), rm: document.getElementById('grd-bbg-fill-remove')?.getAttribute('aria-disabled'),
       why: document.getElementById('grd-bbg-fill-remove')?.title, add: !!document.getElementById('grd-bbg-fill-add'), toggle: !!document.getElementById('grd-bbg-toggle')?.checked }; });
   expect(r, '★표준 줄 · 옛 id · − 산다 · 머리 ＋ 없음(켜짐) · 옛 체크 0').toEqual({ inLayer: true, rm: null, why: 'Remove fill', add: false, toggle: false });   /* ★기대 바뀜(S1 덧 K2 · 샤샤·지디 261212): Fill − aria·title «칠 지우기» → «Remove fill» */
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -477,15 +496,23 @@ test('D19 글 스티커 배경 − / ⌘Z / ＋ · 아이콘·형광펜·원 = �
   const K = { p: 'stk-t-fill', hex: 'stk-t-bg-hex', key: 'bgColor' };
   const s0 = await st2(page, id, K);
   expect([s0.layers, s0.add, s0.hex], '[전제] 글 스티커 배경 = 칠 있음 · 옛 id').toEqual([1, false, 'FF0000']);
-  await page.click('#stk-t-fill-remove'); await raf(page);
+  const STD = await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .prop-std'));
+  /* ★켬 지우기 길 갈음(지디 261231 · f8 가름 · 대성 산 화면 잼): 켬 − 는 보관함 안(사람 손 못 닿음) · 사건 click 뒤 ⌘Z = 머리·dry14 둘 다 안 됨 = 시험 길 탓 → 켬 = 사람 길 투명도 칸 0 · Enter
+     (input = onApply · change = onCommit 이력 · color-picker.js wireColorField · prop-sticker.js:649-657 알파 0 = 'transparent') · 끔 = 진짜 클릭 − 그대로 */
+  if (STD) { await page.fill('#stk-t-bg-alpha', '0'); await page.press('#stk-t-bg-alpha', 'Enter'); } else await rmClick(page, '#stk-t-fill-remove');
+  await raf(page);
   const s1 = await st2(page, id, K);
-  expect([s1.v, s1.layers, s1.add], '★− = bgColor transparent · «칠 없음» · 머리 ＋').toEqual(['transparent', 0, true]);
+  /* ★승격 기대 갈음 ②(지디 261231): 켬(표준 줄) = 색 줄 늘 섬 · 머리 ＋ 없음 · 칸 = 지운 색 0%(prop-sticker.js:383 on: dstd · hex fillLast(:662) 없으면 #ffffff · alpha 0 · :489 머리 ＋ 없음) · 끔 = 옛 자 그대로 */
+  if (STD) expect([s1.v, s1.layers, s1.add, s1.hex, await page.evaluate(() => document.getElementById('stk-t-bg-alpha')?.value ?? null)], '★켬 − = bgColor transparent · 색 줄 늘 섬 · ＋ 없음 · 지운 색 0%').toEqual(['transparent', 1, false, 'FF0000', '0']);   /* ★내 기대 흠 고침(promoexp13 B · 결과 본 뒤 고침): 칸 hex = fillLast.get(id, '#ffffff')(prop-sticker.js:383 dstd 갈래) · − 가 지우기 전 색을 넣어 둠(:662 fillLast.set · _fill-section.js:25) → 지운 색 FF0000 · 0% · FFFFFF 는 지난 색 없을 때 기본값뿐 */
+  else expect([s1.v, s1.layers, s1.add], '★− = bgColor transparent · «칠 없음» · 머리 ＋').toEqual(['transparent', 0, true]);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.bgColor ?? null, id), { message: '★⌘Z 한 칸 = 지우기 전 색' }).toBe('#ff0000');
+  if (STD) { await page.evaluate((id) => { const b = document.getElementById(id); window.selectBlock?.(id); window.showStickerProperties(b); }, id);   // ★켬 ⌘Z 뒤 칸 = FF0000 · 100(f8 가름)
+    expect(await page.evaluate(() => [document.getElementById('stk-t-bg-hex')?.value ?? null, document.getElementById('stk-t-bg-alpha')?.value ?? null]), '★켬 ⌘Z = FF0000 · 100 돌아옴').toEqual(['FF0000', '100']); }
   await page.keyboard.press('Meta+Shift+z'); await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.bgColor ?? null, id)).toBe('transparent');
   await page.evaluate((id) => { const b = document.getElementById(id); window.selectBlock?.(id); window.showStickerProperties(b); }, id);
-  await page.click('#stk-t-fill-add'); await raf(page);
-  expect((await st2(page, id, K)).v, '★＋ = 지난 색').toBe('#ff0000');
+  if (!STD) { await page.click('#stk-t-fill-add'); await raf(page);   // ★켬 = ＋ 없음(prop-sticker.js:489) → 끔만
+    expect((await st2(page, id, K)).v, '★＋ = 지난 색').toBe('#ff0000'); }
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -575,7 +602,9 @@ test('D22-ifc infocard-block — Fill = 표준 겹(빈 = ＋) · 부위 색 = Se
   const errs = await bootBlk(page, 'addInfoCardBlock', 'infocard-block');
   const ui = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
     return { fill: !!f, std: !!f?.querySelector('[data-part="fill"]'), add: !!document.getElementById('ifc-fill-add'), part: document.getElementById('ifc-accent-hex')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null }; });
-  expect(ui, '★기대 바뀜(A11 · 판정서)').toEqual({ fill: true, std: true, add: true, part: 'special' });   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — f6 켬: 부위 색 셋 = sec(_f6 ? 'special' : 'selection') · 절 이름 «Selection Colors» 그대로 · 키만 special(infocard-a11 과 같은 뜻)
+  /* ★켬 갈래(fillstd-f3 #12 · bridge/card.js:38 ifc-accent/text/sub-field → selection = 카탈로그 자리): card 깃발 켬 = 'selection' · 끔 = f6 'special' 그대로 */
+  const card = await page.evaluate(() => window.dstdApply?.FAMILY?.card === true);
+  expect(ui, `★기대 바뀜(A11 · 판정서 · card 깃발 ${card ? '켬' : '끔'})`).toEqual({ fill: true, std: true, add: true, part: card ? 'selection' : 'special' });   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — f6 켬: 부위 색 셋 = sec(_f6 ? 'special' : 'selection') · 절 이름 «Selection Colors» 그대로 · 키만 special(infocard-a11 과 같은 뜻)
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 for (const [add, cls, part] of [['addComparisonBlock', 'comparison-block', 'cmp-c0HdBg-hex']]) {
@@ -584,7 +613,9 @@ for (const [add, cls, part] of [['addComparisonBlock', 'comparison-block', 'cmp-
     const ui = await page.evaluate((part) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]');
       return { fill: !!f, std: !!f?.querySelector('[data-part="fill"]'), add: !!f?.querySelector('[id$="-fill-add"]') || !!f?.closest('.prop-section')?.querySelector('.prop-section-header [id$="-fill-add"]'), part: !!f?.contains(document.getElementById(part)) }; }, part);
     /* ★기대 바뀜(C7 ④ · 현빈 13121·13123·13320 · comp2) — 비교표 칼럼 색 = Component special «Column Colors»(손짠 Fill 사본 걷음 · comp2 ac7fb0178) → 블럭 패널 Fill 절 0 · 부위 색 칸 옛 id 그대로 special */
-    expect(ui, '★f6: Fill 절 = 표준 부품 흐림 통째(dimAllWhy) · ＋ 0 · 부위 색 칸은 Fill 밖(special Column Colors)').toEqual({ fill: true, std: true, add: false, part: false });   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — prop-comparison sec('fill', cellFill || (_f6 ? fillSectionHTML({ std: true, dimAllWhy }) : ''))
+    /* ★켬 갈래(fillstd-f3 #13 · prop-comparison.js:224 `_f6 && !FAMILY.card` · bridge/card.js:126 U403 A5 «늘 막힌 칸 안 그림»): card 켬 = 흐린 표준 부품 안 그림(std false) · 끔 = 옛 자 그대로 */
+    const card = await page.evaluate(() => window.dstdApply?.FAMILY?.card === true);
+    expect(ui, '★f6: Fill 절 = 표준 부품 흐림 통째(dimAllWhy · card 켬 = 안 그림) · ＋ 0 · 부위 색 칸은 Fill 밖(special Column Colors)').toEqual({ fill: true, std: !card, add: false, part: false });   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — prop-comparison sec('fill', cellFill || (_f6 ? fillSectionHTML({ std: true, dimAllWhy }) : ''))
     expect(await page.evaluate((part) => { const e = document.getElementById(part); const s = e?.closest('.prop-section[data-sec]'); return [s?.dataset.sec ?? null, (s?.querySelector('.prop-sec-title-text, .prop-section-title')?.textContent || '').trim()]; }, part), '★부위 색 칸 옛 id = special «Column Colors»').toEqual(['special', 'Column Colors']);
     expect(errs, errs.join(' | ')).toEqual([]);
   });
@@ -608,10 +639,13 @@ for (const [name, add, cls, colorId, prefix] of [
   test(`FR1 ${name} — 몸 색(${colorId}) = 표준 겹 줄 안 · 부품 하나 · 눈 막힘 · ＋ 0`, async ({ page }) => {
     const errs = await bootBlk(page, add, cls);
     await page.waitForSelector('#panel-right .prop-section[data-sec="fill"]', { state: 'attached' });
-    const o = await page.evaluate(([colorId, prefix]) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const hex = document.getElementById(`${colorId}-hex`);
+    /* ★켬 갈래(fillstd-f3 #14·#15 · bridge/text.js:110 qt-textcol · bridge/chart.js:217 grb-label = 행 rid color-text): 인용구·그래프 몸 색 = 글자색 행 · 나머지 여섯 = 옛 color/color-bg 그대로 · 끔 = 옛 자 그대로 */
+    /* ★승격 기대 갈음 ②(지디 261231): 섹션·화살 스티커·벡터 = 새 rid color-top(bridge/frame.js:134 sec-bg-color · sticker.js:84 stk-arrow-color-hex · asset.js:88 vb-hex) · 나머지 그대로 */
+    const RT = ['quote', 'graph'].includes(name) ? '.prop-std [data-rid="color-text"]' : ['section', 'sticker-arrow', 'vector'].includes(name) ? '.prop-std [data-rid="color-top"]' : '.prop-std [data-rid="color"], .prop-std [data-rid="color-bg"]';
+    const o = await page.evaluate(([colorId, prefix, RT]) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const hex = document.getElementById(`${colorId}-hex`);
       const S = !!f.querySelector('.prop-std');
-      return { parts: f.querySelectorAll(S ? '.prop-std' : '.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest(S ? '.prop-std [data-rid="color"], .prop-std [data-rid="color-bg"]' : '.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
-        eye: document.getElementById(`${prefix}-eye`)?.getAttribute('aria-disabled') ?? null, add: !!document.getElementById(`${prefix}-add`) }; }, [colorId, prefix]);
+      return { parts: f.querySelectorAll(S ? '.prop-std' : '.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest(S ? RT : '.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
+        eye: document.getElementById(`${prefix}-eye`)?.getAttribute('aria-disabled') ?? null, add: !!document.getElementById(`${prefix}-add`) }; }, [colorId, prefix, RT]);
     /* ★기대 바뀜(0.9.13 217): 섹션 눈 산다(막힘 속성 0 · 동작 = D26·D27 section 칸) · 나머지 다섯 = 눈 막힘 그대로 */
     /* ★기대 바뀜(0.9.14 157 FILL-EYE-HIDDEN-KEY-4BLOCKS · 탑 queue13): 주석·채팅·그래프 눈도 산다(숨김 키 + 렌더 · rpqa-q157-fill-eye Q1 이 잼) */
     expect(o, '★몸 색 = 겹 줄 · 부품 하나 · 눈 막힘(섹션·주석·채팅·그래프·인용구 = 산다) · ＋ 0').toEqual({ parts: 1, inLayer: true, eye: ['section', 'annotation', 'chat', 'graph', 'quote'].includes(name) ? null : 'true', add: false });   // ★기대 바뀜 현빈 13540 ①(132 ①ⓑ · pos 6b5dc1e31): 인용구 눈 산 단추(옛 막힘 'true')
@@ -634,11 +668,17 @@ test('D23 도형 눈 = 숨김 키 · 면만 투명 · 색 지킴 · ⌘Z · 다�
   const { errs, id } = await scene(page, '#ff0000');
   const hs = () => page.evaluate((id) => { const b = document.getElementById(id), eye = document.getElementById('shape-fill-eye'), svg = b.querySelector('svg');
     return { key: b.getAttribute('data-fill-hidden'), fo: svg?.style.fillOpacity ?? null, color: b.dataset.shapeColor ?? null, dis: eye?.getAttribute('aria-disabled') ?? null,
-      pressed: eye?.getAttribute('aria-pressed') ?? null, dim: document.querySelector('#panel-right .ui-fill-layer')?.getAttribute('data-hidden') ?? null }; }, id);
+      pressed: eye?.getAttribute('aria-pressed') ?? null, dim: (() => {
+        /* ★켬 갈래(지디 판 261231 · 탑 덧 · fillstd-f3 #16): 켬 판 눈 = 표준 줄(bridge/shape.js:32 color:end) · 옛 .ui-fill-layer = 보관함 → 주 자 = 사용자에게 보이는 것 = 숨긴 줄 색 칸 computed opacity(칸 → 눈의 표준 줄까지 곱 · < 1 = 흐림 '1') · data-hidden = 아래 덧 줄 · 끔 = 옛 자 그대로 */
+        const row = eye?.closest('.prop-std [data-rid]'); if (!row) return document.querySelector('#panel-right .ui-fill-layer')?.getAttribute('data-hidden') ?? null;
+        let op = 1; for (let e = document.getElementById('shape-color-hex')?.closest('.prop-color-field'); e; e = e === row ? null : e.parentElement) op *= +getComputedStyle(e).opacity;
+        return op < 1 ? '1' : null; })() }; }, id);
   const reopen = () => page.evaluate((id) => { const b = document.getElementById(id); window.selectBlock(id); window.showShapeProperties?.(b); }, id);
   expect(await hs(), '★처음 = 눈 산다 · 키 없음').toEqual({ key: null, fo: '', color: '#ff0000', dis: null, pressed: 'false', dim: null });
   await page.click('#shape-fill-eye'); await raf(page);
   expect(await hs(), '★누름 = 키 1 · 면 투명 · 색 그대로 · 눈 눌림 · 줄 흐림').toEqual({ key: '1', fo: '0', color: '#ff0000', dis: null, pressed: 'true', dim: '1' });
+  const rowHid = () => page.evaluate(() => { const r = document.getElementById('shape-fill-eye')?.closest('.prop-std [data-rid]'); return r ? r.getAttribute('data-hidden') : 'off'; });
+  expect(await rowHid(), '[덧] 켬 = 눈의 표준 줄 data-hidden 1(끔 = 옛 자 · off)').toBe(await page.evaluate(() => document.querySelector('#panel-right .prop-std') ? '1' : 'off'));   // ★켬 갈래 보조(지디 판 · 탑 덧) — 주 단언 = 위 dim(computed opacity)
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); await reopen();
   expect((await hs()).key, '★⌘Z 한 칸 = 보임').toBe(null);
   await page.keyboard.press('Meta+Shift+z'); await raf(page); await reopen();
@@ -1163,7 +1203,10 @@ test('D40 여러 고름 Fill — 키 없는 에셋 = 단일 패널과 같은 «�
   const single = (id) => page.evaluate((id) => { window.deselectAll(); window.selectBlock?.(id); window.showAssetProperties(document.getElementById(id)); return document.getElementById('asset-bg-hex')?.dataset.fillKind ?? null; }, id);
   expect(await single(ids[0]), '[전제] 단일 패널 = Image 줄(12303ⓐ)').toBe('image');
   await open([ids[0], ids[1]]);
-  expect(await ui(), '★키 없는 에셋 둘 = 여러 고름도 «칠 없음»(색 칸 0)').toEqual({ fill: true, empty: true, hex: null, mixed: false });
+  /* ★승격 기대 갈음 ②(지디 261231 · 대성 셈 셋): 켬(표준 줄) = 빈 절 0(apply.js:87-94 hideEmptySecs · 지디 261227 ③) → Fill 절 숨음 · 색 칸 없음 · 끔 = 옛 자 그대로 */
+  const empty2 = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); return f?.querySelector('.prop-std') ? { hid: f.hidden === true, hex: document.getElementById('msp-fill-hex')?.value ?? null } : null; });
+  if (empty2) expect(empty2, '★켬 키 없는 에셋 둘 = Fill 절 숨음 · 색 칸 없음').toEqual({ hid: true, hex: null });
+  else expect(await ui(), '★키 없는 에셋 둘 = 여러 고름도 «칠 없음»(색 칸 0)').toEqual({ fill: true, empty: true, hex: null, mixed: false });
   await page.evaluate(async (id) => { const m = await import('/js/props/_fill-section.js'); const it = m.fillKindOf(document.getElementById(id)); it.k.paint(it.block, '#12ab34'); }, ids[2]);
   await open([ids[0], ids[2]]);
   expect((await ui()).mixed, '★키 없음 + 색 = Mix').toBe(true);

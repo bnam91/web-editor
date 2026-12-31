@@ -7,7 +7,7 @@ const { test, expect } = require('@playwright/test');
 const { boot, openBlock } = require('./_u403-S3.js');
 
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
-const compTab = (page) => page.evaluate(() => { const b = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); });
+const compTab = (page, tab = 'component') => page.evaluate((tab) => { const b = document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${tab}"]`); if (b && b.getAttribute('aria-selected') !== 'true') b.click(); }, tab);   // ★승격 기대 갈음 — 탭 고름(비율 사슬이 Design 으로 간 블럭)
 const press = (page, id) => page.evaluate((i) => { const e = document.getElementById(i); if (!e) return false; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
   const o = { bubbles: true, cancelable: true, view: window, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
   e.dispatchEvent(new MouseEvent('mousedown', o)); e.dispatchEvent(new MouseEvent('mouseup', o)); e.dispatchEvent(new MouseEvent('click', o)); return true; }, id);
@@ -18,17 +18,18 @@ const fit = (page, id) => page.evaluate((i) => {
   e.scrollIntoView({ block: 'center' });
   const s = e.closest('.slot') || e.parentElement, b = e.getBoundingClientRect(), c = s.getBoundingClientRect();
   const inSlot = b.left >= c.left - 0.5 && b.right <= c.right + 0.5 && b.top >= c.top - 0.5 && b.bottom <= c.bottom + 0.5;
-  return { id: i, h: Math.round(b.height * 10) / 10, w: Math.round(b.width * 10) / 10, slotW: Math.round(c.width * 10) / 10, slotH: Math.round(c.height * 10) / 10, inSlot, styleH: e.style.height || '', ok: inSlot && b.height <= 22.5 };
+  const k = s.dataset?.k ?? null, rid = s.closest('[data-rid]')?.dataset.rid ?? null, MID = { 'icn-preset-new-cat-btn': 'icn-preset-cat' }, mid = MID[i];   /* ★자 흠 고침(지디 판 = f8 꼴 261231 · 탑 인텔 마른 판 c16749766 · 결과 본 뒤 고침): 앱 data-k = «s<줄>:<칸>»(js/dstd/asm.js:384-392 · 21 잰 값 's0:0-1') → 셋 다 맞아야 초 = 단추 id(위 getElementById) + 그 칸 줄 rid 'icn-preset-cat' 글자째 + data-k /:0-1$/ (다리 열쇠 bridge/asset.js:182 'icn-preset-cat:0-1' · 줄 번호 박지 않음) */   // ★21 = 0-1 칸 글 단추(bridge/asset.js:182 'icn-preset-cat:0-1' · f8 덧) = 제 칸 안 · 그 외 = 끝 칸 자(제 칸 안 · 높이 ≤22.5) — ★(나) GO(지디 261231 · 대성 시안 29·37·30 = 글 칸 + ↺ 끝 칸 · f3 chart.js:82·:185 → :end): 29·37·55 grd · 30 tbl 되돌림 = 끝 칸 기대로 되돌림(18a29203c·39fe829c3 의 0-1 갈음 거둠 · git revert 아님)
+  return { id: i, k, rid, h: Math.round(b.height * 10) / 10, w: Math.round(b.width * 10) / 10, slotW: Math.round(c.width * 10) / 10, slotH: Math.round(c.height * 10) / 10, inSlot, styleH: e.style.height || '', ok: mid ? inSlot && rid === mid && /:0-1$/.test(k ?? '') : inSlot && b.height <= 22.5 };
 }, id);
 
-const R = [['29', 'grd-col-ratio-reset'], ['37', 'grd-col-ratio-reset'], ['55', 'grd-col-ratio-reset'], ['30', 'tbl-col-ratio-reset'], ['21', 'icn-preset-new-cat-btn'], ['14', 'asset-ratio'], ['31', 'cvb-ratio']];   /* 뒤 둘 = 비율 자물쇠(끝 슬롯 껍데기 · 같은 2px · 지디 261227 «R1 에 ratio 자물쇠 둘») · R2 없음 */
+const R = [['29', 'grd-col-ratio-reset'], ['37', 'grd-col-ratio-reset'], ['55', 'grd-col-ratio-reset'], ['30', 'tbl-col-ratio-reset'], ['21', 'icn-preset-new-cat-btn'], ['14', 'asset-ratio'], ['31', 'cvb-ratio', 'design']];   /* 뒤 둘 = 비율 자물쇠(끝 슬롯 껍데기 · 같은 2px · 지디 261227 «R1 에 ratio 자물쇠 둘») · R2 없음 */
 
 test('R1·R2 Ratio·표칸·아이콘 새 분류 끝 칸 = 22 안 + 누름 동작', async ({ page }) => {
   test.setTimeout(240000);
   await boot(page);
   const bad = [];
-  for (const [n, id] of R) {
-    await openBlock(page, n); await compTab(page); await settle(page);
+  for (const [n, id, tab = 'component'] of R) {   // ★승격 기대 갈음(지디 261231 · f7 b39e9e8d6 · bridge/card.js:168 31 layout 'dimensions:end': 'cvb-ratio' · 새 시안 kind 절 없음): 31 비율 사슬 = Design layout dimensions:end → 그 탭에서 잼 · 다른 여섯 = Component 그대로
+    await openBlock(page, n); await compTab(page, tab); await settle(page);
     const f = await fit(page, id);
     console.log(`[R1] ${n} ${JSON.stringify(f)}`);
     if (!f.ok) bad.push(`R1 ${n} ${id} ${JSON.stringify(f)}`);
@@ -37,7 +38,7 @@ test('R1·R2 Ratio·표칸·아이콘 새 분류 끝 칸 = 22 안 + 누름 동�
       /* 고르지 않은 비율을 패널 비율 칸으로 세운 뒤(사람 손 = 칸에 2:1 · Enter) 누름 → 같은 비율 */
       const set = await page.evaluate((i) => { const b = document.getElementById(i); const row = b.closest('[data-rid]') || b.closest('.prop-row') || b.parentElement;
         const inp = [...(row?.querySelectorAll('input[type="text"], input:not([type])') || [])][0]; if (!inp) return null;
-        inp.focus(); inp.value = '2:1'; for (const t of ['input', 'change']) inp.dispatchEvent(new Event(t, { bubbles: true })); inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); inp.blur(); return inp.id || '(id 없음)'; }, id);
+        const n = Math.max(2, JSON.parse(window.__u3T?.dataset.cols || '[]').length); inp.focus(); inp.value = '2' + ':1'.repeat(n - 1);   /* ★결과 본 뒤 고침(promoexp10 R2 37 = 칸 셋에 2:1 → before 셋 다 1 = 잼 못 함): 열 수만큼 고르지 않은 비율 · 둘 = 옛 2:1 그대로 */ for (const t of ['input', 'change']) inp.dispatchEvent(new Event(t, { bubbles: true })); inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); inp.blur(); return inp.id || '(id 없음)'; }, id);
       await settle(page);
       const w = () => page.evaluate((t) => { const b = window.__u3T; if (!b) return null;
         if (t === 'grd') return JSON.parse(b.dataset.cols || '[]').map((c) => JSON.stringify(c));
