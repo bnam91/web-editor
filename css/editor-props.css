@@ -1615,6 +1615,7 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-section[data-std-doc]:last-child { padding-bottom: var(--ui-sec-body-pb); }   /* 끝 절(Templates 등)도 다른 절과 같은 절 끝(8910 = 끝 절 따로 없음 · 옛 :last-child space-2 · W4 B1) */
 .prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
 .prop-std .look .slot > * { min-width: 0; width: 100%; }
+.prop-std [data-rid="icn-preset-cat"] #icn-preset-cat { width: 100% !important; }   /* 21 Library Category 고르개(대성 dry13 실측 107 → 87 = 칸 87 · 긴 분류 230 → 87 · 지디 261231) — 앱 인라인 width:auto(prop-iconify.js:126)가 윗줄 width:100% 를 이겨 글 길이만큼 넓어짐 → !important · .prop-std = 켬만(끔 바이트 0) */
 .prop-std .look .slot .prop-color-field { min-width: 0; }   /* U403 눈 가림(탑 실측 1440·1600 · 22·45·32) — 칸 다리는 shellWrap 덮개(display:contents)째 들어와 윗줄 «> *» 가 덮개에만 닿고 색 칸은 바닥값 121/128(:653·:664)을 지켜 끝 칸(눈)으로 넘쳤다(알파 % 가 눈 위) · 칸 폭에 맞춰 hex 만 준다(알파 54 그대로) */
 .prop-std .look .slot .prop-color-field:has(> .prop-color-alpha) { grid-template-columns: auto minmax(0, 1fr) auto; }   /* U403 eyefix ② — 알파 칼럼 54 고정 → 제 글자 폭(«100%» 만큼) · 남는 폭은 hex 가 받음 */
 .prop-std .look .slot .prop-color-alpha { padding: 0 var(--ui-space-0_5); gap: 0; }
