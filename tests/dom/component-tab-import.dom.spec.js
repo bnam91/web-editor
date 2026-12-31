@@ -19,6 +19,9 @@ const crypto = require('crypto');
 
 const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'dstd', 'sections.js'), 'utf8');
 const SECTIONS = JSON.parse(SRC.slice(SRC.indexOf('{')).replace(/;\s*$/, ''));
+/* 문서 머리 라벨 영어(엔진 apply.js:46 LBL · :273 kind 머리 절 이름 = LBL[title].en || 'Type' 과 같은 셈) */
+const LSRC = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'dstd', 'labels.js'), 'utf8'), LABELS = JSON.parse(LSRC.slice(LSRC.indexOf('{')).replace(/;\s*$/, ''));
+const LBL_EN = Object.fromEntries((LABELS.items || []).map((i) => [i.id, i.en]));
 /* 별칭 블럭 — 55 듀오 = 29 그리드: window.addDuoBlock = addGridBlock(js/blocks/grid-block.js:4938) · 옛 .duo-block 은 읽을 때 .grid-block 로 승격(js/io/save-load.js:1326)
  * 앱 패널은 .grid-block 다리(js/dstd/bridge/chart.js:83 · 29 문서)만 탐 → 55 는 29 문서 id 로 잼 · 단 두 문서 줄이 같을 때만(다르면 제 id 로 잼 = 빨 · ⓐ별 이 따로 빨) · 지디 261226 GO
  * 71 본문 = 70 섹션: js/dstd/bridge/frame.js:120 byBlock «70,71» 한 덮개(compDoc section-component-70@main) → 71 은 70 문서 id 로 잼 · 같은 조건(줄 같을 때만 · ⓐ별 줄 같음 + 한 줄 다른 사본 = 빨) · 지디 261226 GO */
@@ -29,7 +32,7 @@ const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.t
   /* 같은 state 머리 여럿 = 한 몫(applyComp 가 state 로 합침 · a3e1af9d8) · state 없는 머리 = 따로 */
   let cur = null;
   for (const r of d.rows) {
-    if (r.kind === 'sec') { cur = (r.state && parts.find((p) => p.state === r.state)) || null; if (!cur) parts.push(cur = { state: r.state || null, heads: [], rows: [] }); cur.heads.push(r.rid); cur.dAdd ||= /덧 머리/.test(r.note || '') && /· D ·/.test(r.note || ''); continue; }
+    if (r.kind === 'sec') { cur = (r.state && parts.find((p) => p.state === r.state)) || null; if (!cur) parts.push(cur = { state: r.state || null, heads: [], rows: [] }); cur.heads.push(r.rid); if (r.state === 'kind' && !cur.kindAs) cur.kindAs = 'special:' + (LBL_EN[String(r.title || '').replace(/^@/, '')] || 'Type'); cur.dAdd ||= /덧 머리/.test(r.note || '') && /· D ·/.test(r.note || ''); continue; }
     /* 첫 #id = 글자로 시작 · 앞이 줄 머리나 빈칸(«01#0» 꼴 거름) · «-{color}» 꼴 = 앞 몫으로 [id^=] · «#id» 가 앱에선 class 인 줄 있음(icd-line-input · cmp-row-type · prop-cell-card) = id 또는 class */
     const m = /(?:^|\s)#([A-Za-z][\w-]*)/.exec(r.note || ''), x = m && m[1];
     cur?.rows.push({ rid: r.rid, id: x || null, q: x ? (x.endsWith('-') ? `:is([id^="${x}"], [class^="${x}"], [class*=" ${x}"])` : `:is([id="${x}"], [id^="${x}-"], .${x})`) : null, keep: /keepOld/.test(r.note || ''), hint: r.mol === 'mol-hint' ? Object.values(r.val || {}).filter((v) => typeof v === 'string' && v.trim()) : null, mod: !!r.mod, hold: r.hold || null, not: r.not || null, only: r.only || null });
@@ -87,7 +90,7 @@ const GRID_ST = ['kid', 'div', 'img', 'gap', 'nest', 'rows2'];
 /* 37 인포 = 그리드 상태 + pill(글 줄 bg = 알약 · prop-grid.js:3942 Pill fill · Radius 는 bg 있을 때만) — 37 머리 Content › Selected Line·Divider·Image·Nested Lines·Pill */
 const SETUP = { '29': GRID_ST, '55': GRID_ST, '37': [...GRID_ST, 'pill'], '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'], '70': ['hid'], '71': ['hid'], '74': ['hid'], '69': ['pen'], '30': ['cell'] };
 /* 승격 뒤 덧(지디 270101) — 69 pen = 펜 패스 노드 둘(prop-vector.js:44 hasPen ≥2 · 넣는 식 = 펜 확정 길 commitPenNodes · pen-tool.js:963) · 30 cell = 본문 첫 칸 고름(tblSelectRect · table-cell-select.js:74 → prop-table.js:324 칸 패널 = special:Cell)
- * 29·55 Type(kind) 절 = 상태로 못 엶 — 앱 sec('kind', _grdIfgSectionHtml) 가 ifgPreset 없으면 빈 몸(prop-grid.js:3594) → 빈 절 거름(_panel-frame.js:68) · 다리 addSec 0 = 시험 못 함 표지 그대로(보고) */
+ * 29·55 Type(kind) 절 = 상태 덧 없이 잼 — 앱 kind 띠는 없지만(prop-grid.js:3594 빈 몸 → _panel-frame.js:68 거름) 엔진이 문서 kind 머리를 special:Type 으로 지음(apply.js:273) → docCheck kind 갈음(대성 산 화면 · 지디 270101 · 옛 «못 엶» 보고 바로잡음) */
 /* ⓥ 만 먼저 볼 상태 — 09 스타일 고름은 «고른 태그»에만 먹음(prop-label-group.js:222) = 사용자 길: 태그 누르고 고름 */
 const VFIRST = { '09': ['item'] };
 /* 손 단추가 있어야 반영되는 칸(값 = 만들기 매개 · 지디 261226 GO) — 사용자 길: 값 넣고 단추 누름 · actV 로 잼(새 모양 +1 · 꼴이 값을 따름 · 원 블럭 무변) */
@@ -226,7 +229,9 @@ const skipOf = (page) => page.evaluate(async () => {
 const docCheck = async (page, doc) => page.evaluate(({ doc, skip }) => {
   const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec-state]')].filter((s) => s.dataset.secTab !== 'design');
   return doc.parts.filter((p) => p.state).map((p) => {
-    const hit = secs.filter((s) => s.dataset.secState === p.state), s = hit[0];
+    /* kind 머리인데 앱에 kind 띠 없음(29·55·69m·ngc) = 엔진이 문서 머리를 «special:<머리 라벨 영어>» 절로 지음(apply.js:238 compBody · :273) → 그 이름 + data-std-comp-sec(엔진이 지은 표) + data-std-doc=이 문서 셋 다 맞는 절만 같은 절(아무 special 아님 · 지디 270101 · 대성 산 화면) · kind 이름 절이 있으면 이 길 안 탐 */
+    const hit0 = secs.filter((s) => s.dataset.secState === p.state);
+    const hit = hit0.length || p.state !== 'kind' || !p.kindAs ? hit0 : secs.filter((s) => s.dataset.secState === p.kindAs && 'stdCompSec' in s.dataset && s.dataset.stdDoc === doc.pid), s = hit[0];
     if (!s) return { state: p.state, fail: ['절 없음'] };
     const fail = [];
     if (hit.length > 1) fail.push(`같은 state 절 ${hit.length}`);
@@ -550,6 +555,21 @@ test('ⓘ양skip③ 43 글만 skip 줄(cmp-col1-head «Column 2 ★») 글 지�
   const k = await page.evaluate((t) => { let n = 0; const w = document.createTreeWalker(document.querySelector('#panel-right'), NodeFilter.SHOW_TEXT); for (let x; (x = w.nextNode());) if (x.data.includes(t)) { x.data = x.data.replaceAll(t, ''); n++; } return n; }, r.hint[0]);
   const f1 = fails(await docCheck(page, doc)).filter((x) => x.includes('cmp-col1-head'));
   expect([f0, k > 0, f1.length > 0], `★글 있음 = 빨 0 · 글 지우면 빨 ${JSON.stringify(f1)}`).toEqual([[], true, true]);
+});
+/* ⓘ양kind — 29 Type 절(엔진 지은 special:Type) = 위 kind 갈음이 정말 그 절을 재는지 · grd-target 줄 지우면 «kind» lrow 빨(지디 270101) */
+test('ⓘ양kind 29 kind 머리 = 엔진 special:Type 절 · grd-target 줄 지움 → 빨', async ({ page }) => {
+  const doc = DOCS.find((d) => d.nn === '29'), p = doc.parts.find((x) => x.state === 'kind');
+  expect([!!p, p?.kindAs, p?.rows.some((r) => r.rid === 'grd-target')], '[전제] 29 문서 kind 머리 = Type · grd-target 줄').toEqual([true, 'special:Type', true]);
+  await boot(page, true);
+  const o = await openBlock(page, '29');
+  expect(o.err, '[상태] 29').toBeUndefined();
+  const sh = await page.evaluate((pid) => { const s = [...document.querySelectorAll('#panel-right .prop-section[data-sec-state]')]; return { kind: s.filter((x) => x.dataset.secState === 'kind').length, comp: s.filter((x) => x.dataset.secState === 'special:Type' && 'stdCompSec' in x.dataset && x.dataset.stdDoc === pid).length }; }, doc.pid);
+  test.skip(sh.kind > 0, '이 판 앱에 29 kind 이름 절 있음(갈음 길 안 탐)');
+  expect(sh.comp, '[전제] 엔진 지은 special:Type 절(data-std-comp-sec · data-std-doc) 하나').toBe(1);
+  const k0 = fails(await docCheck(page, doc)).filter((x) => x.startsWith('«kind»'));
+  const n = await page.evaluate(() => { const r = document.querySelectorAll('#panel-right .prop-section[data-sec-state="special:Type"][data-std-comp-sec] .prop-std .lrow[data-rid="grd-target"]'); r.forEach((x) => x.remove()); return r.length; });
+  const k1 = fails(await docCheck(page, doc)).filter((x) => x.startsWith('«kind»'));
+  expect([k0.includes('«kind» 절 없음'), n > 0, k1.includes('«kind» lrow grd-target 없음')], `★kind 갈음 = 그 절 잼 · 줄 지우면 빨 ${JSON.stringify({ k0, k1 })}`).toEqual([false, true, true]);
 });
 /* ⓢ 섹션 탭(지디 261226 · 사용자 눈 기준) — ① 숨은 블럭 있음(hid) → 섹션 패널 Component 탭 켜짐 + 눌러 #sec-pin-hidden-row 보임 · ② 숨은 블럭 0(기본) → Component 빈 절 0
  * 빈 절 = Component 절(Design 아닌 content·kind·special) 몸 안에 보일 칸(input·select·textarea·button·라벨·값 글)이 하나도 없음(절 몸까지 조상 display:none 이면 안 보임으로 셈)
