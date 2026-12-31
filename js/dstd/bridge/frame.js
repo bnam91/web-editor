@@ -281,6 +281,11 @@ export default {
       sel: '.frame-block[data-banner-preset]', p: 'ss', block: '48', compDoc: 'section-component-48@main',
       sec: { ...FRAME_SEC, ...BANNER_COMP }, exc: { ...FRAME_EXC(FRAME_HAS), ...BANNER_COMPX(false) },
     },
+    /* 승격 뒤 첫 묶음(x:cardList 절 차례 · 지디 판 (가2) «끔 앱 차례 = Card 앞 · Background 뒤 · 표준 꼴 지킴») — 카드 목록 호스트(cardlist-block.js:4) = 아래 ng 항목 그대로 + exc.gatherSkip(대성 엔진 cbba3a5bd · apply.js 모음에서 Background 뺌 = 앱 자리 그대로) · pick 첫 맞음(apply.js:66)이라 ng 항목 앞 */
+    {
+      sel: '.frame-block.cardlist-block[data-layout="grid"]', p: 'ss', block: 'ng', compDoc: 'section-component-ng@main',
+      sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), export: EXPORT_NONE_NG, ...NG_COMPX, gatherSkip: ['special:Background'] },
+    },
     {
       sel: '.frame-block[data-layout="grid"]', p: 'ss', block: 'ng', compDoc: 'section-component-ng@main',
       sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), export: EXPORT_NONE_NG, ...NG_COMPX },
