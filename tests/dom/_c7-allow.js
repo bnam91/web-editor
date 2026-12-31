@@ -935,18 +935,38 @@ for (const f of (_fsA.existsSync(_DA) ? _fsA.readdirSync(_DA).filter((x) => x.en
   for (const [n, o] of Object.entries(on)) ON_ROWS.push([n, o]);
 }
 /* ★머리 빨 ⑤(탑 261231 · 지디 조건 «줄마다 의도된 동작 근거») — 조각 on: { '<블럭>': { added: [[칸 id, 근거]…], labelsRemoved: [[라벨, 근거]…], std: [표준 문서 id, 근거] } } = dstd 깃발 켬 L6 에서만 그 블럭 ALLOW 에 덧(끔 = ALLOW 그대로) · 근거 빈 줄 = 안 넣음 · 판정은 그대로 «꼭 그 집합» */
+/* ★겹친 줄 합침(지디 270101 c7 판 · imac-탑-b-빨): 두 쪽 조각이 같은 블럭·같은 열쇠·같은 값 = 줄 하나 · 근거 글 = 두 쪽 다 « ＋ » 로 이어 붙임(지움 0) · 값이 다른 홑 열쇠(slot·idOrder·rest·std) = 읽을 때 throw(조용히 고름 0) */
+const _ON_LIST = ['added', 'labelsRemoved', 'removed', 'addedOut', 'addedDrop', 'labelsAddedOut', 'labelsAddedDrop'];
+const _ON_SAME = { addedDrop: 'addedOut', labelsAddedDrop: 'labelsAddedOut' };
+function _onMerged() {
+  const M = new Map(), why = (a, b) => [a, b].filter((w) => String(w || '').trim()).join(' ＋ ');
+  for (const [n, o] of ON_ROWS) {
+    const m = M.get(n) || {}; M.set(n, m);
+    for (const [k0, v] of Object.entries(o)) {
+      const k = _ON_SAME[k0] || k0;   // addedDrop = addedOut · labelsAddedDrop = labelsAddedOut(같은 일 · 열쇠 하나로)
+      if (_ON_LIST.includes(k)) { const r = m[k] || (m[k] = []); for (const [x, w] of v || []) { const h = r.find((y) => y[0] === x); if (h) h[1] = why(h[1], w); else r.push([x, w]); } }
+      else if (!m[k]) m[k] = [...v];
+      else if (JSON.stringify(m[k][0]) !== JSON.stringify(v[0])) throw new Error(`_c7-allow.d on ${n}.${k}: 두 조각 값 다름 ${JSON.stringify(m[k][0])} ≠ ${JSON.stringify(v[0])}`);
+      else m[k] = [m[k][0], why(m[k][1], v[1])];
+    }
+  }
+  return [...M];
+}
 function _onAllow() {
   const A = JSON.parse(JSON.stringify(ALLOW));
-  for (const [n, o] of ON_ROWS) {
+  for (const [n, o] of _onMerged()) {
     const e = A[n]; if (!e) continue;
     const ok = (rows = []) => rows.filter(([x, why]) => x && String(why || '').trim()).map(([x]) => x);
     e.added = [...e.added, ...ok(o.added)];
     e.labelsRemoved = [...e.labelsRemoved, ...ok(o.labelsRemoved)].sort();
     if (o.std && o.std[0] && String(o.std[1] || '').trim()) e.std = o.std[0];   // 지디 (ㄴ) — 근거 있는 표준 문서 이름만
     /* ★c7 L6 29·32·37·55(탑 261231 · s0pos · f8 판) — 켬이 끔 허용에서 «빼는» 줄도 줄마다 근거: addedOut·labelsAddedOut = 끔 허용 목록에서 뺌(없는 이름 = 읽을 때 throw · 헛줄 0) · removed = 사라진 칸 덧 · slot = [켬 값(null = Layout 에 align6 없음), 근거] · 판정은 그대로 «꼭 그 집합» */
+    /* ★승격 뒤 허용 표(지디 270101 · imac-탑-b-빨) 들임(four 사슬 끝 · 지디·f8 자 «엄한 쪽 꼴»): addedDrop·labelsAddedDrop = addedOut·labelsAddedOut 와 같은 out()(끔 목록에 없으면 throw) · removed·slot·idOrder 한 번씩 · rest = 'same' + e.std 만 */
     const out = (list, rows, k) => { const x = ok(rows); for (const i of x) if (!list.includes(i)) throw new Error(`_c7-allow.d on ${n}.${k}: «${i}» 는 끔 허용에 없음`); return list.filter((i) => !x.includes(i)); };
     e.added = out(e.added, o.addedOut, 'addedOut');
+    e.added = out(e.added, o.addedDrop, 'addedDrop');
     e.labelsAdded = out(e.labelsAdded, o.labelsAddedOut, 'labelsAddedOut');
+    e.labelsAdded = out(e.labelsAdded, o.labelsAddedDrop, 'labelsAddedDrop');
     e.removed = [...e.removed, ...ok(o.removed)];
     if (o.slot && String(o.slot[1] || '').trim()) e.slot = o.slot[0];
     /* c7 L6 카드 다섯(탑 261231 · 지디 손 판 · f3) — 칸 차례 · 바이트 갈래도 근거 있을 때만(removed 는 위 한 줄이 받음) */
