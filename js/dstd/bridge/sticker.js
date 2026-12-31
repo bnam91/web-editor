@@ -152,7 +152,7 @@ export default {
      fill: { color: 'annot-fill-box' },
      stroke: { 'stroke-sides': 'annot-line-stroke' },
      appearance: { corners: 'annot-label-app' },
-     layout: { 'indiv-pad': '{p}-label-pad-num', 'dimensions-w:0-0': ['{p}-label-w', '{p}-label-w-mode', '{p}-img-size-num'] },   /* 글 판 = 너비 + 모드 · 그림 판 = 크기 한 칸(prop-annotation.js:447-451) */   /* 지디 261227 — 사방 한 값 패딩 슬롯 줄 통째 → indiv-pad 줄(prop-annotation.js:454 · 라벨 글 판만 · 그림 판도 같은 칸) */
+     layout: { 'indiv-pad': '{p}-label-pad-num', 'dimensions-w:0-0': ['{p}-label-w', '{p}-img-size-num'], 'dimensions-w:0-1': '{p}-label-w-mode' },   /* 글 판 = 너비 + 모드 · 그림 판 = 크기 한 칸(prop-annotation.js:447-451) */   /* 지디 261227 — 사방 한 값 패딩 슬롯 줄 통째 → indiv-pad 줄(prop-annotation.js:454 · 라벨 글 판만 · 그림 판도 같은 칸) */
     },
     exc: {
      layout: { drop: ['{p}-label-ratio'] },   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 · 막힌 비율 단추(prop-annotation.js:449 chain blocked) = 꺼진 가짜 단추 0 */
