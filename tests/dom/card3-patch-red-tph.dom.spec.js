@@ -3,6 +3,7 @@
  * 깃발 = dstdApply.FAMILY.card 만 · 켬 = 패널 그리기 전 true · 끔 = false(나머지 깃발 부팅 그대로)
  * 난수 고정 = 카드 T 8eca9379c 꼴(mulberry32 · 씨 0x5eed0916 · addInitScript = 앱 첫 줄보다 먼저)
  * C3_MODE=D C3_OUT=<폴더> = 덤프만(켬 잼·한글 목록 · 끔 패널 바이트 · 단언 0) → 바탕 초 빨 줄 = 지킴으로 옮김(털어놓음) · 끔 고정본 = fixtures/card3/off-<A>.json
+ * ★A 덤프(W card3-261231 · e8d5a89b6) 뒤 옮김 셋: 50-5·43-1 빨→지킴(바탕 초) · 54-6 Title→Ticket(A 실측) · 빨 = 50-1~50-4·54-1·54-2 = 6 · 끔 고정본 off-A.json = 덤프 off.json 바이트 그대로(d895c870)
  * C3_MODE 없음 = 단언 판 · 켬 = 켬 → 끔 → 다시 켬(다시 엶 · 그리기 때 깃발 읽는지) 두 번 다 잼 */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -30,8 +31,8 @@ const ROWS = [
   ['50c', 'component', 'text=Cap', '0', '50-2', '빨'],
   ['50', 'component', "text=Adding or removing lines isn't available here yet. Edit text above or on the canvas.", '1', '50-3', '빨'],
   ['50', 'component', 'id=icd-lines-hint', '1', '50-4', '빨'],
-  ['50', 'component', 'ko', '0', '50-5', '빨'],
-  ['50c', 'component', 'ko', '0', '50-5', '빨'],
+  ['50', 'component', 'ko', '0', '50-5', '지킴'],   // ★옮김(A 덤프 켬 한글 0 = 바탕 초 · f8 판 · 지디 OK · 기대 값 손 0)
+  ['50c', 'component', 'ko', '0', '50-5', '지킴'],
   ['50', 'component', 'text=H2', '1', '50-6', '지킴'], ['50', 'component', 'text=Body', '1', '50-6', '지킴'],
   ['50', 'component', 'text=Line', '0', '50-7', '지킴'], ['50c', 'component', 'text=Line', '0', '50-7', '지킴'],
   ['50', 'design', 'ko', '0', '50-8', '지킴'],
@@ -40,10 +41,10 @@ const ROWS = [
   ['54', 'component', 'id=qa-checklist', '0', '54-3', '지킴'], ['54', 'component', 'id=qa-feedback', '0', '54-3', '지킴'],
   ['54i', 'component', 'sec=Checklist', '1', '54-4', '지킴'], ['54i', 'component', 'sec=Feedback', '1', '54-4', '지킴'],
   ['54', 'component', 'sec=Checklist', '0', '54-5', '지킴'], ['54', 'component', 'sec=Feedback', '0', '54-5', '지킴'],
-  ['54', 'component', 'text=Title', '1', '54-6', '지킴'], ['54i', 'component', 'text=Title', '1', '54-6', '지킴'],
+  ['54', 'component', 'text=Ticket', '1', '54-6', '지킴'], ['54i', 'component', 'text=Ticket', '1', '54-6', '지킴'],   // ★바로잡음(지디 261231 · A 덤프 54 component 글 = Ticket·—·—·Undecided · «Title» 짐작 걷음 · B 안 봄)
   ['54', 'component', 'text=Undecided', '1', '54-6', '지킴'], ['54i', 'component', 'text=Undecided', '1', '54-6', '지킴'],
   ['54', 'component', 'ko', '0', '54-7', '지킴'], ['54i', 'component', 'ko', '0', '54-7', '지킴'],
-  ['43', 'design', 'eye', '0', '43-1', '빨'],
+  ['43', 'design', 'eye', '0', '43-1', '지킴'],   // ★옮김(A 덤프 켬 눈 0 = 바탕 초 · :221 이미 · f8 판 · 지디 OK)
   ['43', 'design', 'id=cmp-rad-num', '1', '43-2', '지킴'],
 ];
 
