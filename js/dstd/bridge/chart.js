@@ -87,6 +87,7 @@ const gridComp = {
   },
 };
 const gridCompExc = {
+  kind: { drop: ['{p}-target-row'] },   // Target 칸은 Type 절로 옮김 → 남은 이름표 줄
   'special:Layout': { stateWhy: { 'grd-child-gap-number': '칸 안에 자식 블럭이 있을 때만(prop-grid.js:2907 kids 0 이면 빈 줄)' } },
   'special:Appearance': { stateWhy: { 'grd-img-clip-toggle': '그림 줄이 있을 때만(prop-grid.js:2017 anyHit.line 없으면 빈 줄)' } },
   content: {
