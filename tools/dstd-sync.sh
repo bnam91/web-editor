@@ -21,7 +21,7 @@ for (const f of fs.readdirSync(path.join(CAT, 'sections')).filter((f) => f.endsW
   if (bad.length) throw new Error(k + ': rid 없는 줄 ' + bad.length);
   secs[k] = d;
 }
-for (const f of ['asm.js', 'model.js', 'icons.js']) wr(f, rd(f));
+for (const f of ['asm.js', 'model.js', 'icons.js', 'chip-icons.js']) wr(f, rd(f));
 const atoms = fs.readdirSync(path.join(CAT, 'atomsx')).filter((f) => f.endsWith('.js')).sort();
 for (const f of atoms) {
   let s = rd('atomsx/' + f).replaceAll("'../app/js/", "'../../");

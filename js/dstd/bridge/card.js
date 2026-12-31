@@ -58,7 +58,7 @@ export default {
         kind: { 'ifc-variant:0-0': 'ifc-variant' },
         content: IFC_CONTENT(['label', 'value', 'unit', 'caption']),
         layout: { 'indiv-pad': 'ifc-pad-number' },
-        typography: { 'number-size:0-0': 'ifc-typo-size-number' },
+        typography: { 'weight-size:0-0': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
@@ -72,7 +72,7 @@ export default {
         kind: { 'ifc-variant:0-0': 'ifc-variant' },
         content: IFC_CONTENT(['label', 'value', 'unit', 'caption']),
         layout: { 'indiv-pad': 'ifc-pad-number' },   /* 앱 절 padding → layout 묶음(31·35 꼴 · 줄 통째) */
-        typography: { 'number-size:0-0': 'ifc-typo-size-number' },
+        typography: { 'weight-size:0-0': 'ifc-typo-size-number' },
         fill: { 'color:0-0': 'ifc-fill-box' },
         selection: { 'accent:0-0': 'ifc-accent-field', 'text-color:0-0': 'ifc-text-field', 'secondary:0-0': 'ifc-sub-field' },
       },
@@ -185,7 +185,7 @@ export default {
       } },
     { sel: '.coupon-block', p: 'cpn', block: '40', compDoc: 'section-component-40@main',   /* 옛 패널 6 표준(카탈로그 5a83a34) · 앱 id 넷(cpn-ratio-note·cpn-slot-hint·cpn-slot-list·cpn-stub-field)·고르개(cpn-preset·cpn-preset-reapply) = f7 앱 몫(깃발 card 켬만) */
       sec: { template: TPL, fill: { 'color:0-0': 'cpn-fill-box' },
-        layout: { 'dimensions:0-0': 'cpn-width-number', 'dimensions:0-1': 'cpn-height-auto', 'dimensions:end': 'cpn-ratio', 'cpn-ratio-note:0-0': 'cpn-ratio-note' },
+        layout: { 'dimensions:0-0': 'cpn-width-number', 'dimensions:0-1': 'cpn-height-auto', 'dimensions:end': 'cpn-ratio', 'cpn-ratio-hint:0-0': 'cpn-ratio-note' },
         kind: { 'cpn-preset:0-0': 'cpn-preset', 'cpn-preset:end': 'cpn-preset-reapply' },   /* 지디 판 ① 칩 다섯 → 고르개 + ↻ */
         content: { 'cpn-slot-hint:0-0': 'cpn-slot-hint', 'cpn-slot-list': 'cpn-slot-list' },   /* 칸 다섯 줄 + 열린 칸 몸 = 목록 통째(줄 통째 · 판 ③ 누른 줄 아래 = 앱 몫) */
         'special:Coupon': { 'cpn-stub-color:0-0': 'cpn-stub-field' },   /* 스텁 색 = 부위 색 → Component(판 ②) */
