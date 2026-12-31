@@ -18,7 +18,7 @@ const HAN = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 const RAND_SEED = 0x5eed0916;
 const crypto = require('crypto');
 const DIR = path.join(__dirname, 'fixtures', 'ko4');
-const EXP = path.join(DIR, 'ko4-name-red-expect-ial.md'), EXP_MD5 = 'df40cb3e';
+const EXP = path.join(DIR, 'ko4-name-red-expect-ial.md'), EXP_MD5 = '8ef245ad';
 const OFF = path.join(DIR, 'off-A.json');
 /* 기대 줄(ial ef6fc203 표 글자째 · [장면, 탭|star, 칸 id, 잴 것, 켬 기대, 줄, 빨|지킴]) · 자리 = A 켬 덤프에서 그 글이 보인 탭(스티커 − 는 숨은 DOM title)
    잴 것: row = 그 칸 옛 .prop-row 안 보이는 제 글 | std = 그 칸 표준 줄 [data-rid] 안 보이는 제 글 | text = 단추 글 | title | aria | has = 그 탭 보이는 글에 있음 */
@@ -44,12 +44,12 @@ const ROWS = [
   ['27', 'star', 'shape-star-one-row', 'title', 'Only star 2 changes color — clear it to follow the block color (Esc to finish)', 'P4', '빨'],   // 고른 별 = enterStarMode(b, 1) → N = 2
   ...['61', '64', '63', '59', '73', '73n'].map((k) => [k, 'design', { 61: 'stk-icon-fill-remove', 64: 'stk-hl-fill-remove', 63: 'stk-hlb-fill-remove' }[k] || 'stk-bg-fill-remove', 'aria', 'Remove fill', 'R 지킴', '지킴']),
   ['25', 'design', null, 'has', 'Circle 1', 'P 지킴', '지킴'], ['25', 'design', null, 'has', 'Circle 2', 'P 지킴', '지킴'], ['27', 'star', null, 'has', 'Star 2', 'P 지킴', '지킴'],
-  ['35', 'design', 'stb-title-size-number', 'std', 'Title size', 'G5', '지킴'],
+  ['35', 'design', 'stb-title-size-number', 'std', 'Title', 'G5', '지킴'],   // 갈음(지디 270101 · 카탈로그 4dc48b177 title-size labs {35:"Title"} · 옛 A «Title size»)
   ['67', 'design', 'grad-dir-row', 'std', 'Direction', 'G6', '지킴'],
-  ['57', 'component', 'mkp-sec-id-input', 'std', 'Section', 'G7', '지킴'],
-  ['58', 'component', 'mkp-sec-id-input', 'std', 'Section', 'G8', '지킴'],
+  ['57', 'component', 'mkp-sec-id-input', 'std', 'Section|Import', 'G7', '지킴'],   // 갈음(다리 7762f8488 mkp-sec-id-input:0-1 = mkp-capture-btn 가져오기 · 옛 A «Section»)
+  ['58', 'component', 'mkp-sec-id-input', 'std', 'Section|Import', 'G8', '지킴'],   // 갈음(위와 같음)
   ['41', 'component', 'crt-mode', 'std', 'Mode', 'G4', '지킴'], ['41', 'design', 'crt-fx-target', 'std', 'Target', 'G4', '지킴'],
-  ['41s', 'component', 'crt-preset', 'std', 'Preset', 'G4', '지킴'], ['67', 'component', 'grad-style', 'std', 'Style', 'G4', '지킴'],
+  ['41s', 'component', 'crt-preset', 'std', 'Preset', 'G4', '지킴'], ['67', 'component', 'grad-style', 'std', 'Type', 'G4', '지킴'],   // 67 갈음(카탈로그 4dc48b177 grad-style lab @lbl-style→@lbl-type · 옛 A «Style»)
   ['57', 'component', 'mkp-sec-id-input', 'aria', 'Section ID', 'G2', '지킴'], ['58', 'component', 'mkp-sec-id-input', 'aria', 'Section ID', 'G2', '지킴'],
   ['41s', 'design', null, 'has', 'Sheet height', 'G2', '지킴'], ['41s', 'component', null, 'has', 'Samples', 'G2', '지킴'],
   ['57', 'component', null, 'has', 'Import', 'G2', '지킴'], ['58', 'component', null, 'has', 'Import', 'G2', '지킴'],

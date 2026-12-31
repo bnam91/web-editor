@@ -54,11 +54,11 @@ T·대본 = jihye-탑-h(이 md5 받은 뒤 · A 덤프 먼저) · 판정 = f8
 | G1 | 끔 네 블럭(35·41·67·57·58) 패널 HTML | A 끔 고정본과 바이트 같음 |
 | G2 | 켬 이미 영어인 이웃 글 | A 켬 그대로: 35 Vertical/Horizontal·Default…(:121·:125) · 41 Sheet height·Sheets·Samples(:47·:67·:68) · 67 방향 값 option(:31) · 57·58 aria «Section ID»·Import(:53·:54) |
 | G3 | 칸 값·id·차례 | A 와 같음(이름만 바뀜) |
-| G4 | 41 모드·배치·대상 이름표(prop-cert.js:60·:64·:84) · 67 타입 이름표(prop-gradient.js:77) | A 켬 그대로 — 지디 판 2 A 덤프(5005cbdb): 41 모드 «Mode» · 대상 «Target» · 67 타입 «Style»(표준 줄 영어 갈음) = 한글 0 → 지킴 그대로 · 41 배치(`#crt-preset`) = 41s 다시 덤프 뒤 판(보이는 한글이면 B 전 덧 · 대성 Preset) |
-| G5 (옛 N1) | 35 스텝 기본 · `#stb-title-size-number` 줄 이름 | 켬 = 표준 줄 rid title-size «Title size» 그대로 · 한글 0(바탕 초 · 법 3 앱 글 이김 · 대성 «Title» 로 안 바꿈) |
+| G4 | 41 모드·배치·대상 이름표(prop-cert.js:60·:64·:84) · 67 타입 이름표(`#grad-style` 줄 · prop-gradient.js:77) | 41 = A 켬 그대로 «Mode»·«Preset»(Component)·«Target» · 한글 0 · ★67 = «Type»(갈음 · 지디 270101 «ko4 다섯 낡음» · 근거 카탈로그 4dc48b177 sections.js:10721 section-component-67@main grad-style `"lab": "@lbl-type"` → labels.js:5877 «Type» · 옛 A 덤프 «Style» = 낡은 카탈로그) |
+| G5 (옛 N1) | 35 스텝 기본 · `#stb-title-size-number` 줄 이름(표준 줄 rid title-size) | 켬 «Title» · 한글 0(갈음 · 지디 270101 · 근거 카탈로그 4dc48b177 sections.js:21203 rid title-size `labs {"35": "Title"}` · 옛 A 덤프 «Title size» = 낡은 카탈로그 · 대성 «Title» 과 같아짐) |
 | G6 (옛 N5) | 67 선형 · `#grad-dir-row` 이름 | 켬 «Direction» 그대로(표준 줄·옛 줄 둘 다) · 한글 0 |
-| G7 (옛 N6) | 57 목업 · `#mkp-sec-id-input` 줄 이름 | 켬 표준 줄 «Section» 그대로 · 한글 0 |
-| G8 (옛 N7) | 58 목업 · 같음 | 켬 «Section» 그대로 · 한글 0 |
+| G7 (옛 N6) | 57 목업 · `#mkp-sec-id-input` 줄 보이는 글(차례대로) | 켬 «Section» · «Import» · 한글 0(갈음 · 지디 270101 · 근거 카탈로그 4dc48b177 sections.js:9912 rid mkp-sec-id-input «끝 단추 Import = #mkp-capture-btn 같은 줄» + 다리 7762f8488 bridge/asset.js:125 `'mkp-sec-id-input:0-1': 'mkp-capture-btn'`(가져오기 = 섹션 줄 둘째 칸)) |
+| G8 (옛 N7) | 58 목업 · 같음 | 켬 «Section» · «Import» · 한글 0(G7 같은 근거 · 58 = 같은 prop-mockup 줄) |
 
 ## 셈
 - 빨 기대 = N2~N4 · N4t = 4 + N2a·N2b·N3a·N3b = 4 + R1~R6 = 6 + P1~P4 = 4 → 18(앞 18 − 바탕 초 넷 + 41s aria·끌기 넷) · N2~N4t 자리 = 41s 다시 덤프 뒤 고정(거기서 바탕 초면 또 지킴 옮김 + 털어놓음).
@@ -68,3 +68,4 @@ T·대본 = jihye-탑-h(이 md5 받은 뒤 · A 덤프 먼저) · 판정 = f8
 - 털어놓음: P4 = 지디 261231 «하나 더» 로 B 전 덧(앞 md5 beb299cb 갈음 · A 덤프 안 봄 · 고친 손 안 봄).
 - 털어놓음: A 덤프 ko4-D-out-7c4c0d68d-jh 5005cbdb(탑-h 읽음) 뒤 갈음 — N1·N5·N6·N7 = A 켬 이미 한글 0(법 3) → 지킴 G5~G8 · N1 은 A 글 «Title size» 가 대성 «Title» 과 달라도 앱 글 이김 · 41 장면 «스택(기본)» 틀림(기본 = 격자) → «mode stack 로 넣음» 바로잡음 · R1~R6·P1~P4 = A 켬 한글 빨 확인(R 은 패널 DOM 안 숨은 단추 title · 73n 만 보임) · 고친 손 안 봄 · B 전(앞 md5 dcbbf4a3 갈음).
 - 털어놓음: N2a·N2b·N3a·N3b = 지디 261231 «41s 한글 aria·title 넣음» 으로 B 전 덧 · 낱말 = 대성 «Sheet size»·«Scatter»·«… · drag to change» 글자째(카탈로그 lbl-sheet-size·lbl-scatter) · A 값 = 41s 덤프 68e574cb ko 목록 · 고친 손 안 봄(앞 md5 ef6fc203 갈음 · T 59eeb0452 판 보류).
+- ★털어놓음(270101 · 지디 «ko4 다섯 = 다 기대 낡음» · 앞 md5 df40cb3e 갈음): G4(67 Style→Type)·G5(35 Title size→Title)·G7·G8(57·58 Section → Section · Import) = 지킴 값만 갈음 · 근거 = 카탈로그 4dc48b177(sections.js:10721·:21203·:9912 · labels.js:5877) + 다리 7762f8488(bridge/asset.js:125) · 옛 값 = 낡은 카탈로그로 뜬 A 덤프 5005cbdb · 빨 셈 18 그대로 · 고친 손 안 봄.
