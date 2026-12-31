@@ -24,8 +24,9 @@ const LSRC = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'dstd', 'lab
 const LBL_EN = Object.fromEntries((LABELS.items || []).map((i) => [i.id, i.en]));
 /* 별칭 블럭 — 55 듀오 = 29 그리드: window.addDuoBlock = addGridBlock(js/blocks/grid-block.js:4938) · 옛 .duo-block 은 읽을 때 .grid-block 로 승격(js/io/save-load.js:1326)
  * 앱 패널은 .grid-block 다리(js/dstd/bridge/chart.js:83 · 29 문서)만 탐 → 55 는 29 문서 id 로 잼 · 단 두 문서 줄이 같을 때만(다르면 제 id 로 잼 = 빨 · ⓐ별 이 따로 빨) · 지디 261226 GO
- * 71 본문 = 70 섹션: js/dstd/bridge/frame.js:120 byBlock «70,71» 한 덮개(compDoc section-component-70@main) → 71 은 70 문서 id 로 잼 · 같은 조건(줄 같을 때만 · ⓐ별 줄 같음 + 한 줄 다른 사본 = 빨) · 지디 261226 GO */
-const ALIAS = { '55': '29', '71': '70' };
+ * 71 본문 = 70 섹션: js/dstd/bridge/frame.js:120 byBlock «70,71» 한 덮개(compDoc section-component-70@main) → 71 은 70 문서 id 로 잼 · 같은 조건(줄 같을 때만 · ⓐ별 줄 같음 + 한 줄 다른 사본 = 빨) · 지디 261226 GO
+ * 69m 다색 벡터 = 69 문서(카탈로그 34eb1a5 69m@dev38 = 69@dev38 줄 같음 · 앱 사본 b25df08d8 · 대성 270101) → 69 문서 id 로 잼 · 같은 조건(ⓐ별 69m 이 줄 같음을 잼 · 다르면 빨 · 사본 b25df08d8 전 나무에선 빨) · 지디 270101 GO */
+const ALIAS = { '55': '29', '71': '70', '69m': '69' };
 const rowSig = (id) => JSON.stringify((SECTIONS[id]?.rows || []).map((r) => [r.rid, r.kind || '', r.state || '', r.hold || '', !!r.mod]));
 const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.test(k)).map((id) => {
   const d = SECTIONS[id], nn = /^section-component-(.+)@main$/.exec(id)[1], parts = [];
@@ -357,6 +358,24 @@ async function actV(page, k, val) {
   });
 }
 
+/* 탭 꺼짐 블럭(지디 270101 GO · 대성 산 화면) — 69m 다색 벡터 = 펜 없음 → 앱 Component 절 0 · 탭 disabled
+ * ⓘ·ⓥ = 건너뜀(«시험 못 함» · «data-std-doc 절 0») 대신 «탭 꺼짐 · 그 문서 절(data-std-doc = 이 문서) 0 · 문서 칸(줄 note 첫 #id) Component 절 안 0» 단언 — 칸 하나라도 서면 빨 · 탭이 켜지면 빨(판 다시)
+ * 양성대조 ⓘ양off: 같은 장면에 문서 첫 #id 칸 하나를 content 절로 심으면 칸 0 단언이 잡음 */
+const TABOFF = new Set(['69m']);
+const offComp = (page, doc) => page.evaluate(({ pid, id, qs }) => {
+  const t = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]');
+  const comp = (c) => c.dataset.secTab !== 'design' && (['content', 'kind', 'special'].includes(c.dataset.sec) || /^(content|kind|special:)/.test(c.dataset.secState || ''));   /* idsWhere comp 와 같은 판 */
+  const secs = [...document.querySelectorAll('#panel-right .prop-section[data-std-doc]')].filter((s) => s.dataset.stdDoc === pid || s.dataset.stdDoc === id).length;
+  const cells = qs.filter((q) => [...document.querySelectorAll('#panel-right ' + q)].some((e) => { const c = e.closest('.prop-section[data-sec]'); return !!c && comp(c); }));
+  return { dis: !!t && (t.disabled || t.getAttribute('aria-disabled') === 'true'), secs, cells };
+}, { pid: doc.pid, id: doc.id, qs: [...new Set(doc.parts.flatMap((p) => p.rows.map((r) => r.q)).filter(Boolean))] });
+async function offJudge(page, doc) {
+  const o = await openBlock(page, doc.nn, '');
+  expect(o.err, `[상태] ${doc.nn} 기본 패널 엶`).toBeUndefined();
+  const r = await offComp(page, doc);
+  expect([r.dis, r.secs, r.cells], `★${doc.nn} 탭 꺼짐 · ${doc.pid} 문서 절 0 · 문서 칸 Component 절 안 0 ${JSON.stringify(r)}`).toEqual([true, 0, []]);
+}
+
 test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들어오기 전)', () => {
   for (const doc of DOCS) {
     const ids = [...new Set(doc.parts.flatMap((p) => p.rows.map((r) => r.q)).filter(Boolean))];
@@ -365,6 +384,7 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
     test(`ⓘ ${doc.nn} — state 절마다 data-std-doc · lrow 다 · rest 0(절마다 그 절이 있는 첫 상태)`, async ({ page }) => {
       test.setTimeout(30000 + 15000 * statesOf(doc.nn).length);
       await boot(page, true);
+      if (TABOFF.has(doc.nn)) return offJudge(page, doc);   /* 탭 꺼짐 블럭 = 건너뜀 아닌 «절 0 · 칸 0» 초(지디 270101) */
       const st = doc.parts.filter((p) => p.state);
       expect(st.length, `[문서] ${doc.id} 머리 줄 state 있음(없으면 셈 밖 · 문서 고칠 몫)`).toBeGreaterThan(0);
       const got = {}, seen = {};
@@ -407,6 +427,7 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
     test(`ⓥ ${doc.nn} — 문서 줄 차례 첫 고칠 칸(input/select) 바꿈 = 블럭 반영`, async ({ page }) => {
       test.setTimeout(30000 + 15000 * statesOf(doc.nn).length);
       await boot(page, true);
+      if (TABOFF.has(doc.nn)) return offJudge(page, doc);   /* 탭 꺼짐 블럭 = 고칠 칸 없음이 옳음 → «절 0 · 칸 0» 초(지디 270101) */
       if (STUB[doc.nn]) await STUB[doc.nn](page);
       let k = null, kb;
       for (const S of [...new Set([...(VFIRST[doc.nn] || []), ...statesOf(doc.nn)])]) {
@@ -660,6 +681,24 @@ for (const [a, b] of Object.entries(ALIAS)) {
     expect(DOCS.find((d) => d.nn === a).pid, `★${a} 는 ${b} 문서 id 로 잼`).toBe(ib);
     const keep = SECTIONS[ia];
     try { SECTIONS[ia] = { ...keep, rows: keep.rows.map((r, i) => (i === 1 ? { ...r, rid: r.rid + '-cti' } : r)) }; expect(rowSig(ia) === rowSig(ib), '양성대조 — 한 줄 바꾼 사본 = 다름').toBe(false); } finally { SECTIONS[ia] = keep; }
+  });
+}
+
+/* ⓘ양off — 탭 꺼짐 블럭 장면에 문서 첫 #id 칸을 content 절로 하나 심으면 «칸 0» 단언이 잡음(빨 꼴) · 헛초 아님(지디 270101 GO) */
+for (const nn of TABOFF) {
+  test(`ⓘ양off ${nn} 탭 꺼짐 장면에 content 칸 하나 심으면 칸 0 단언 빨`, async ({ page }) => {
+    const doc = DOCS.find((d) => d.nn === nn);
+    await boot(page, true);
+    const o = await openBlock(page, nn, '');
+    expect(o.err, `[상태] ${nn} 기본`).toBeUndefined();
+    const r0 = await offComp(page, doc);
+    expect([r0.dis, r0.secs, r0.cells], `[전제] ${nn} 탭 꺼짐 · 절 0 · 칸 0 ${JSON.stringify(r0)}`).toEqual([true, 0, []]);
+    const id = doc.parts.flatMap((p) => p.rows).find((r) => r.id)?.id;
+    expect(id, `[심음] ${doc.pid} 문서 첫 #id`).toBeTruthy();
+    await page.evaluate((id) => { const s = document.createElement('div'); s.className = 'prop-section'; s.dataset.sec = 'content'; s.dataset.secState = 'content'; s.dataset.ctiPlant = '1'; const c = document.createElement('input'); c.id = id; s.appendChild(c); document.querySelector('#panel-right .panel-body').appendChild(s); }, id);
+    const r1 = await offComp(page, doc);
+    console.log(`[ⓘ양off ${nn}] #${id} ${JSON.stringify(r1)}`);
+    expect([r1.dis, r1.secs, r1.cells.length], `[양성대조] 심은 #${id} = 칸 1(ⓘ·ⓥ ${nn} 단언 빨 꼴) ${JSON.stringify(r1)}`).toEqual([true, 0, 1]);
   });
 }
 
