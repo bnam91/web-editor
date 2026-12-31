@@ -284,7 +284,7 @@ ${layoutSlotNumberHTML({ id: 'qt-marksize-number', label: '부호 크기', value
 ${layoutSlotNumberHTML({ id: 'qt-markdy-number', label: '부호 위치', value: markDy, min: L.markDy.min, max: L.markDy.max })}
       ${layoutGapSlotHTML({ id: 'qt-gap-number', value: gap, min: L.gap.min, max: L.gap.max })}   <!-- ★C8 A(13417) — 부호↔글 간격 = Marks(Component) · id·키·배선 무변 · ★표준 Layout L3(현빈 261124 L-4) — 옛 qt-gap-slider 걷음 · 숫자 칸 id·키·범위 무변 -->
       <div class="prop-row">
-        <span class="prop-label">부호 켜기</span>
+        <span class="prop-label">${_EN ? 'Show marks' : '부호 켜기'}</span>${/* 켬 영어 = labels lbl-show-marks «Show marks» (태양 짚음 · 탑 261231) · 끔 = 옛 바이트 */ ''}
         ${checkHTML({ id: 'qt-pre-on', label: _EN ? 'Opening' : '앞', checked: preOn, attrs: `title="${_EN ? 'Show the opening mark' : '앞쪽 부호를 보일지'}"` })}   <!-- 현빈 261123 «온/오프 = 체크» -->
         ${checkHTML({ id: 'qt-post-on', label: _EN ? 'Closing' : '뒤', checked: postOn, attrs: `title="${_EN ? 'Show the closing mark' : '뒤쪽 부호를 보일지'}"` })}
       </div>`, { title: 'Marks', id: 'qt-marks-section' }),
