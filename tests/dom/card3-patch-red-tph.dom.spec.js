@@ -3,7 +3,7 @@
  * 깃발 = dstdApply.FAMILY.card 만 · 켬 = 패널 그리기 전 true · 끔 = false(나머지 깃발 부팅 그대로)
  * 난수 고정 = 카드 T 8eca9379c 꼴(mulberry32 · 씨 0x5eed0916 · addInitScript = 앱 첫 줄보다 먼저)
  * C3_MODE=D C3_OUT=<폴더> = 덤프만(켬 잼·한글 목록 · 끔 패널 바이트 · 단언 0) → 바탕 초 빨 줄 = 지킴으로 옮김(털어놓음) · 끔 고정본 = fixtures/card3/off-<A>.json
- * ★A 덤프(W card3-261231 · e8d5a89b6) 뒤 옮김 셋: 50-5·43-1 빨→지킴(바탕 초) · 54-6 Title→Ticket(A 실측) · 빨 = 50-1~50-4·54-1·54-2 = 6 · 끔 고정본 off-A.json = 덤프 off.json 바이트 그대로(d895c870)
+ * ★A 덤프(W card3-261231 · e8d5a89b6) 뒤 옮김 셋: 50-5·43-1 빨→지킴(바탕 초) · 54-6 Title 짐작 걷음 → special 절 글 차례 A 실측(기대 5df3eec9) · 빨 = 50-1~50-4·54-1·54-2 = 6 · 끔 고정본 off-A.json = 덤프 off.json 바이트 그대로(d895c870)
  * C3_MODE 없음 = 단언 판 · 켬 = 켬 → 끔 → 다시 켬(다시 엶 · 그리기 때 깃발 읽는지) 두 번 다 잼 */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -12,7 +12,7 @@ const { bootApp } = require('./_root-harness.js');
 const MODE = process.env.C3_MODE || 'T';
 const OUT = process.env.C3_OUT || null;
 const DIR = path.join(__dirname, 'fixtures', 'card3');
-const EXP = path.join(DIR, 'card3-patch-red-expect-ial.md'), EXP_MD5 = '3cc65174';
+const EXP = path.join(DIR, 'card3-patch-red-expect-ial.md'), EXP_MD5 = '5df3eec9';   // 탑-ial 갈음(앞 3cc65174 · A 덤프 뒤 털어놓음 든 판)
 const OFF = path.join(DIR, 'off-A.json');
 const HAN = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 const RAND_SEED = 0x5eed0916;
@@ -41,10 +41,10 @@ const ROWS = [
   ['54', 'component', 'id=qa-checklist', '0', '54-3', '지킴'], ['54', 'component', 'id=qa-feedback', '0', '54-3', '지킴'],
   ['54i', 'component', 'sec=Checklist', '1', '54-4', '지킴'], ['54i', 'component', 'sec=Feedback', '1', '54-4', '지킴'],
   ['54', 'component', 'sec=Checklist', '0', '54-5', '지킴'], ['54', 'component', 'sec=Feedback', '0', '54-5', '지킴'],
-  ['54', 'component', 'text=Ticket', '1', '54-6', '지킴'], ['54i', 'component', 'text=Ticket', '1', '54-6', '지킴'],   // ★바로잡음(지디 261231 · A 덤프 54 component 글 = Ticket·—·—·Undecided · «Title» 짐작 걷음 · B 안 봄)
-  ['54', 'component', 'text=Undecided', '1', '54-6', '지킴'], ['54i', 'component', 'text=Undecided', '1', '54-6', '지킴'],
+  ['54', 'component', 'seq@special', 'Ticket|—|—|Undecided', '54-6', '지킴'],   // ★바로잡음(기대 5df3eec9 · special 절 보이는 글 차례대로 = A 덤프 실측 · «Title» 짐작 걷음 · B 안 봄)
+  ['54i', 'component', 'seq@special', 'Ticket|—|—|Undecided|Checklist|☐|Check one|☐|Check two|Feedback|Looks good', '54-6', '지킴'],
   ['54', 'component', 'ko', '0', '54-7', '지킴'], ['54i', 'component', 'ko', '0', '54-7', '지킴'],
-  ['43', 'design', 'eye', '0', '43-1', '지킴'],   // ★옮김(A 덤프 켬 눈 0 = 바탕 초 · :221 이미 · f8 판 · 지디 OK)
+  ['43', 'design', 'eye', '0', '43-1', '지킴'], ['43', 'component', 'eye', '0', '43-1', '지킴'],   // ★옮김(A 덤프 켬 눈 0 = 바탕 초 · :221 이미 · f8 판 · 지디 OK · 기대 5df3eec9 = design·component)
   ['43', 'design', 'id=cmp-rad-num', '1', '43-2', '지킴'],
 ];
 
@@ -113,7 +113,8 @@ const facts = (page) => page.evaluate(() => {
 const ko = (f) => [...new Set([...f.texts.map((x) => `text|${x.t}`), ...f.attrs.map((x) => `${x.k}|${x.t}`)].filter((s) => HAN.test(s)))];
 const measure = (f, what) => {
   if (what === 'ko') return ko(f).length;
-  if (what === 'eye') return f.eye.n;
+  if (what === 'eye') return f.eye.head ? f.eye.n : 0;
+  if (what.startsWith('seq@')) return f.texts.filter((x) => x.sec === what.slice(4)).map((x) => x.t).join('|');
   const [k, ...v] = what.split('='); const s = v.join('=');
   if (k === 'text') return f.texts.filter((x) => x.t === s).length;
   if (k === 'sec') return f.secs.filter((x) => x.title === s).length;
@@ -145,8 +146,8 @@ for (const k of Object.keys(SC)) {
     const mine = ROWS.filter((w) => w[0] === k);
     for (const [, t, what, want, row, kind] of mine) for (const [lab, r] of [['켬', on1], ['끔→켬', on2]]) {
       expect(r[t], `[전제] ${k} ${t} 탭 있음`).toBeTruthy();
-      if (what === 'eye') expect.soft(r[t].eye.ap && r[t].eye.head, `[전제] ${row} ${lab} Appearance 절·머리 있음`).toBe(true);
-      expect.soft(measure(r[t], what), `${kind === '빨' ? '★' : ''}${row} ${k} ${lab} ${t} ${what} = ${want}(${kind})`).toBe(Number(want));
+      if (what === 'eye' && t === 'design') expect.soft(r[t].eye.ap && r[t].eye.head, `[전제] ${row} ${lab} Appearance 절·머리 있음`).toBe(true);
+      expect.soft(measure(r[t], what), `${kind === '빨' ? '★' : ''}${row} ${k} ${lab} ${t} ${what} = ${want}(${kind})`).toBe(/^\d+$/.test(want) ? Number(want) : want);
     }
     expect(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0').toEqual([]);
   });
