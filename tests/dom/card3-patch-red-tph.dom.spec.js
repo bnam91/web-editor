@@ -41,8 +41,8 @@ const ROWS = [
   ['54', 'component', 'id=qa-checklist', '0', '54-3', '지킴'], ['54', 'component', 'id=qa-feedback', '0', '54-3', '지킴'],
   ['54i', 'component', 'sec=Checklist', '1', '54-4', '지킴'], ['54i', 'component', 'sec=Feedback', '1', '54-4', '지킴'],
   ['54', 'component', 'sec=Checklist', '0', '54-5', '지킴'], ['54', 'component', 'sec=Feedback', '0', '54-5', '지킴'],
-  ['54', 'component', 'seq@special', 'Ticket|—|—|Undecided', '54-6', '지킴'],   // ★바로잡음(기대 5df3eec9 · special 절 보이는 글 차례대로 = A 덤프 실측 · «Title» 짐작 걷음 · B 안 봄)
-  ['54i', 'component', 'seq@special', 'Ticket|—|—|Undecided|Checklist|☐|Check one|☐|Check two|Feedback|Looks good', '54-6', '지킴'],
+  ['54', 'component', 'seq@special', 'Ticket|Ticket|—|Title|—|Verdict|Undecided', '54-6', '지킴'],   // ★갱신(지디 270101 · 54@main 문서 줄 이름표 차례 = Ticket 절 머리 + [Ticket·—] [Title·—] [Verdict·Undecided] · 카탈로그 4417ba7 section-component-54@main · labels lbl-ticket/title/verdict en · 옛 A 실측 Ticket|—|—|Undecided)
+  ['54i', 'component', 'seq@special', 'Ticket|Ticket|—|Title|—|Verdict|Undecided|Checklist|☐|Check one|☐|Check two|Feedback|Looks good', '54-6', '지킴'],   // Ticket 덩이만 갱신 · Checklist·Feedback 꼬리 그대로
   ['54', 'component', 'ko', '0', '54-7', '지킴'], ['54i', 'component', 'ko', '0', '54-7', '지킴'],
   ['43', 'design', 'eye', '0', '43-1', '지킴'], ['43', 'component', 'eye', '0', '43-1', '지킴'],   // ★옮김(A 덤프 켬 눈 0 = 바탕 초 · :221 이미 · f8 판 · 지디 OK · 기대 5df3eec9 = design·component)
   ['43', 'design', 'id=cmp-rad-num', '1', '43-2', '지킴'],
