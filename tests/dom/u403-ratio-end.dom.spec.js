@@ -18,7 +18,7 @@ const fit = (page, id) => page.evaluate((i) => {
   e.scrollIntoView({ block: 'center' });
   const s = e.closest('.slot') || e.parentElement, b = e.getBoundingClientRect(), c = s.getBoundingClientRect();
   const inSlot = b.left >= c.left - 0.5 && b.right <= c.right + 0.5 && b.top >= c.top - 0.5 && b.bottom <= c.bottom + 0.5;
-  const k = s.dataset?.k ?? null, MID = { 'grd-col-ratio-reset': 'grd-col-ratio:0-1', 'tbl-col-ratio-reset': 'tbl-col-ratio:0-1', 'icn-preset-new-cat-btn': 'icn-preset-cat:0-1' }, mid = MID[i];   // ★덧(f8 판 · 30 = bridge/chart.js:185 · 21 = bridge/asset.js:182 — 같은 0-1 칸 꼴)   // ★승격 기대 갈음 ②(지디 261231): 29·37·55 되돌림 = 끝 칸 아님 → 그 줄 0-1 칸 글 단추(bridge/chart.js:82 'grd-col-ratio:0-1' · sections.js 29·37·55 grd-col-ratio val 0-1 «Equal column widths») = 제 칸 안 · 22 높이 자는 끝 칸만
+  const k = s.dataset?.k ?? null, MID = { 'icn-preset-new-cat-btn': 'icn-preset-cat:0-1' }, mid = MID[i];   // ★21 = 0-1 칸 글 단추(bridge/asset.js:182 'icn-preset-cat:0-1' · f8 덧) = 제 칸 안 · 그 외 = 끝 칸 자(제 칸 안 · 높이 ≤22.5) — ★(나) GO(지디 261231 · 대성 시안 29·37·30 = 글 칸 + ↺ 끝 칸 · f3 chart.js:82·:185 → :end): 29·37·55 grd · 30 tbl 되돌림 = 끝 칸 기대로 되돌림(18a29203c·39fe829c3 의 0-1 갈음 거둠 · git revert 아님)
   return { id: i, k, h: Math.round(b.height * 10) / 10, w: Math.round(b.width * 10) / 10, slotW: Math.round(c.width * 10) / 10, slotH: Math.round(c.height * 10) / 10, inSlot, styleH: e.style.height || '', ok: mid ? inSlot && k === mid : inSlot && b.height <= 22.5 };
 }, id);
 
