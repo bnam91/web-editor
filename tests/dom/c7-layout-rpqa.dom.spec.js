@@ -124,9 +124,17 @@ test('[양성] 허용 목록 밖 바뀜 하나 심으면 잡힌다 · 목록 밖
     expect(R6['31'].sec.layout, '전제: 31 에 표준 줄 cvb-tvoffset-number 있음(켬)').not.toBe(R['31'].sec.layout);
     expect(fresh(R6).join('|'), '켬: 31 표준 줄 하나 지운 사본이 잡힘').toContain('31:');
   }
-  const R7 = JSON.parse(JSON.stringify(R)); R7['44'].sec.layout = R7['44'].sec.layout.replace(/(<span[^>]*class="prop-label"[^>]*>)([^<]+)/, '$1$2 zz');
-  expect(R7['44'].sec.layout, '전제: 44 라벨 바꿈').not.toBe(R['44'].sec.layout);
-  expect(fresh(R7).join('|'), '허용 줄 밖 라벨 바뀜(44)이 잡힘').toContain('44:');
+  /* ★R7 켬 꼴(지디 270101 «남은 R 전부 한 번에» · R6·R8 과 같은 꼴): 켬 44 = rest same + std · 이름표 = labtxt(span.prop-label 0 → 옛 심기 전제 빨 · four23)
+     켬 = 44 표준 줄 하나 지운 사본(data-rid="lrl-all-height-num" · 카탈로그 11f1c30 section-layout@main·@dev29 rid lrl-all-height-num only 44) → fresh 에 44: */
+  if (!dstdOn(R)) {
+    const R7 = JSON.parse(JSON.stringify(R)); R7['44'].sec.layout = R7['44'].sec.layout.replace(/(<span[^>]*class="prop-label"[^>]*>)([^<]+)/, '$1$2 zz');
+    expect(R7['44'].sec.layout, '전제: 44 라벨 바꿈').not.toBe(R['44'].sec.layout);
+    expect(fresh(R7).join('|'), '허용 줄 밖 라벨 바뀜(44)이 잡힘').toContain('44:');
+  } else {
+    const R7 = JSON.parse(JSON.stringify(R)); R7['44'].sec.layout = R7['44'].sec.layout.replace(/\sdata-rid="lrl-all-height-num"/, '');
+    expect(R7['44'].sec.layout, '전제: 44 에 표준 줄 lrl-all-height-num 있음(켬)').not.toBe(R['44'].sec.layout);
+    expect(fresh(R7).join('|'), '켬: 44 표준 줄 하나 지운 사본이 잡힘').toContain('44:');
+  }
   const R4 = JSON.parse(JSON.stringify(R)); R4['09'].sec.layout = R4['09'].sec.layout.replace(/data-order="[^"]*"/, 'data-order="itext"');
   expect(fresh(R4).join('|'), '허용된 블럭이라도 허용 값 밖(09 data-order)은 잡힘').toContain('09:');
   /* ★심플카드 texts 양성대조(f4 · s0pos b821793ff) — 허용 글 자리(31 Above)에 승인 밖 글 = 빨 · 바탕에 없는 옛 글을 허용 줄에 둔 목록 = 빨(자리 0곳) */
