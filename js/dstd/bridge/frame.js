@@ -109,7 +109,7 @@ const FRAME_SEC = {
   template: FRAME_TPL,
 };
 /* 승격 다리 표준 절(9f831c69 · 미카사) — x:bannerFrame·x:slideCell 새 시안 = Fill color·Template template-name 옛 줄 그대로(color-top·tpl-comp-name 은 그 블럭 only 밖) */
-const FRAME_SEC_CELL = () => ({ ...FRAME_SEC_OLD, effects: {} }); /* 승격 다리 덧(lost-frame 33fa53b2 · 미카사) — x:slideCell ss-fx-add·ss-fx-list = 앱 없음(prop-frame.js:648 _forCell 칸 그림자로 갈음) → 열쇠 걷음 */
+const FRAME_SEC_CELL = () => ({ ...FRAME_SEC_OLD, fill: { 'color:0-0': ['ss-bg-color', 'ss-fill-add'], 'color:end': 'ss-fill-eye' }, effects: {} }); /* 죽은 열쇠 걷음(지디 GO · promo-two-checkers 11002215 · A 56490ab46 에서 문서 줄이 onlyOk 로 걸러져 노드 안 닿음 apply.js:70·:224) — x:slideCell fill cvar:0-0 · fill cvar 줄 not x:slideCell */ /* 승격 다리 덧(lost-frame 33fa53b2 · 미카사) — x:slideCell ss-fx-add·ss-fx-list = 앱 없음(prop-frame.js:648 _forCell 칸 그림자로 갈음) → 열쇠 걷음 */
 const FRAME_SEC_OLD = { ...FRAME_SEC, fill: { 'color:0-0': ['ss-bg-color', 'ss-fill-add'], 'color:end': 'ss-fill-eye', 'cvar:0-0': 'ss-fill-color-chips' }, template: FRAME_TPL_OLD };
 const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS, oldFill = false) => ({
   ...skipBut(has),
@@ -215,7 +215,7 @@ export default {
     },
     {
       sel: '.modal-block[data-variant="grid-2"]', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
-      sec: { ...MODAL_SEC, ...MODAL_COMP, layout: { 'gap:0-0': 'mdl-gap-number', 'gap-1:0-0': 'mdl-gap-number' } }   /* U403 blk — 대성 판 gap not 38 + gap-1 only 38 미리 열쇠(옛 열쇠 둠 · shape 25·27 꼴) */, exc: { ...MODAL_EXC(true), ...MODAL_COMPX },
+      sec: { ...MODAL_SEC, ...MODAL_COMP, layout: { 'gap-1:0-0': 'mdl-gap-number' } /* 죽은 열쇠 걷음(지디 GO · promo-two-checkers 11002215 · A 56490ab46 에서 문서 줄이 onlyOk 로 걸러져 노드 안 닿음 apply.js:70·:224) — 38 gap:0-0 · layout gap 줄 not 38 */ }   /* U403 blk — 대성 판 gap not 38 + gap-1 only 38 미리 열쇠(옛 열쇠 둠 · shape 25·27 꼴) */, exc: { ...MODAL_EXC(true), ...MODAL_COMPX },
     },
     {
       sel: '.modal-block', p: 'mdl', block: '38', compDoc: 'section-component-38@main',
@@ -286,7 +286,7 @@ export default {
       sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), export: EXPORT_NONE_NG, ...NG_COMPX },
     },
     /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
-    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, {}, 'ngc', { ...FRAME_SEC, template: FRAME_TPL_OLD }], ['.frame-block[data-banner-preset] > .frame-block', 'bannerFrame', BANNER_INNER_COMP, BANNER_COMPX(true), 'x:bannerFrame', FRAME_SEC_OLD, true], ['.frame-block[data-sld-cell="1"]', 'slideCell', SLD_CELL_COMP, SLD_CELL_COMPX, 'x:slideCell', FRAME_SEC_CELL(), true]].flatMap(([sel, nn, sec, exc, blk = nn, base = FRAME_SEC, oldFill = false]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
+    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, {}, 'ngc', { ...FRAME_SEC, template: {} /* 죽은 열쇠 걷음 — ngc template 넷 · template 줄 넷 다 not ngc(A sections.js) */ }], ['.frame-block[data-banner-preset] > .frame-block', 'bannerFrame', BANNER_INNER_COMP, BANNER_COMPX(true), 'x:bannerFrame', FRAME_SEC_OLD, true], ['.frame-block[data-sld-cell="1"]', 'slideCell', SLD_CELL_COMP, SLD_CELL_COMPX, 'x:slideCell', FRAME_SEC_CELL(), true]].flatMap(([sel, nn, sec, exc, blk = nn, base = FRAME_SEC, oldFill = false]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
       { sel: `${sel}[data-full-width="true"]`, p: 'ss', block: blk, compDoc: `section-component-${nn}@main`, sec: { ...base, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS, oldFill), ...exc } },
       { sel, p: 'ss', block: blk, compDoc: `section-component-${nn}@main`, sec: { ...base, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, undefined, oldFill), ...exc } },
     ]),
