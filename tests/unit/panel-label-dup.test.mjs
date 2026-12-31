@@ -63,14 +63,15 @@ const nestedTitle = (body) => /class="prop-section-title"/.test(body);
 test('L2 circleSampleRowHTML — 절 제목 없이 fieldRowHTML 한 줄 · #icb-sample-row 그대로', () => {
   const body = sampleRowBody();
   assert.equal(nestedTitle(body), false, '★절 안에 .prop-section-title 이 있다');
-  assert.match(body, /return fieldRowHTML\('샘플 그림',/, '★틀의 필드 줄을 안 쓴다');
+  /* 닻 = 켬 삼항 글자째(f8 판 261231 en2 · 켬 'Samples' = 대성 WORDS-ctab-ANSWER-ds :237 lbl-ct-asset-samples · 끔 '샘플 그림' 옛 바이트) */
+  assert.match(body, /return fieldRowHTML\(window\.dstdApply\?\.FAMILY\?\.asset \? 'Samples' : '샘플 그림',/, '★틀의 필드 줄을 안 쓴다');
   assert.match(body, /id="icb-sample-row"/);
   assert.match(readSrc(ROOT, 'js/radial-arrange.js'), /import \{ fieldRowHTML \} from '\.\/props\/_panel-frame\.js';/);
 });
 
 test('N2 ★양성대조 — 옛 절 제목 div 를 되살리면 빨강', () => {
   const src = readSrc(ROOT, 'js/radial-arrange.js');
-  const ANCHOR = "return fieldRowHTML('샘플 그림', `";
+  const ANCHOR = "return fieldRowHTML(window.dstdApply?.FAMILY?.asset ? 'Samples' : '샘플 그림', `";   // 켬 삼항 글자째(L2 와 같은 닻 · 변이 뜻 무변)
   assert.ok(src.includes(ANCHOR), '★변이 닻을 못 찾았다');
   assert.equal(nestedTitle(sampleRowBody(src.replace(ANCHOR, ANCHOR + '\n      <div class="prop-section-title" style="padding-top:10px;">샘플 그림</div>'))), true);
 });
