@@ -4172,7 +4172,7 @@ const _grdScopesOf = (v) => { const p = String(v || '').split(/\s+/).filter(Bool
 const _GRD_DIM_TO = { 'grd-cellpady-number': ['block', 'All cells'] };
 /** #322(지디 261217 ⓑ · 8910 에 이 글 없음) — 대상 흐림 글 «한 자리»: 칸·절째·사슬 셋이 이것만 쓴다(≤40자 · 다르면 grid-dc-0914 빨) */
 const _GRD_DIM_WHY = (target) => `Locked: target is ${_GRD_TARGET_EN[target] || target}`;   // ★② U9(대성 판정 12-09) — 대상 이사(B → A · 시안 13678) 칸 = 흐림 title 에 «어디서 바꾸나» 짧게
-const _GRD_ID_SCOPE = { 'grd-app-eye': 'block all cell', 'grd-stroke-on': 'block all' };   // ★② U8 ② — Stroke 머리 켬/끔(공용 strokeHeadToolsHTML 단추) = B A(DESIGN-② §2 표 · ②시험 d676fc21e)   // ★② U5 ③ — 공용 머리 단추(appearanceHeadToolsHTML)라 마크업에 표식 못 닮 → id 로(시안 13678 B A K)
+const _GRD_ID_SCOPE = { 'grd-app-eye': 'block all cell', 'grd-stroke-on': 'block all', 'grd-target': 'block all row col cell' /* Target 고르개 = 늘 산 칸(승격 다리가 절 안으로 옮김 · 스스로 잠기면 못 돌아옴) */ };   // ★② U8 ② — Stroke 머리 켬/끔(공용 strokeHeadToolsHTML 단추) = B A(DESIGN-② §2 표 · ②시험 d676fc21e)   // ★② U5 ③ — 공용 머리 단추(appearanceHeadToolsHTML)라 마크업에 표식 못 닮 → id 로(시안 13678 B A K)
 function _grdTargetHtml(target, opts) {
   return `
       <div class="prop-row" id="grd-target-row"><span class="prop-label">Target</span>
