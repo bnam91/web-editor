@@ -947,9 +947,11 @@ function _onAllow() {
      *   removed: [[칸 id, 근거]] = 사라진 칸 덧 · labelsAddedDrop: [[라벨, 근거]] = 끔 허용 «새 라벨» 에서 뺌(켬엔 표준 줄 lab 로 그려 prop-label 아님)
      *   idOrder: [[칸 id 차례…], 근거] = 칸 차례 갈음 · rest: ['same', 근거] = 그 밖 바이트 판 갈음(예 #198 snap → 표준 절 잼) */
     e.removed = [...e.removed, ...ok(o.removed)];
+    const adrop = ok(o.addedDrop); if (adrop.length) e.added = e.added.filter((x) => !adrop.includes(x));   // addedDrop: [[칸 id, 근거]] = 끔 허용 «새 칸» 에서 뺌(켬엔 다른 절 줄)
     const drop = ok(o.labelsAddedDrop); if (drop.length) e.labelsAdded = e.labelsAdded.filter((l) => !drop.includes(l));
     if (o.idOrder && Array.isArray(o.idOrder[0]) && String(o.idOrder[1] || '').trim()) e.idOrder = o.idOrder[0];
     if (o.rest && o.rest[0] && String(o.rest[1] || '').trim()) e.rest = o.rest[0];
+    if (o.slot && String(o.slot[1] || '').trim()) e.slot = o.slot[0];   // slot: [값|null, 근거] = align6 슬롯 판 갈음(지디 270101 37 옛 자 걷음)
   }
   return A;
 }

@@ -1,4 +1,4 @@
-/* c7-allow-on-post-b-red.test.mjs — 승격 뒤 c7 L6 허용 표(_c7-allow.d 12~20-post-*) + _onAllow 덧 넷(removed · labelsAddedDrop · idOrder · rest) 시험(지디 270101 · imac-탑-b-빨 · 앱 0 · 판정 f8)
+/* c7-allow-on-post-b-red.test.mjs — 승격 뒤 c7 L6 허용 표(_c7-allow.d 12~20-post-*) + _onAllow 덧 여섯(removed · labelsAddedDrop · idOrder · rest · slot · addedDrop) 시험(지디 270101 · imac-탑-b-빨 · 앱 0 · 판정 f8)
  * 켬(ON_ALLOW) 에만 실림 · 끔(ALLOW) 손 0 · 근거 빈 줄 = 안 실림(심어서 봄) */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,16 +17,19 @@ test('O1 켬에만 실림 — 덧 넷 값', () => {
   for (const n of ['29', '37', '55']) { assert.ok(!ON_ALLOW[n].labelsAdded.includes('Horizontal') && !ON_ALLOW[n].labelsAdded.includes('Vertical'), n); assert.ok(ALLOW[n].labelsAdded.includes('Horizontal'), `끔 ${n} 그대로`); }
   assert.equal(ON_ALLOW['41'].idOrder.indexOf('crt-fullbleed'), 6); assert.equal(ALLOW['41'].idOrder.includes('crt-fullbleed'), false);
   assert.equal(ON_ALLOW['31'].rest, 'same'); assert.equal(ALLOW['31'].rest, 'snap'); assert.equal(ON_ALLOW['31'].std, 'section-layout@main');
+  assert.equal(ON_ALLOW['37'].slot, null); assert.equal(ALLOW['37'].slot, 'align6'); assert.equal(ON_ALLOW['29'].slot, 'align6');   // slot 갈음(22-post-8)
+  assert.equal(ON_ALLOW['37'].added.includes('grd-flatten-cols'), false); assert.ok(ALLOW['37'].added.includes('grd-flatten-cols'));   // addedDrop
 });
 
 test('O2 근거 빈 줄 = 안 실림(덧 넷 · 사본 폴더에 심어 다시 부름)', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'c7post-'));
   fs.mkdirSync(path.join(tmp, '_c7-allow.d'));
   fs.copyFileSync(ALLOW_JS, path.join(tmp, '_c7-allow.js'));
-  fs.writeFileSync(path.join(tmp, '_c7-allow.d', '99-planted.js'), `module.exports = { on: { '43': { removed: [['planted-id', '']], labelsAddedDrop: [['x', ' ']] }, '41': { idOrder: [['a'], ''] }, '31': { rest: ['same', ''] } } };`);
+  fs.writeFileSync(path.join(tmp, '_c7-allow.d', '99-planted.js'), `module.exports = { on: { '43': { removed: [['planted-id', '']], labelsAddedDrop: [['x', ' ']] }, '41': { idOrder: [['a'], ''] }, '31': { rest: ['same', ''] }, '37': { slot: [null, ''], addedDrop: [['grd-flatten-cols', '']] } } };`);
   const P = require(path.join(tmp, '_c7-allow.js'));
   assert.equal(P.ON_ALLOW['43'].removed.includes('planted-id'), false);
   assert.deepEqual(P.ON_ALLOW['41'].idOrder, P.ALLOW['41'].idOrder);
   assert.equal(P.ON_ALLOW['31'].rest, 'snap');
+  assert.equal(P.ON_ALLOW['37'].slot, 'align6'); assert.ok(P.ON_ALLOW['37'].added.includes('grd-flatten-cols'));   // 사본엔 심은 빈 줄만 → 끔 그대로
   // 사본 폴더는 os tmp 에 둠(지우기 손 0)
 });
