@@ -97,7 +97,7 @@ export default {
         typography: { skip: ['*'] }, fill: { skip: ['*'] }, selection: { skip: ['*'] },
       } },
     { sel: '.innercard-block', p: 'icd', block: '50', compDoc: 'section-component-50@main',
-      sec: { content: { 'icd-line-input': ICD_LINES }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color-top:0-0': 'icd-fill-box', 'color-top:end': 'icd-fill-eye', 'color-top:end2': 'icd-fill-remove' }, effects: { 'fx-shadow': 'icd-fx-shadow', 'fx-shadow-level:0-0': '[id="icd-fx-shadow"] .prop-align-group' }   /* 승격 묶음(promo-bridge kit2 09fd49ce · 새 시안 9ac5079) — color → color-top(눈·− 산 칸 = 제 끝 칸) · shadow-preset → fx-shadow 머리 + fx-shadow-level */, template: TPL },
+      sec: { content: { 'icd-line-input': ICD_LINES, 'icd-lines-hint': 'icd-lines-hint' }, layout: { 'indiv-pad': 'icd-pad-number' }, fill: { 'color-top:0-0': 'icd-fill-box', 'color-top:end': 'icd-fill-eye', 'color-top:end2': 'icd-fill-remove' }, effects: { 'fx-shadow': 'icd-fx-shadow', 'fx-shadow-level:0-0': '[id="icd-fx-shadow"] .prop-align-group' }   /* 승격 묶음(promo-bridge kit2 09fd49ce · 새 시안 9ac5079) — color → color-top(눈·− 산 칸 = 제 끝 칸) · shadow-preset → fx-shadow 머리 + fx-shadow-level */, template: TPL },
       exc: {
         fill: { skip: FILL_NONE },
         layout: { skip: ['dimensions', 'gap', 'exclude-padding', 'clip-content'] }, typography: { skip: ['*'] }, selection: { skip: ['*'] },
@@ -153,7 +153,7 @@ export default {
         effects: { skip: ['*'] },
       } },
     { sel: '.qa-block', p: 'qa', block: '54', compDoc: 'section-component-54@main',   /* 새 문서 54(D4h 1443de4) — Ticket 읽기 전용 셋 · 앱 칸 id 없음 → 줄째 값 글(prop-qa.js:44-50) */
-      sec: { template: TPL, 'special:Ticket': { 'qa-ticket-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(1) .prop-value-text', 'qa-title-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(2) .prop-value-text', 'qa-verdict-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(3) .prop-value-text' } },
+      sec: { template: TPL, 'special:Ticket': { 'qa-ticket-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(1) .prop-value-text', 'qa-title-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(2) .prop-value-text', 'qa-verdict-ro:0-0': '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(3) .prop-value-text' }, 'special:Checklist': { 'qa-checklist-ro:0-0': 'qa-checklist' }, 'special:Feedback': { 'qa-feedback-ro:0-0': 'qa-feedback' } },   // 54 Checklist·Feedback 읽기 전용 = 앱 감싸개 id(prop-qa.js 켬만)
       exc: { 'special:Ticket': { drop: ['[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(1) > .prop-label', '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(2) > .prop-label', '[data-sec-state="special:Ticket"] .prop-sec-body > .prop-row:nth-of-type(3) > .prop-label'] },
         layout: { skip: ['*'] }, typography: { skip: ['*'] }, fill: { skip: ['*'] },
         appearance: { skip: ['*'] }, effects: { skip: ['*'] }, selection: { skip: ['*'] },
