@@ -943,6 +943,13 @@ function _onAllow() {
     e.added = [...e.added, ...ok(o.added)];
     e.labelsRemoved = [...e.labelsRemoved, ...ok(o.labelsRemoved)].sort();
     if (o.std && o.std[0] && String(o.std[1] || '').trim()) e.std = o.std[0];   // 지디 (ㄴ) — 근거 있는 표준 문서 이름만
+    /* ★승격 뒤 허용 표(지디 270101 · imac-탑-b-빨): 켬 on 조각 덧 넷 — 다 [값, 근거] 꼴 · 근거 빈 줄 = 안 넣음
+     *   removed: [[칸 id, 근거]] = 사라진 칸 덧 · labelsAddedDrop: [[라벨, 근거]] = 끔 허용 «새 라벨» 에서 뺌(켬엔 표준 줄 lab 로 그려 prop-label 아님)
+     *   idOrder: [[칸 id 차례…], 근거] = 칸 차례 갈음 · rest: ['same', 근거] = 그 밖 바이트 판 갈음(예 #198 snap → 표준 절 잼) */
+    e.removed = [...e.removed, ...ok(o.removed)];
+    const drop = ok(o.labelsAddedDrop); if (drop.length) e.labelsAdded = e.labelsAdded.filter((l) => !drop.includes(l));
+    if (o.idOrder && Array.isArray(o.idOrder[0]) && String(o.idOrder[1] || '').trim()) e.idOrder = o.idOrder[0];
+    if (o.rest && o.rest[0] && String(o.rest[1] || '').trim()) e.rest = o.rest[0];
   }
   return A;
 }

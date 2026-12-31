@@ -1,0 +1,32 @@
+/* c7-allow-on-post-b-red.test.mjs — 승격 뒤 c7 L6 허용 표(_c7-allow.d 12~20-post-*) + _onAllow 덧 넷(removed · labelsAddedDrop · idOrder · rest) 시험(지디 270101 · imac-탑-b-빨 · 앱 0 · 판정 f8)
+ * 켬(ON_ALLOW) 에만 실림 · 끔(ALLOW) 손 0 · 근거 빈 줄 = 안 실림(심어서 봄) */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'module';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const ALLOW_JS = path.join(ROOT, 'tests', 'dom', '_c7-allow.js');
+const { ON_ALLOW, ALLOW } = require(ALLOW_JS);
+
+test('O1 켬에만 실림 — 덧 넷 값', () => {
+  assert.deepEqual(ON_ALLOW['43'].removed.slice(-4).sort(), ['cmp-ovl-num', 'cmp-ovl-num-scrub', 'cmp-rowh-num', 'cmp-rowh-num-scrub']);
+  for (const n of ['29', '37', '55']) { assert.ok(!ON_ALLOW[n].labelsAdded.includes('Horizontal') && !ON_ALLOW[n].labelsAdded.includes('Vertical'), n); assert.ok(ALLOW[n].labelsAdded.includes('Horizontal'), `끔 ${n} 그대로`); }
+  assert.equal(ON_ALLOW['41'].idOrder.indexOf('crt-fullbleed'), 6); assert.equal(ALLOW['41'].idOrder.includes('crt-fullbleed'), false);
+  assert.equal(ON_ALLOW['31'].rest, 'same'); assert.equal(ALLOW['31'].rest, 'snap'); assert.equal(ON_ALLOW['31'].std, 'section-layout@main');
+});
+
+test('O2 근거 빈 줄 = 안 실림(덧 넷 · 사본 폴더에 심어 다시 부름)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'c7post-'));
+  fs.mkdirSync(path.join(tmp, '_c7-allow.d'));
+  fs.copyFileSync(ALLOW_JS, path.join(tmp, '_c7-allow.js'));
+  fs.writeFileSync(path.join(tmp, '_c7-allow.d', '99-planted.js'), `module.exports = { on: { '43': { removed: [['planted-id', '']], labelsAddedDrop: [['x', ' ']] }, '41': { idOrder: [['a'], ''] }, '31': { rest: ['same', ''] } } };`);
+  const P = require(path.join(tmp, '_c7-allow.js'));
+  assert.equal(P.ON_ALLOW['43'].removed.includes('planted-id'), false);
+  assert.deepEqual(P.ON_ALLOW['41'].idOrder, P.ALLOW['41'].idOrder);
+  assert.equal(P.ON_ALLOW['31'].rest, 'snap');
+  // 사본 폴더는 os tmp 에 둠(지우기 손 0)
+});
