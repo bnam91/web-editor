@@ -1,17 +1,53 @@
 /* annot-mode-title-en-s0 — 카드 merge 문 · 주석 라벨 모드 단추 title 켬 영어 글자째 두 줄(f8 판 ① · 대성 판 «그대로» · 탑 261231 · s0pos · 앱 0)
  * 낱말 근거 = srv ds-msg/ctab-ty/WORDS-ctab-sticker.md 96ba6658 끝 «덧» 두 줄(annot-label-mode-text title · annot-label-mode-image title)
  * 켬 = 머리 기본 FAMILY · 끔 = apply.js FAMILY 다 false(overlay · 앱 파일 손 0) → 옛 한글 글자째
- * 장면 = makeAnnotationBlock(카드 빨 시험 ctab-yb-cs-red-s0 an 꼴) + showAnnotationProperties · 단추 = 같은 묶음 안 data-mode="text"·"image" */
+ * 장면 = annotation-1013 꼴(setup · 펜 메뉴 Annotation → 두 점 → Enter → Esc → selectByLabel = 어노테이션 패널 섬 전제 · card-en-off-nb 에 옮긴 원문 그대로) · 단추 = 같은 묶음 안 data-mode="text"·"image"
+ *   ★결과 본 뒤 장면 바꿈(f8 판 261231 · 짐 f42a2a43): 옛 장면 makeAnnotationBlock + showAnnotationProperties 직접 부름 = 켬에서 단추 안 섬(전제 null) → 단언 무변 */
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { bootApp, ROOT } = require('./_root-harness.js');
+const { bootApp, ROOT, waitStableRect } = require('./_root-harness.js');
+const { clickAt } = require('./_click-at.js');
 
 const offOverlay = () => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]);
 const WANT = {
   on: { text: 'Text: double-click the label on the canvas to edit. Enter = new line · ⌘Enter or Esc = done', image: 'Image' },
   off: { text: '텍스트 — 캔버스에서 라벨을 더블클릭해 글을 고칩니다 · Enter 줄바꿈 · ⌘Enter/Esc 마침', image: '이미지' },
 };
+const SEC = '[id="secA"]';
+async function setup(page) {
+  await page.evaluate(() => {
+    const canvas = document.getElementById('canvas');
+    canvas.innerHTML = '<div class="section-block" id="secA" style="position:relative;height:420px;background:#f4f4f6"><div class="section-inner"></div></div>';
+    window.rebindAll?.();
+    window.applyPagePadX?.(window.state?.pageSettings?.padX);   // 복원(applyPageSettings)이 하는 것과 같게 — ⌘Z 비교가 «셋업 차이»로 갈리지 않게
+    window.buildLayerPanel?.();
+  });
+}
+const annotCount = (page) => page.evaluate(() => document.querySelectorAll('#secA .annotation-block').length);
+async function makeAnnotation(page, { p1 = [0.2, 0.3], p2 = [0.45, 0.6] } = {}) {
+  const before = await annotCount(page);
+  await page.click('#fp-pen-btn');
+  await page.click('#fp-pen-menu .fp-menu-item:text-is("Annotation")');
+  await expect.poll(() => page.evaluate(() => document.body.classList.contains('pen-mode')), '★전제: 펜 모드가 켜졌다').toBe(true);
+  const r = await waitStableRect(page, SEC);
+  await clickAt(page, r.left + r.width * p1[0], r.top + r.height * p1[1], { sel: SEC }, { label: '첫 점' });
+  await clickAt(page, r.left + r.width * p2[0], r.top + r.height * p2[1], { sel: SEC }, { label: '둘째 점' });
+  await page.keyboard.press('Enter');
+  await expect.poll(() => annotCount(page), 'Enter 로 어노테이션 하나가 생겼다').toBe(before + 1);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.classList?.contains('annot-label')), '생성 직후 라벨 편집에 들어갔다').toBe(true);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => document.body.classList.contains('pen-mode')), 'Esc 로 펜 모드 종료').toBe(false);
+  return page.evaluate(() => { const all = document.querySelectorAll('#secA .annotation-block'); return all[all.length - 1].id; });
+}
+async function selectByLabel(page, id) {
+  const sel = `[id="${id}"] .annot-label`;
+  const lr = await waitStableRect(page, sel);
+  await clickAt(page, lr.cx, lr.cy, { sel }, { label: '라벨' });
+  await expect.poll(() => page.evaluate((id) => document.getElementById(id).classList.contains('selected')
+    && !!document.querySelector('#panel-right [data-prop-panel="annotation"]'), id), '★전제: 골랐고 어노테이션 패널이 떴다').toBe(true);
+  return lr;
+}
 const titles = (page) => page.evaluate(() => {
   const tabs = [...document.querySelectorAll('#panel-right .prop-panel-tabs [data-rp-tab]')];
   for (const t of [null, ...tabs]) {
@@ -29,12 +65,9 @@ for (const mode of ['on', 'off']) {
     const errs = await bootApp(page, mode === 'off' ? { overlay: offOverlay() } : undefined);
     const fam = await page.evaluate(() => Object.values(window.dstdApply?.FAMILY || {}));
     expect(fam.length > 0 && fam.every((v) => v === (mode === 'on')), `[전제] FAMILY 다 ${mode === 'on'}`).toBe(true);
-    await page.evaluate(async () => {
-      document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove()); window.deselectAll?.();
-      await window.addSection(); const sec = [...document.querySelectorAll('#canvas .section-block')].pop();
-      const b = window.makeAnnotationBlock({ points: [[200, 160], [500, 260]], text: '텍스트' });
-      sec.appendChild(b); window.bindAnnotationSelect?.(b); window.showAnnotationProperties(b);
-    });
+    await setup(page);
+    const id = await makeAnnotation(page);
+    await selectByLabel(page, id);   // 전제 = 골랐고 [data-prop-panel="annotation"] 패널 섬
     await expect.poll(() => titles(page), { message: '[전제] 라벨 모드 단추 둘(같은 묶음)' }).not.toBeNull();
     expect(await titles(page), `★${mode} 단추 title`).toEqual(WANT[mode]);
     expect(errs, errs.join(' | ')).toEqual([]);
