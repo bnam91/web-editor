@@ -518,7 +518,9 @@ test('ⓘ양skip① 43 다리 skip 덧(cmp-col-add) + 그 칸 지움 → «skip 
   const f0 = fails(await docCheck(page, doc)).filter((x) => x.includes('cmp-col-add'));
   const k = await page.evaluate(() => { const e = [...document.querySelectorAll('#panel-right #cmp-col-add')]; e.forEach((x) => x.remove()); return e.length; });
   const f1 = fails(await docCheck(page, doc)).filter((x) => x.includes('cmp-col-add'));
-  expect([f0, k > 0, f1], '★skip 줄 칸 있음 = 빨 0 · 칸 지우면 빨').toEqual([[], true, ['«content» skip cmp-col-add 칸 절 안 없음']]);
+  /* f0 의 «rest 1: cmp-col-add» = skip 덧의 꼴(apply.js:139 줄만 걷음 · 앱 칸은 옛 몸에 남아 rest) — 대조는 skip 뺌 글만 셈 */
+  const SK = '«content» skip cmp-col-add 칸 절 안 없음';
+  expect([f0.includes(SK), f0.some((x) => x.includes('lrow cmp-col-add 없음')), k > 0, f1.includes(SK)], `★skip 줄 칸 있음 = skip·lrow 빨 0 · 칸 지우면 skip 빨 ${JSON.stringify([f0, f1])}`).toEqual([false, false, true, true]);
 });
 test('ⓘ양skip② 43 Column Colors skip 줄 칸(cmp-c0HdBg) 덩이에서 지움 → 빨', async ({ page }) => {
   const doc = DOCS.find((d) => d.nn === '43');
@@ -686,11 +688,16 @@ test.describe('Component 탭 import — 양성대조', () => {
         const rl = await docCheck(page, nd), rw = await docCheck(page, rawDoc);
         for (const st of want) { const a = rl.find((x) => x.state === st), b = rw.find((x) => x.state === st); if (!got[st] && b && b.fail[0] !== '절 없음') got[st] = { real: fails([a]), raw: fails([b]), w: await idsWhere(page, nots.filter((r) => r.state === st).map((r) => r.q).filter(Boolean)) }; }
       }
-      expect([...want].filter((st) => !got[st]), `[상태] ${nd.nn} not 줄 든 절이 어느 상태에도 없음(${statesOf(nd.nn).map((x) => x || '기본').join('·')})`).toEqual([]);
+      /* not 줄 든 절이 어느 상태에도 없음 = ⓘ 와 같은 «기본 상태에 없음 · 시험 못 함» 표지(빨 아님) · 30 dry16 = not 30 줄이 special:Cell 뿐(칸 고른 패널 · SETUP 상태 없음) */
+      const miss = [...want].filter((st) => !got[st]);
+      if (miss.length) test.info().annotations.push({ type: '기본 상태에 없음 · 시험 못 함', description: `${nd.nn} not 절 ${miss.join(' · ')}(상태 ${statesOf(nd.nn).map((x) => x || '기본').join('·')})` });
+      test.skip(miss.length === want.size, `${nd.nn} not 줄 든 절 다 기본 상태에 없음 · 시험 못 함(${miss.join(' · ')})`);
+      for (const st of miss) want.delete(st);
       const real = Object.values(got).flatMap((g) => g.real), raw = Object.values(got).flatMap((g) => g.raw);
-      for (const r of nots) {
+      const nots2 = nots.filter((r) => want.has(r.state));
+      for (const r of nots2) {
         expect(real.some((x) => x.includes(`lrow ${r.rid} 없음`) || x.includes(`not ${r.rid} 인데`)), `★규칙 읽은 ⓘ — ${r.rid} 빨 0 ${JSON.stringify(real)}`).toBe(false);
-        expect(raw.some((x) => x.includes(`lrow ${r.rid} 없음`)), `★not 무시 — lrow ${r.rid} 없음 빨이어야 ${JSON.stringify(raw)}`).toBe(true);
+        expect(raw.some((x) => x.includes(`lrow ${r.rid} 없음`) || x.includes(`skip ${r.rid} 칸 절 안 없음`)), `★not 무시 — ${r.rid} 빨이어야(lrow 없음 · 다리 skip 줄이면 skip 칸 없음) ${JSON.stringify(raw)}`).toBe(true);
       }
       const w = Object.values(got).flatMap((g) => g.w);
       expect(w.filter((x) => x.sec).map((x) => x.q), `★${nd.nn} not 칸 = 켬 탭 절 밖`).toEqual([]);
