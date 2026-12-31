@@ -6,7 +6,8 @@
  * 덧(지디 판 2): 41 모드·배치·대상(#crt-mode·#crt-preset·#crt-fx-target) · 67 타입(#grad-style) 이 켬에서 «보이는 한글»로 남는지 = 같은 probe 로 덤프
  * 난수 고정 = 카드 T 8eca9379c 꼴(mulberry32 · 씨 0x5eed0916 · addInitScript) · 끔 두 판(r1·r2) = 따로 시험(c62 1369801c2 교훈: 한 page 두 부팅 = 저장 문서 다시 읽음)
  * 기대 갈음 = 탑-ial beb299cb(944ce045 갈음 · 스티커 R1~R6 · 도형 P1~P3 덧 · 빨 17)
- * KO4_MODE=D KO4_OUT=<폴더> */
+ * ★단언 판(A 덤프 ko4-D-out-7c4c0d68d-jh 5005cbdb · 41s ko4-D-out-6c0450e32-jh 68e574cb 뒤): 기대 ef6fc203(N1·N5·N6·N7 → 지킴 G5~G8 · 41 → 41s 스택 · 빨 14) · 끔 고정본 fixtures/ko4/off-A.json = 41s 덤프 off-r1.json 바이트 그대로(dec2c9db · r1 = r2)
+ * KO4_MODE=D KO4_OUT=<폴더> = 덤프만 · 없음 = 단언 판 */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path');
 const { bootApp } = require('./_root-harness.js');
@@ -15,6 +16,47 @@ const MODE = process.env.KO4_MODE || 'T';
 const OUT = process.env.KO4_OUT || null;
 const HAN = /[ᄀ-ᇿ㄰-㆏가-힯]/;
 const RAND_SEED = 0x5eed0916;
+const crypto = require('crypto');
+const DIR = path.join(__dirname, 'fixtures', 'ko4');
+const EXP = path.join(DIR, 'ko4-name-red-expect-ial.md'), EXP_MD5 = 'ef6fc203';
+const OFF = path.join(DIR, 'off-A.json');
+/* 기대 줄(ial ef6fc203 표 글자째 · [장면, 탭|star, 칸 id, 잴 것, 켬 기대, 줄, 빨|지킴]) · 자리 = A 켬 덤프에서 그 글이 보인 탭(스티커 − 는 숨은 DOM title)
+   잴 것: row = 그 칸 옛 .prop-row 안 보이는 제 글 | std = 그 칸 표준 줄 [data-rid] 안 보이는 제 글 | text = 단추 글 | title | aria | has = 그 탭 보이는 글에 있음 */
+const SH = "The fill is the sticker's shape — it can't be removed yet", HL = "Can't remove yet — the highlight would disappear";
+const ROWS = [
+  ['41s', 'design', 'crt-sheetw-number', 'row', 'Sheet size', 'N2', '빨'],
+  ['41s', 'design', 'crt-jitter-number', 'row', 'Scatter', 'N3', '빨'],
+  ['41s', 'design', 'crt-reshuffle', 'text', 'Reroll', 'N4', '빨'],
+  ['41s', 'design', 'crt-reshuffle', 'title', 'Reroll to a different arrangement when Scatter is above 0', 'N4t', '빨'],
+  ['61', 'design', 'stk-icon-fill-remove', 'title', "Can't remove yet — the icon would disappear", 'R1', '빨'],
+  ['64', 'design', 'stk-hl-fill-remove', 'title', HL, 'R2', '빨'],
+  ['63', 'design', 'stk-hlb-fill-remove', 'title', HL, 'R3', '빨'],
+  ['59', 'design', 'stk-bg-fill-remove', 'title', SH, 'R4', '빨'],
+  ['73', 'design', 'stk-bg-fill-remove', 'title', SH, 'R5', '빨'],
+  ['73n', 'design', 'stk-bg-fill-remove', 'title', "Can't remove yet — the number would disappear", 'R6', '빨'],
+  ['25', 'design', 'shape-ellipse-colors-reset', 'text', 'Clear circle colors', 'P1', '빨'],
+  ['27', 'star', 'shape-star-one-reset', 'text', 'Clear star color', 'P2', '빨'],
+  ['27', 'star', 'shape-star-one-done', 'text', 'Finish', 'P3', '빨'],
+  ['27', 'star', 'shape-star-one-row', 'title', 'Only star 2 changes color — clear it to follow the block color (Esc to finish)', 'P4', '빨'],   // 고른 별 = enterStarMode(b, 1) → N = 2
+  ...['61', '64', '63', '59', '73', '73n'].map((k) => [k, 'design', { 61: 'stk-icon-fill-remove', 64: 'stk-hl-fill-remove', 63: 'stk-hlb-fill-remove' }[k] || 'stk-bg-fill-remove', 'aria', 'Remove fill', 'R 지킴', '지킴']),
+  ['25', 'design', null, 'has', 'Circle 1', 'P 지킴', '지킴'], ['25', 'design', null, 'has', 'Circle 2', 'P 지킴', '지킴'], ['27', 'star', null, 'has', 'Star 2', 'P 지킴', '지킴'],
+  ['35', 'design', 'stb-title-size-number', 'std', 'Title size', 'G5', '지킴'],
+  ['67', 'design', 'grad-dir-row', 'std', 'Direction', 'G6', '지킴'],
+  ['57', 'component', 'mkp-sec-id-input', 'std', 'Section', 'G7', '지킴'],
+  ['58', 'component', 'mkp-sec-id-input', 'std', 'Section', 'G8', '지킴'],
+  ['41', 'component', 'crt-mode', 'std', 'Mode', 'G4', '지킴'], ['41', 'design', 'crt-fx-target', 'std', 'Target', 'G4', '지킴'],
+  ['41s', 'component', 'crt-preset', 'std', 'Preset', 'G4', '지킴'], ['67', 'component', 'grad-style', 'std', 'Style', 'G4', '지킴'],
+  ['57', 'component', 'mkp-sec-id-input', 'aria', 'Section ID', 'G2', '지킴'], ['58', 'component', 'mkp-sec-id-input', 'aria', 'Section ID', 'G2', '지킴'],
+  ['41s', 'design', null, 'has', 'Sheet height', 'G2', '지킴'], ['41s', 'component', null, 'has', 'Samples', 'G2', '지킴'],
+  ['57', 'component', null, 'has', 'Import', 'G2', '지킴'], ['58', 'component', null, 'has', 'Import', 'G2', '지킴'],
+];
+const measure = (f, id, what, want) => {
+  if (what === 'has') return f.texts.some((x) => x.t === want) ? want : `(없음) ${f.texts.map((x) => x.t).join('|')}`;
+  const p = f.probe[id]; if (!p || !p.on) return '(칸 없음)';
+  if (what === 'row') return (p.rowWords || []).join('|');
+  if (what === 'std') return (p.stdWords || []).join('|');
+  return p[what];
+};
 /* 장면 = [넣기, 블럭 클래스, 깃발, 잴 칸 id(빨 칸 + 지디 판 2 칸)] */
 const SC = {
   '35': ['return window.addStepBlock({})', 'step-block', 'card', ['stb-title-size-number']],
@@ -130,7 +172,9 @@ async function offAll(page) {
   return got;
 }
 
-if (MODE !== 'D') test.skip('단언 판 = 기대 갈음(지디 판 2) 뒤 커밋', () => {});
+if (MODE !== 'D') test('E0 기대 고정 — ial md5', () => {
+  expect(crypto.createHash('md5').update(fs.readFileSync(EXP)).digest('hex').slice(0, 8)).toBe(EXP_MD5);
+});
 
 for (const k of Object.keys(SC)) {
   test(`ON ${k} 켬(${SC[k][2]}) → 끔 → 다시 켬 — 덤프`, async ({ page }) => {
@@ -152,16 +196,36 @@ for (const k of Object.keys(SC)) {
     const data = await page.evaluate((i) => { const d = document.getElementById(i).dataset; return { mode: d.mode || '', shapeType: d.shapeType || '', ellipseCount: d.ellipseCount || '', starCount: d.starCount || '', shape: d.shape || '', count: d.count || '', countShape: d.countShape || '', device: d.device || '' }; }, id);
     dump(`on-${k}`, { id, data, star, errs, family: await page.evaluate(() => ({ ...window.dstdApply.FAMILY })), on1, off, on2,
       ko: Object.fromEntries(Object.entries(on1).map(([t, v]) => [t, v && ko(v)])) });
+    if (MODE !== 'D') {
+      for (const [, t, cid, what, want, row, kind] of ROWS.filter((w) => w[0] === k)) for (const [lab, r] of [['켬', t === 'star' ? star.on1 : on1], ['끔→켬', t === 'star' ? star.on2 : on2]]) {
+        if (t === 'star') expect(r.modeOk, `[전제] ${row} ${lab} 고른 별 모드 섬`).toBe(true);
+        const f = t === 'star' ? r.f : r[t];
+        expect(f, `[전제] ${k} ${t} 탭 있음`).toBeTruthy();
+        if (what === 'row' || what === 'std' || what === 'text') expect.soft(f.probe[cid]?.vis, `[전제] ${row} ${lab} #${cid} 보임`).toBe(true);
+        expect.soft(measure(f, cid, what, want), `${kind === '빨' ? '★' : ''}${row} ${k} ${lab} ${t} ${cid ? '#' + cid + ' ' : ''}${what} = ${want}(${kind})`).toBe(want);
+      }
+    }
     expect(errs.filter((e) => !/ResizeObserver/.test(e)), `pageerror 0 ${k}`).toEqual([]);
   });
 }
 
-for (const r of ['r1', 'r2']) {
+for (const r of (MODE === 'D' ? ['r1', 'r2'] : ['A'])) {
   test(`OFF-${r} 끔 — 25·27(+고른 별)·35·41·41s·67·57·58·59·61·63·64·73·73n 패널 HTML 덤프(r1·r2 바이트 같아야 고정본)`, async ({ page }) => {
     test.setTimeout(300000);
     const errs = await boot(page);
     const got = await offAll(page);
     dump(`off-${r}`, got);
+    if (MODE !== 'D') {
+      const want = JSON.parse(fs.readFileSync(OFF, 'utf8')), diff = [];
+      for (const k of Object.keys(want)) for (const t of Object.keys(want[k])) {
+        const gs = String(got[k]?.[t] ?? ''), ws = String(want[k][t]); if (gs === ws) continue;
+        let i = 0; while (i < gs.length && i < ws.length && gs[i] === ws[i]) i++;
+        const lineAt = (s) => { let n = 0; for (const ln of s.split('\n')) { if (i <= n + ln.length) return ln; n += ln.length + 1; } return ''; };   // 첫 다른 자리 i 가 든 줄(고정 창 0)
+        console.log(`[끔 다름] ${k}/${t} 첫 다른 자리 ${i}\n  got : ${JSON.stringify(lineAt(gs))}\n  want: ${JSON.stringify(lineAt(ws))}`);
+        diff.push(`${k}/${t} 길이 ${gs.length} ≠ ${ws.length}`);
+      }
+      expect(diff, 'G1 끔 패널 바이트 = A 고정본(끔 바이트 0 어김)').toEqual([]);
+    }
     expect(errs.filter((e) => !/ResizeObserver/.test(e)), 'pageerror 0').toEqual([]);
   });
 }
