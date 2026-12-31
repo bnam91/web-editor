@@ -18,7 +18,8 @@ const fit = (page, id) => page.evaluate((i) => {
   e.scrollIntoView({ block: 'center' });
   const s = e.closest('.slot') || e.parentElement, b = e.getBoundingClientRect(), c = s.getBoundingClientRect();
   const inSlot = b.left >= c.left - 0.5 && b.right <= c.right + 0.5 && b.top >= c.top - 0.5 && b.bottom <= c.bottom + 0.5;
-  return { id: i, h: Math.round(b.height * 10) / 10, w: Math.round(b.width * 10) / 10, slotW: Math.round(c.width * 10) / 10, slotH: Math.round(c.height * 10) / 10, inSlot, styleH: e.style.height || '', ok: inSlot && b.height <= 22.5 };
+  const k = s.dataset?.k ?? null, mid = i === 'grd-col-ratio-reset';   // ★승격 기대 갈음 ②(지디 261231): 29·37·55 되돌림 = 끝 칸 아님 → 그 줄 0-1 칸 글 단추(bridge/chart.js:82 'grd-col-ratio:0-1' · sections.js 29·37·55 grd-col-ratio val 0-1 «Equal column widths») = 제 칸 안 · 22 높이 자는 끝 칸만
+  return { id: i, k, h: Math.round(b.height * 10) / 10, w: Math.round(b.width * 10) / 10, slotW: Math.round(c.width * 10) / 10, slotH: Math.round(c.height * 10) / 10, inSlot, styleH: e.style.height || '', ok: mid ? inSlot && k === 'grd-col-ratio:0-1' : inSlot && b.height <= 22.5 };
 }, id);
 
 const R = [['29', 'grd-col-ratio-reset'], ['37', 'grd-col-ratio-reset'], ['55', 'grd-col-ratio-reset'], ['30', 'tbl-col-ratio-reset'], ['21', 'icn-preset-new-cat-btn'], ['14', 'asset-ratio'], ['31', 'cvb-ratio', 'design']];   /* 뒤 둘 = 비율 자물쇠(끝 슬롯 껍데기 · 같은 2px · 지디 261227 «R1 에 ratio 자물쇠 둘») · R2 없음 */
@@ -37,7 +38,7 @@ test('R1·R2 Ratio·표칸·아이콘 새 분류 끝 칸 = 22 안 + 누름 동�
       /* 고르지 않은 비율을 패널 비율 칸으로 세운 뒤(사람 손 = 칸에 2:1 · Enter) 누름 → 같은 비율 */
       const set = await page.evaluate((i) => { const b = document.getElementById(i); const row = b.closest('[data-rid]') || b.closest('.prop-row') || b.parentElement;
         const inp = [...(row?.querySelectorAll('input[type="text"], input:not([type])') || [])][0]; if (!inp) return null;
-        inp.focus(); inp.value = '2:1'; for (const t of ['input', 'change']) inp.dispatchEvent(new Event(t, { bubbles: true })); inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); inp.blur(); return inp.id || '(id 없음)'; }, id);
+        const n = Math.max(2, JSON.parse(window.__u3T?.dataset.cols || '[]').length); inp.focus(); inp.value = '2' + ':1'.repeat(n - 1);   /* ★결과 본 뒤 고침(promoexp10 R2 37 = 칸 셋에 2:1 → before 셋 다 1 = 잼 못 함): 열 수만큼 고르지 않은 비율 · 둘 = 옛 2:1 그대로 */ for (const t of ['input', 'change']) inp.dispatchEvent(new Event(t, { bubbles: true })); inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); inp.blur(); return inp.id || '(id 없음)'; }, id);
       await settle(page);
       const w = () => page.evaluate((t) => { const b = window.__u3T; if (!b) return null;
         if (t === 'grd') return JSON.parse(b.dataset.cols || '[]').map((c) => JSON.stringify(c));

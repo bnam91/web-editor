@@ -470,9 +470,10 @@ test('D18 그리드 블럭 배경 — 머리 ＋/− 정본 · 배경색 = 표�
   const tg = page.locator('#grd-bbg-fill-add'); await tg.scrollIntoViewIfNeeded(); await tg.click();
   await page.waitForSelector('#grd-bbg-color', { state: 'attached' });
   const r = await page.evaluate(() => { const s = document.getElementById('grd-bbg-section');
-    /* ★켬 갈래(fillstd-f3 #10 · bridge/chart.js:36 'color-bg:0-0' grd-bbg-hex): 배경색 = Fill 표준 행 rid color-bg(.ui-fill-layer 밖) · 끔 = 옛 자 그대로 */
+    /* ★켬 갈래(fillstd-f3 #10 · bridge/chart.js:36 'color-bg:0-0' grd-bbg-hex): 배경색 = Fill 표준 행 rid color-bg(.ui-fill-layer 밖) · 끔 = 옛 자 그대로
+       ★승격 기대 갈음 ②(지디 261231 · promoexp10 f81205cd): 블럭 바탕 줄 rid color-bg → grd-bbg-color(bridge/chart.js:34 'grd-bbg-color:0-0' · sections.js:13149) */
     const F = document.querySelector('#panel-right .prop-section[data-sec="fill"] .prop-std');
-    return { inLayer: ['grd-bbg-color', 'grd-bbg-hex', 'grd-bbg-alpha'].every((i) => !!(F ? F.querySelector('[data-rid="color-bg"] #' + i) : s.querySelector('.ui-fill-layer #' + i))), rm: document.getElementById('grd-bbg-fill-remove')?.getAttribute('aria-disabled'),
+    return { inLayer: ['grd-bbg-color', 'grd-bbg-hex', 'grd-bbg-alpha'].every((i) => !!(F ? F.querySelector('[data-rid="grd-bbg-color"] #' + i) : s.querySelector('.ui-fill-layer #' + i))), rm: document.getElementById('grd-bbg-fill-remove')?.getAttribute('aria-disabled'),
       why: document.getElementById('grd-bbg-fill-remove')?.title, add: !!document.getElementById('grd-bbg-fill-add'), toggle: !!document.getElementById('grd-bbg-toggle')?.checked }; });
   expect(r, '★표준 줄 · 옛 id · − 산다 · 머리 ＋ 없음(켜짐) · 옛 체크 0').toEqual({ inLayer: true, rm: null, why: 'Remove fill', add: false, toggle: false });   /* ★기대 바뀜(S1 덧 K2 · 샤샤·지디 261212): Fill − aria·title «칠 지우기» → «Remove fill» */
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -497,13 +498,16 @@ test('D19 글 스티커 배경 − / ⌘Z / ＋ · 아이콘·형광펜·원 = �
   expect([s0.layers, s0.add, s0.hex], '[전제] 글 스티커 배경 = 칠 있음 · 옛 id').toEqual([1, false, 'FF0000']);
   await rmClick(page, '#stk-t-fill-remove'); await raf(page);   // ★켬 갈래(fillstd-f3 #11 · bridge/sticker.js:105 drop '{p}-fill-remove')
   const s1 = await st2(page, id, K);
-  expect([s1.v, s1.layers, s1.add], '★− = bgColor transparent · «칠 없음» · 머리 ＋').toEqual(['transparent', 0, true]);
+  /* ★승격 기대 갈음 ②(지디 261231): 켬(표준 줄) = 색 줄 늘 섬 · 머리 ＋ 없음 · 칸 = FFFFFF 0%(prop-sticker.js:383 on: dstd · hex #ffffff · alpha 0 · :489 머리 ＋ 없음) · 끔 = 옛 자 그대로 */
+  const STD = await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .prop-std'));
+  if (STD) expect([s1.v, s1.layers, s1.add, s1.hex, await page.evaluate(() => document.getElementById('stk-t-bg-alpha')?.value ?? null)], '★켬 − = bgColor transparent · 색 줄 늘 섬 · ＋ 없음 · FFFFFF 0%').toEqual(['transparent', 1, false, 'FFFFFF', '0']);
+  else expect([s1.v, s1.layers, s1.add], '★− = bgColor transparent · «칠 없음» · 머리 ＋').toEqual(['transparent', 0, true]);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.bgColor ?? null, id), { message: '★⌘Z 한 칸 = 지우기 전 색' }).toBe('#ff0000');
   await page.keyboard.press('Meta+Shift+z'); await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.bgColor ?? null, id)).toBe('transparent');
   await page.evaluate((id) => { const b = document.getElementById(id); window.selectBlock?.(id); window.showStickerProperties(b); }, id);
-  await page.click('#stk-t-fill-add'); await raf(page);
-  expect((await st2(page, id, K)).v, '★＋ = 지난 색').toBe('#ff0000');
+  if (!STD) { await page.click('#stk-t-fill-add'); await raf(page);   // ★켬 = ＋ 없음(prop-sticker.js:489) → 끔만
+    expect((await st2(page, id, K)).v, '★＋ = 지난 색').toBe('#ff0000'); }
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -631,7 +635,8 @@ for (const [name, add, cls, colorId, prefix] of [
     const errs = await bootBlk(page, add, cls);
     await page.waitForSelector('#panel-right .prop-section[data-sec="fill"]', { state: 'attached' });
     /* ★켬 갈래(fillstd-f3 #14·#15 · bridge/text.js:110 qt-textcol · bridge/chart.js:217 grb-label = 행 rid color-text): 인용구·그래프 몸 색 = 글자색 행 · 나머지 여섯 = 옛 color/color-bg 그대로 · 끔 = 옛 자 그대로 */
-    const RT = ['quote', 'graph'].includes(name) ? '.prop-std [data-rid="color-text"]' : '.prop-std [data-rid="color"], .prop-std [data-rid="color-bg"]';
+    /* ★승격 기대 갈음 ②(지디 261231): 섹션·화살 스티커·벡터 = 새 rid color-top(bridge/frame.js:134 sec-bg-color · sticker.js:84 stk-arrow-color-hex · asset.js:88 vb-hex) · 나머지 그대로 */
+    const RT = ['quote', 'graph'].includes(name) ? '.prop-std [data-rid="color-text"]' : ['section', 'sticker-arrow', 'vector'].includes(name) ? '.prop-std [data-rid="color-top"]' : '.prop-std [data-rid="color"], .prop-std [data-rid="color-bg"]';
     const o = await page.evaluate(([colorId, prefix, RT]) => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); const hex = document.getElementById(`${colorId}-hex`);
       const S = !!f.querySelector('.prop-std');
       return { parts: f.querySelectorAll(S ? '.prop-std' : '.ui-fill[data-part="fill"]').length, inLayer: !!hex?.closest(S ? RT : '.ui-fill[data-part="fill"] > .ui-fill-layer[data-fill-index="0"]') && f.contains(hex),
@@ -1193,7 +1198,10 @@ test('D40 여러 고름 Fill — 키 없는 에셋 = 단일 패널과 같은 «�
   const single = (id) => page.evaluate((id) => { window.deselectAll(); window.selectBlock?.(id); window.showAssetProperties(document.getElementById(id)); return document.getElementById('asset-bg-hex')?.dataset.fillKind ?? null; }, id);
   expect(await single(ids[0]), '[전제] 단일 패널 = Image 줄(12303ⓐ)').toBe('image');
   await open([ids[0], ids[1]]);
-  expect(await ui(), '★키 없는 에셋 둘 = 여러 고름도 «칠 없음»(색 칸 0)').toEqual({ fill: true, empty: true, hex: null, mixed: false });
+  /* ★승격 기대 갈음 ②(지디 261231 · 대성 셈 셋): 켬(표준 줄) = 빈 절 0(apply.js:87-94 hideEmptySecs · 지디 261227 ③) → Fill 절 숨음 · 색 칸 없음 · 끔 = 옛 자 그대로 */
+  const empty2 = await page.evaluate(() => { const f = document.querySelector('#panel-right .prop-section[data-sec="fill"]'); return f?.querySelector('.prop-std') ? { hid: f.hidden === true, hex: document.getElementById('msp-fill-hex')?.value ?? null } : null; });
+  if (empty2) expect(empty2, '★켬 키 없는 에셋 둘 = Fill 절 숨음 · 색 칸 없음').toEqual({ hid: true, hex: null });
+  else expect(await ui(), '★키 없는 에셋 둘 = 여러 고름도 «칠 없음»(색 칸 0)').toEqual({ fill: true, empty: true, hex: null, mixed: false });
   await page.evaluate(async (id) => { const m = await import('/js/props/_fill-section.js'); const it = m.fillKindOf(document.getElementById(id)); it.k.paint(it.block, '#12ab34'); }, ids[2]);
   await open([ids[0], ids[2]]);
   expect((await ui()).mixed, '★키 없음 + 색 = Mix').toBe(true);
