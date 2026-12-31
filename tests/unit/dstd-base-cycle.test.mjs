@@ -7,7 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+import { fileURLToPath } from 'url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []));
 const IMP = /(?:import\s[^;]*?from\s*|import\s*\(\s*|import\s+|export\s[^;]*?from\s*)['"`][^'"`]*dstd\//;   /* re-export 덧(U403 탑 261227 · PD1 합침) */
 const famOf = (src) => { const m = src.match(/export const FAMILY = \{([^}]*)\}/); return m && [...m[1].matchAll(/(\w+)\s*:\s*(\w+)/g)].map((x) => [x[1], x[2]]); };

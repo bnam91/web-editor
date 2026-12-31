@@ -8,9 +8,11 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { fileURLToPath } from 'url';
+import { mkTmpRoot } from './_tmproot.js';   // 치우기는 공용 자(_tmproot.js)가 쥔다 — tmproot-sole-owner T6
 import { generate, write, BUNDLES } from '../../tools/dstd-gen.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const D = path.join(ROOT, 'js', 'dstd');
 const evalDefault = (src) => new Function(src.replace(/^\s*export default\s+/m, 'return '))();
 const load = (dir, n) => evalDefault(fs.readFileSync(path.join(D, dir, `${n}.js`), 'utf8'));
@@ -37,7 +39,7 @@ const ridMiss = (sections, bundle, exc) => {
 };
 
 test('G1 대본 두 번 = 묶음 파일 바이트 같음', { skip: !fs.existsSync(SURVEY) && '조사 폴더 없음' }, () => {
-  const a = fs.mkdtempSync(path.join(os.tmpdir(), 'dstd-gen-a-')), b = fs.mkdtempSync(path.join(os.tmpdir(), 'dstd-gen-b-'));
+  const a = mkTmpRoot('dstd-gen-a-'), b = mkTmpRoot('dstd-gen-b-');
   const fa = write(generate(), a), fb = write(generate(), b);
   assert.equal(fa.length, fb.length);
   fa.forEach((f, i) => assert.ok(fs.readFileSync(f).equals(fs.readFileSync(fb[i])), path.relative(a, f)));

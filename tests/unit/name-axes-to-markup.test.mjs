@@ -449,9 +449,19 @@ const ESC_DEFS = [
   "pages/projects.html|esc",
 ];
 
+/* ★지어진 파일 = X9 셈 밖(지디 261231 CI X9 (가)): tools/dstd-sync.sh 가 카탈로그에서 베껴 쓰는 사본 넷 · 리터럴 경로만 · 글로브·폴더 통째 0 · ESC_DEFS 늘림 0 */
+const ESC_GENERATED = ['js/dstd/asm.js', 'js/dstd/atomsx/hint.js', 'js/dstd/atomsx/row-label.js', 'js/dstd/atomsx/thumb.js'];
+const GEN_MARK = 'tools/dstd-sync.sh 가 씀';
+
+test('X9′ ★X9 셈 밖 지어진 파일은 머리글 표식이 있다(손 파일을 빼 숨기지 못한다)', () => {
+  assert.equal(ESC_GENERATED.length, 4, '★X9 뺀 목록이 넷이 아니다 — 늘리려면 다시 판(지디·f8 ⓒ)');
+  for (const f of ESC_GENERATED) assert.ok(fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n', 2).join('\n').includes(GEN_MARK), `${f}: 머리글 «${GEN_MARK}» 없음 — 지어진 파일이 아니면 X9 에서 빼지 마라`);
+});
+
 test('X9 ★esc 사본이 늘지도, 죽은 채 남지도 않는다', () => {
   const found = [];
   for (const f of sources()) {
+    if (ESC_GENERATED.includes(f.rel)) continue;
     const re = /\b(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)\s*[=(]/g;
     let m;
     while ((m = re.exec(f.raw))) {

@@ -68,7 +68,10 @@ function walk(dir, out = []) {
 const _req = createRequire(import.meta.url);
 const { stripComments } = _req('./_strip-comments.js');
 
-const FILES = walk(path.join(REPO, 'js')).map(p => path.relative(REPO, p).split(path.sep).join('/'));
+/* ★지어진 파일 = 셈 밖(지디 261231 CI T0-b): tools/dstd-sync.sh 가 카탈로그에서 베껴 쓰는 사본 — 앱 손 파일 아님 · 리터럴 경로 하나 · 글로브·폴더 통째 0 */
+const GENERATED = ['js/dstd/asm.js'];
+const GEN_MARK = 'tools/dstd-sync.sh 가 씀';
+const FILES = walk(path.join(REPO, 'js')).map(p => path.relative(REPO, p).split(path.sep).join('/')).filter(f => !GENERATED.includes(f));
 const SRC = new Map(FILES.map(f => [f, stripComments(fs.readFileSync(path.join(REPO, f), 'utf8'))]));
 
 /* ★MIGRATED 판정 — 「_helpers.js 에서 alignBtn 을 import 했는가」 하나뿐이다.
@@ -113,6 +116,11 @@ test('T0-a ★정렬 버튼 총량이 «146 아래로 안 내려간다» (리터
     `리터럴 ${literalButtons} + 호출 ${callCount} = ${sum} — 146 미만이다. ` +
     `이관은 1:1 치환이라 «합이 불변»이어야 한다. 줄었다면 (a) 버튼이 증발했거나 ` +
     `(b) 이 파일의 탐지 패턴이 못 따라간 것이다. 둘 다 조용히 넘어가면 안 되는 일이다.`);
+});
+
+test('T0-b′ ★셈 밖 지어진 파일은 머리글 표식이 있다(손 파일을 빼 숨기지 못한다)', () => {
+  assert.equal(GENERATED.length, 1, '★T0 뺀 목록이 하나가 아니다 — 늘리려면 다시 판');
+  for (const f of GENERATED) assert.ok(fs.readFileSync(path.join(REPO, f), 'utf8').split('\n', 2).join('\n').includes(GEN_MARK), `${f}: 머리글 «${GEN_MARK}» 없음 — 지어진 파일이 아니면 셈에서 빼지 마라`);
 });
 
 test('T0-b ★alignBtn 호출 수가 래칫과 «정확히» 같다', () => {

@@ -255,7 +255,7 @@ export function showCouponProperties(block, slotKey) {
       sec('position', positionSectionHTML({ prefix: 'cpn', flowAlign6: compTabInScope(block), posEl: block }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="cpn-align-row" data-float-align-row='), { headTools: positionHeadToolsHTML({ ialId: 'cpn-float-toggle', ialOn: isFloat(block) }) }),   // 234 IAL — 흐름 = X/Y disabled · 떠 있음 = 정렬·X/Y
       sec('kind', _on ? _presetSelectHTML(block) : couponPresetChipsHTML(block)),
       sec('content', _on ? `
-      <div class="prop-hint" id="cpn-slot-hint" style="padding:2px 8px;line-height:1.5">Click text on the canvas to open its field. ${openKey ? `Open now: <b>${_esc(_SLOT_EN[openKey] || openKey)}</b>` : 'No field is open.'}${couponStubHasRoom(block) ? '' : `
+      <div class="prop-hint" id="cpn-slot-hint" style="padding:var(--ui-space-0_5) var(--ui-space-2);line-height:1.5">Click text on the canvas to open its field. ${openKey ? `Open now: <b>${_esc(_SLOT_EN[openKey] || openKey)}</b>` : 'No field is open.'}${couponStubHasRoom(block) ? '' : `
         <br>No room for Stub/header text. Choose a preset with a split or perforation.`}</div>
 ${_slotListHTML(block, openKey)}` : `
       <div class="prop-hint" style="padding:2px 8px;line-height:1.5">★캔버스에서 글자를 누르면 <b>그 칸만</b> 열립니다. 지금은 ${openKey ? `<b>${_esc(openKey)}</b> 칸이 열려 있습니다.` : '아무 칸도 펼치지 않은 상태입니다.'}${couponStubHasRoom(block) ? '' : `
