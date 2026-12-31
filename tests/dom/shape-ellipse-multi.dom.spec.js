@@ -107,10 +107,10 @@ test('E1 원 패널에 「갯수」 칸이 있다 (1~10 · 기본 1)', async ({ 
     const n = document.getElementById('shape-ellipse-count-num');
     const labels = [...document.querySelectorAll('#prop-panel .prop-label, .prop-label')].map((e) => e.textContent.trim());
     const row = n?.closest('.prop-std [data-rid]');   // ★켬 갈래(four6 · 지디 270101 f8 꼴): 칸 = 표준 줄(bridge/shape.js:49 kind) · 이름표 = 카탈로그 sections.js:3219 lab @lbl-count → labels.js:1873-1874 en «Count»
-    return { has: !!n, min: n?.min, max: n?.max, value: n?.value, labels, on: window.dstdApply?.FAMILY?.shape === true, rid: row?.dataset.rid ?? null, vis: !!n?.getClientRects().length, rowText: row ? row.innerText.split('\n').map((t) => t.trim()).filter(Boolean) : [] };
+    return { has: !!n, min: n?.min, max: n?.max, value: n?.value, labels, on: window.dstdApply?.FAMILY?.shape === true, rid: row?.dataset.rid ?? null, vis: !!n?.getClientRects().length, w: n ? Math.round(n.getBoundingClientRect().width * 10) / 10 : 0, rowText: row ? row.innerText.split('\n').map((t) => t.trim()).filter(Boolean) : [] };
   });
   expect(r.has, `갯수 칸 (라벨 전수: ${JSON.stringify(r.labels)})`).toBe(true);
-  if (r.on) expect([r.rid, r.vis, r.rowText.includes('Count')], `★켬 = 칸 표준 줄(Component 탭) 보임 · 보이는 글 Count ${JSON.stringify(r.rowText)}`).toEqual(['shape-ellipse-count-num', true, true]);
+  if (r.on) expect([r.rid, r.vis, r.w > 0, r.rowText.includes('Count')], `★켬 = 칸 표준 줄(Component 탭) 보임 · 칸 폭 >0(${r.w}) · 보이는 글 Count ${JSON.stringify(r.rowText)}`).toEqual(['shape-ellipse-count-num', true, true, true]);
   else expect(r.labels).toContain('Count');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «개수») · 그 앞 기대 바뀜(rpqa g2#22 · 탑 261128) — 라벨 «갯수» → 표준어 «개수»(버즈와 같은 낱말)
   expect([r.min, r.max, r.value]).toEqual(['1', '10', '1']);
   expect(errs, errs.join(' | ')).toEqual([]);
