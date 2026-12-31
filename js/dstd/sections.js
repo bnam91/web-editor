@@ -1523,7 +1523,7 @@ export default {
  },
  "section-component-08@main": {
   "id": "section-component-08@main",
-  "saved": "2026-12-31T03:00:00.000Z",
+  "saved": "2026-12-31T17:41:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -1547,10 +1547,25 @@ export default {
     "val": {
      "0-0": "Body"
     }
+   },
+   {
+    "mol": "mol-num",
+    "label": "short",
+    "lab": "@lbl-tag-horizontal-padding",
+    "rid": "txt-label-padx-number",
+    "note": "#txt-label-padx-number · js/props/prop-text-template.js:208-209 · 06 과 같은 줄 · 글 종류 «Label» 일 때만 보임(prop-text-wireup-type.js:67) · 값 = 앱 기본 0 · 지디·f8 270101",
+    "val": {
+     "0-0": "ico:w|0"
+    },
+    "full": true
    }
   ],
-  "ids": "Component 절 · 블럭 08 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group\n@dev30(jihye-태양 261231 · 바탕 @main · 꼬리표 text-ctag 7ef3e1d3) · C1·C2 Text style 줄",
-  "dim": {}
+  "ids": "Component 절 · 블럭 08 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group\n@dev30(jihye-태양 261231 · 바탕 @main · 꼬리표 text-ctag 7ef3e1d3) · C1·C2 Text style 줄\n@dev31(대성 270101 · 바탕 @dev30) · Tag horizontal padding 줄 덧 = 06 과 같은 줄 · 글 종류 «Label» 일 때만 서는 칸(#txt-label-padx-wrap · prop-text-wireup-type.js:66-67) → 평소 흐림",
+  "dim": {
+   "08": {
+    "txt-label-padx-number": "Only when Text style is Label"
+   }
+  }
  },
  "section-component-09@main": {
   "id": "section-component-09@main",
@@ -1795,7 +1810,7 @@ export default {
  },
  "section-component-11@main": {
   "id": "section-component-11@main",
-  "saved": "2026-12-31T15:00:00.000Z",
+  "saved": "2026-12-31T17:41:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -1819,6 +1834,17 @@ export default {
     "val": {
      "0-0": "—"
     }
+   },
+   {
+    "mol": "mol-num",
+    "label": "short",
+    "lab": "@lbl-tag-horizontal-padding",
+    "rid": "txt-label-padx-number",
+    "note": "#txt-label-padx-number · js/props/prop-text-template.js:208-209 · 06 과 같은 줄 · 글 종류 «Label» 일 때만 보임(prop-text-wireup-type.js:67) · 값 = 앱 기본 0 · 지디·f8 270101",
+    "val": {
+     "0-0": "ico:w|0"
+    },
+    "full": true
    },
    {
     "kind": "sec",
@@ -1902,8 +1928,12 @@ export default {
     "note": "#bubble-show-sender · js/props/prop-text-template.js:288 · 8910 11#7 check · A · C18 앱 켬 글 «Sender name»(prop-text-template.js:290)"
    }
   ],
-  "ids": "Component 절 · 블럭 11 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · prop-text-template · sec-bubble · bubble-style-select · bubble-tail-left · bubble-show-sender · bubble-tail-shape · bubble-tail-w-number · bubble-tail-arc-number\n@dev30(jihye-태양 261231 · 바탕 @main · 꼬리표 text-ctag 7ef3e1d3) · C1·C2 Text style 줄 · C2 값 · C3 말꼬리 글 단추 · C16 Add row · C18 이름\n@dev58(jihye-태양 261231 · 그림 맞댐 ③ · 바탕 9da3f26) · Width·Curvature 숫자 칸 앞 # 아이콘",
-  "dim": {}
+  "ids": "Component 절 · 블럭 11 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · prop-text-template · sec-bubble · bubble-style-select · bubble-tail-left · bubble-show-sender · bubble-tail-shape · bubble-tail-w-number · bubble-tail-arc-number\n@dev30(jihye-태양 261231 · 바탕 @main · 꼬리표 text-ctag 7ef3e1d3) · C1·C2 Text style 줄 · C2 값 · C3 말꼬리 글 단추 · C16 Add row · C18 이름\n@dev58(jihye-태양 261231 · 그림 맞댐 ③ · 바탕 9da3f26) · Width·Curvature 숫자 칸 앞 # 아이콘\n@dev59(대성 270101 · 바탕 @dev58) · Tag horizontal padding 줄 덧 = 06 과 같은 줄 · 글 종류 «Label» 일 때만 서는 칸(#txt-label-padx-wrap · prop-text-wireup-type.js:66-67) → 평소 흐림",
+  "dim": {
+   "11": {
+    "txt-label-padx-number": "Only when Text style is Label"
+   }
+  }
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
@@ -11102,33 +11132,51 @@ export default {
  },
  "section-component-69m@main": {
   "id": "section-component-69m@main",
-  "saved": "2026-12-26T16:05:58.356Z",
+  "saved": "2026-12-31T18:04:00.000Z",
   "rows": [
    {
     "kind": "sec",
-    "title": "@lbl-type",
+    "title": "@lbl-content",
     "end": false,
     "endPart": "",
     "ends": [
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "kind",
-    "rid": "sec-d-kind",
-    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 69m · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+    "rid": "head",
+    "note": "블럭 69 · 벡터 · js/props/prop-vector.js:71 · 머리 이름 «Component»(옛 꼴) → 앱 절 이름 «Content»(_section-spec.js:66 · prop-vector.js:88 sec content · 지디 판 261231) · @dev37 state 채움(앱이 이 절을 찾는 열쇠 · apply.js:269)",
+    "state": "content"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
-     "0-0": "@lbl-ratio"
+     "0-0": "Edit path"
     },
-    "end": "end-slot-chain",
-    "rid": "vb-ratio",
-    "note": "#vb-ratio · js/props/prop-vector.js:127 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+    "rid": "vb-pen-edit",
+    "note": "#vb-pen-edit · js/props/prop-vector.js:88-91 sec content · 펜 패스일 때만(:44 hasPen = 노드 ≥2) · 켬 «Edit path» 글자째 · 앱 차례 = Content 가 Fill(pen-fill) 앞 · 숨은 칸 ㉠"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Fill"
+    },
+    "rid": "pen-fill",
+    "note": "앱 fill 절 · vb-pen-fill · js/props/prop-vector.js:93-95 · 판정 c · 흐림 = 펜 패스 ∧ 닫힘일 때만(prop-vector.js:43-44 · :92-96) · 숨은 칸 덧(지디 261231) · 라벨 «Fill closed paths» → «Fill»(앱 켬 글자째 prop-vector.js:94 · title «Fill the closed path» · 지디·대성 261231)"
    }
   ],
-  "ids": "Component 절 · 블럭 69m · asset · js/props/prop-vector.js · ★새 문서(상태 D 만 · 벡터 2색(vector-2color · 69 와 같은 패널 .vector-block) · 비율 사슬 Design Dimensions 끝 → Component kind)\n출처 = U403 D4c 지디 261227 ① app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · vb-ratio"
+  "ids": "Component 절 · 블럭 69m · asset · js/props/prop-vector.js · ★새 문서(상태 D 만 · 벡터 2색(vector-2color · 69 와 같은 패널 .vector-block) · 비율 사슬 Design Dimensions 끝 → Component kind)\n출처 = U403 D4c 지디 261227 ① app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · vb-ratio\n@dev38(대성 270101 · 지디 판) = 69@dev38 과 같은 줄 — 옛 kind 절(비율 사슬) 걷음 · 비율 사슬 = Design 크기 줄 끝 칸(prop-vector.js:81 vb-ratio · 다리 asset.js:89) · 앱은 69m 도 69 문서로 그림\n줄 이름(rid) = head · vb-pen-edit · pen-fill",
+  "dim": {
+   "69": {
+    "vb-pen-edit": "Draw a path with the pen first",
+    "pen-fill": "Draw a closed path with the pen first"
+   },
+   "69m": {
+    "vb-pen-edit": "Draw a path with the pen first",
+    "pen-fill": "Draw a closed path with the pen first"
+   }
+  }
  },
  "section-component-70@main": {
   "id": "section-component-70@main",
