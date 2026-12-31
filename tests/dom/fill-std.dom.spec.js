@@ -696,6 +696,46 @@ test('D23 도형 눈 = 숨김 키 · 면만 투명 · 색 지킴 · ⌘Z · 다�
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
+/* D23c(지디 270101 C1 고침 짝 · 태양 be5748731 · s0pos) — 켬 판 눈 누름 = 눈이 든 표준 줄(맨 안쪽 [data-rid])에 data-fill-hidden="1" · 색 칸 computed opacity = --ui-disabled-opacity(css :has 0 · JS 표식)
+ *   22 사각 · 35 스텝(카드 꼴 · 칠 줄 = stb-card-bg-row) — 누름→흐림 · ⌘Z→풀림 · ⇧⌘Z→흐림 · 다시 열기→흐림 · 풂→풀림 · ★22 숨긴 채 다시 그린 뒤 풂 = 색 칸 안 흐림(겹 표식 남던 흠)
+ *   끔 = 패널에 표식 0 · A(82e34aac1) 빨(표식 없음 · 22 겹 흐림 남음) / B(be5748731) 초 기대 */
+const U3 = require('./_u403-S3.js');
+const D23C = [{ n: '22', eye: 'shape-fill-eye', hex: 'shape-color-hex' }, { n: '35', eye: 'stb-fill-eye', hex: 'stb-card-bg-hex', card: true }];
+for (const K of D23C) for (const on of [true, false]) test(`D23c ${K.n} ${on ? '켬' : '끔'} — 눈 = ${on ? '표준 줄 표식 data-fill-hidden·흐림 · ⌘Z·⇧⌘Z·다시 열기·풂' : '패널 표식 0'}`, async ({ page }) => {
+  test.setTimeout(90000); const errs = await U3.boot(page); await U3.openBlock(page, K.n);
+  const bid = await page.evaluate(() => { const t = window.__u3T || document.querySelector('#canvas .selected[id]'); return t?.id || ''; });
+  expect(bid, '[전제] 블럭 id').not.toBe('');
+  if (!on) await page.evaluate(() => Object.keys(window.dstdApply.FAMILY).forEach((k) => { window.dstdApply.FAMILY[k] = false; }));
+  const reopen = async () => { await page.evaluate((id) => { window.deselectAll?.(); window.selectBlock(id); }, bid); await raf(page); await page.evaluate(() => document.querySelector('#panel-right [data-rp-tab="design"]')?.click()); await raf(page); };
+  await reopen();
+  if (K.card) { await page.evaluate(() => { const e = document.getElementById('stb-style'); e.value = 'card'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await raf(page); await reopen(); }   // 35 칠 줄 = 카드 꼴에서만 보임(prop-step.js:176) · 앱 고르개 길(:219-224 pushHistory) = ⌘Z 가 눈만 되돌림
+  const st = () => page.evaluate(([eyeId, hexId]) => { const eye = document.getElementById(eyeId), row = eye?.closest('.prop-std [data-rid]') || null, hex = document.getElementById(hexId);
+    let op = 1, inRow = false; for (let e = hex; e; e = e === row ? null : e.parentElement) { op *= +getComputedStyle(e).opacity; if (e === row) inRow = true; }
+    const v = +getComputedStyle(document.documentElement).getPropertyValue('--ui-disabled-opacity').trim();
+    return { std: !!row, inRow, mark: row ? row.getAttribute('data-fill-hidden') : null, op: Math.round(op * 1000) / 1000, v, pressed: eye?.getAttribute('aria-pressed') ?? null,
+      panelMarks: document.querySelectorAll('#panel-right [data-fill-hidden]').length }; }, [K.eye, K.hex]);
+  const dim = (s) => [s.mark, s.pressed, Math.abs(s.op - s.v) < 0.01], clear = (s) => [s.mark, s.pressed, s.op];
+  const s0 = await st();
+  if (!on) { expect(s0.std, '[전제] 끔 = 표준 줄 없음').toBe(false);
+    await page.click(`#${K.eye}`); await raf(page); const s1 = await st();
+    expect([s1.pressed, s1.panelMarks], `★끔 눈 누름 = 패널 표식 0 ${JSON.stringify(s1)}`).toEqual(['true', 0]);
+    expect(errs, errs.join(' | ')).toEqual([]); return; }
+  expect([s0.std, s0.inRow, s0.v > 0 && s0.v < 1], `[전제] 켬 = 눈·색 칸 같은 표준 줄 · 흐림 var 있음 ${JSON.stringify(s0)}`).toEqual([true, true, true]);
+  expect(clear(s0), `★처음 = 표식 없음 · 안 흐림 ${JSON.stringify(s0)}`).toEqual([null, 'false', 1]);
+  await page.click(`#${K.eye}`); await raf(page); let s = await st();
+  expect(dim(s), `★누름 = 표식 1 · 흐림(투명도 var) ${JSON.stringify(s)}`).toEqual(['1', 'true', true]);
+  await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await raf(page); await reopen(); s = await st();
+  expect(clear(s), `★⌘Z = 풀림 ${JSON.stringify(s)}`).toEqual([null, 'false', 1]);
+  await page.keyboard.press('Meta+Shift+z'); await raf(page); await reopen(); s = await st();
+  expect(dim(s), `★⇧⌘Z = 흐림 ${JSON.stringify(s)}`).toEqual(['1', 'true', true]);
+  await reopen(); s = await st();
+  expect(dim(s), `★다시 열기 = 흐림 ${JSON.stringify(s)}`).toEqual(['1', 'true', true]);
+  await page.click(`#${K.eye}`); await raf(page); s = await st();
+  if (K.n === '22') expect(s.op, `★22 숨긴 채 다시 그린 뒤 풂 = 색 칸 안 흐림(겹 표식 남음 0 · 태양 덧) ${JSON.stringify(s)}`).toBe(1);
+  expect(clear(s), `★풂 = 풀림 ${JSON.stringify(s)}`).toEqual([null, 'false', 1]);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
 /* D24 파일 왕복(지디 261124) — serializeProject → 캔버스 비움 → applyProjectData(big-block-dragout 의 reopen 꼴)
  *   ① 숨긴 도형 = 다시 열어도 data-fill-hidden="1" · 면 fill-opacity 0 · 색 키 그대로 · 패널 눈 눌림
  *   ② [음성] 옛 저장본(키 없음 · 안 숨긴 도형) = 다시 열어도 키·fill-opacity 없음 · 색 그대로 · 저장 문자열에 두 낱말 0
