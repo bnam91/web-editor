@@ -496,14 +496,19 @@ test('D19 글 스티커 배경 − / ⌘Z / ＋ · 아이콘·형광펜·원 = �
   const K = { p: 'stk-t-fill', hex: 'stk-t-bg-hex', key: 'bgColor' };
   const s0 = await st2(page, id, K);
   expect([s0.layers, s0.add, s0.hex], '[전제] 글 스티커 배경 = 칠 있음 · 옛 id').toEqual([1, false, 'FF0000']);
-  await rmClick(page, '#stk-t-fill-remove'); await raf(page);   // ★켬 갈래(fillstd-f3 #11 · bridge/sticker.js:105 drop '{p}-fill-remove')
+  const STD = await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .prop-std'));
+  /* ★켬 지우기 길 갈음(지디 261231 · f8 가름 · 대성 산 화면 잼): 켬 − 는 보관함 안(사람 손 못 닿음) · 사건 click 뒤 ⌘Z = 머리·dry14 둘 다 안 됨 = 시험 길 탓 → 켬 = 사람 길 투명도 칸 0 · Enter
+     (input = onApply · change = onCommit 이력 · color-picker.js wireColorField · prop-sticker.js:649-657 알파 0 = 'transparent') · 끔 = 진짜 클릭 − 그대로 */
+  if (STD) { await page.fill('#stk-t-bg-alpha', '0'); await page.press('#stk-t-bg-alpha', 'Enter'); } else await rmClick(page, '#stk-t-fill-remove');
+  await raf(page);
   const s1 = await st2(page, id, K);
   /* ★승격 기대 갈음 ②(지디 261231): 켬(표준 줄) = 색 줄 늘 섬 · 머리 ＋ 없음 · 칸 = 지운 색 0%(prop-sticker.js:383 on: dstd · hex fillLast(:662) 없으면 #ffffff · alpha 0 · :489 머리 ＋ 없음) · 끔 = 옛 자 그대로 */
-  const STD = await page.evaluate(() => !!document.querySelector('#panel-right .prop-section[data-sec="fill"] .prop-std'));
   if (STD) expect([s1.v, s1.layers, s1.add, s1.hex, await page.evaluate(() => document.getElementById('stk-t-bg-alpha')?.value ?? null)], '★켬 − = bgColor transparent · 색 줄 늘 섬 · ＋ 없음 · 지운 색 0%').toEqual(['transparent', 1, false, 'FF0000', '0']);   /* ★내 기대 흠 고침(promoexp13 B · 결과 본 뒤 고침): 칸 hex = fillLast.get(id, '#ffffff')(prop-sticker.js:383 dstd 갈래) · − 가 지우기 전 색을 넣어 둠(:662 fillLast.set · _fill-section.js:25) → 지운 색 FF0000 · 0% · FFFFFF 는 지난 색 없을 때 기본값뿐 */
   else expect([s1.v, s1.layers, s1.add], '★− = bgColor transparent · «칠 없음» · 머리 ＋').toEqual(['transparent', 0, true]);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.bgColor ?? null, id), { message: '★⌘Z 한 칸 = 지우기 전 색' }).toBe('#ff0000');
+  if (STD) { await page.evaluate((id) => { const b = document.getElementById(id); window.selectBlock?.(id); window.showStickerProperties(b); }, id);   // ★켬 ⌘Z 뒤 칸 = FF0000 · 100(f8 가름)
+    expect(await page.evaluate(() => [document.getElementById('stk-t-bg-hex')?.value ?? null, document.getElementById('stk-t-bg-alpha')?.value ?? null]), '★켬 ⌘Z = FF0000 · 100 돌아옴').toEqual(['FF0000', '100']); }
   await page.keyboard.press('Meta+Shift+z'); await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.bgColor ?? null, id)).toBe('transparent');
   await page.evaluate((id) => { const b = document.getElementById(id); window.selectBlock?.(id); window.showStickerProperties(b); }, id);
   if (!STD) { await page.click('#stk-t-fill-add'); await raf(page);   // ★켬 = ＋ 없음(prop-sticker.js:489) → 끔만
