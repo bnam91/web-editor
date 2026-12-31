@@ -7562,7 +7562,7 @@ export default {
  },
  "section-component-43@main": {
   "id": "section-component-43@main",
-  "saved": "2026-12-31T02:09:13.000Z",
+  "saved": "2026-12-31T23:40:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -7650,7 +7650,7 @@ export default {
     "end": true,
     "endPart": "end-slot-remove-line",
     "rid": "cmp-col0-r0",
-    "note": "2차 덧: 줄 1: Text|Image + 줄 높이(첫 칼럼만 · placeholder 64) + −(:46-50 · 끔 덤프 다 Text) · 줄 높이 = 빈 칸 + 자리글 64(prop-comparison.js:51 · 대성 부품 ph:) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove»)"
+    "note": "2차 덧: 줄 1: Text|Image + 줄 높이(첫 칼럼만 · placeholder 64) + −(:46-50 · 끔 덤프 다 Text) · 줄 높이 = 빈 칸 + 자리글 64(prop-comparison.js:51 · 대성 부품 ph:) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove») · #cmp-row-type"
    },
    {
     "mode": "num",
@@ -7669,7 +7669,7 @@ export default {
     "end": true,
     "endPart": "end-slot-remove-line",
     "rid": "cmp-col0-r1",
-    "note": "2차 덧: 줄 2: Text|Image + 줄 높이(첫 칼럼만 · placeholder 64) + −(:46-50 · 끔 덤프 다 Text) · 줄 높이 = 빈 칸 + 자리글 64(prop-comparison.js:51 · 대성 부품 ph:) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove»)"
+    "note": "2차 덧: 줄 2: Text|Image + 줄 높이(첫 칼럼만 · placeholder 64) + −(:46-50 · 끔 덤프 다 Text) · 줄 높이 = 빈 칸 + 자리글 64(prop-comparison.js:51 · 대성 부품 ph:) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove») · #cmp-row-type"
    },
    {
     "mode": "num",
@@ -7688,7 +7688,7 @@ export default {
     "end": true,
     "endPart": "end-slot-remove-line",
     "rid": "cmp-col0-r2",
-    "note": "2차 덧: 줄 3: Text|Image + 줄 높이(첫 칼럼만 · placeholder 64) + −(:46-50 · 끔 덤프 다 Text) · 줄 높이 = 빈 칸 + 자리글 64(prop-comparison.js:51 · 대성 부품 ph:) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove»)"
+    "note": "2차 덧: 줄 3: Text|Image + 줄 높이(첫 칼럼만 · placeholder 64) + −(:46-50 · 끔 덤프 다 Text) · 줄 높이 = 빈 칸 + 자리글 64(prop-comparison.js:51 · 대성 부품 ph:) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove») · #cmp-row-type"
    },
    {
     "mode": "num",
@@ -7707,7 +7707,7 @@ export default {
     "end": true,
     "endPart": "end-slot-remove-line",
     "rid": "cmp-col0-r3",
-    "note": "2차 덧: 줄 4: Text|Image + 줄 높이(첫 칼럼만 · placeholder 64) + −(:46-50 · 끔 덤프 다 Text) · 줄 높이 = 빈 칸 + 자리글 64(prop-comparison.js:51 · 대성 부품 ph:) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove»)"
+    "note": "2차 덧: 줄 4: Text|Image + 줄 높이(첫 칼럼만 · placeholder 64) + −(:46-50 · 끔 덤프 다 Text) · 줄 높이 = 빈 칸 + 자리글 64(prop-comparison.js:51 · 대성 부품 ph:) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove») · #cmp-row-type"
    },
    {
     "mol": "mol-btn",
@@ -7716,7 +7716,7 @@ export default {
      "0-0": "+ Add row"
     },
     "rid": "cmp-col0-add",
-    "note": "2차 덧: «+ Add row»(:99)"
+    "note": "2차 덧: «+ Add row»(:99) · #cmp-row-add"
    },
    {
     "mol": "mol-hint",
@@ -7742,7 +7742,7 @@ export default {
     "end": true,
     "endPart": "end-slot-remove-line",
     "rid": "cmp-col1-r0",
-    "note": "2차 덧: 줄 1: Text|Image + −(:46-50 · 끔 덤프 다 Text) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove»)"
+    "note": "2차 덧: 줄 1: Text|Image + −(:46-50 · 끔 덤프 다 Text) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove») · #cmp-row-type"
    },
    {
     "mode": "num",
@@ -7759,7 +7759,7 @@ export default {
     "end": true,
     "endPart": "end-slot-remove-line",
     "rid": "cmp-col1-r1",
-    "note": "2차 덧: 줄 2: Text|Image + −(:46-50 · 끔 덤프 다 Text) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove»)"
+    "note": "2차 덧: 줄 2: Text|Image + −(:46-50 · 끔 덤프 다 Text) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove») · #cmp-row-type"
    },
    {
     "mode": "num",
@@ -7776,7 +7776,7 @@ export default {
     "end": true,
     "endPart": "end-slot-remove-line",
     "rid": "cmp-col1-r2",
-    "note": "2차 덧: 줄 3: Text|Image + −(:46-50 · 끔 덤프 다 Text) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove»)"
+    "note": "2차 덧: 줄 3: Text|Image + −(:46-50 · 끔 덤프 다 Text) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove») · #cmp-row-type"
    },
    {
     "mode": "num",
@@ -7793,7 +7793,7 @@ export default {
     "end": true,
     "endPart": "end-slot-remove-line",
     "rid": "cmp-col1-r3",
-    "note": "2차 덧: 줄 4: Text|Image + −(:46-50 · 끔 덤프 다 Text) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove»)"
+    "note": "2차 덧: 줄 4: Text|Image + −(:46-50 · 끔 덤프 다 Text) · 끝 칸 = end-slot-remove-line(title Remove · 앱 «Remove») · #cmp-row-type"
    },
    {
     "mol": "mol-btn",
@@ -7802,7 +7802,7 @@ export default {
      "0-0": "+ Add row"
     },
     "rid": "cmp-col1-add",
-    "note": "2차 덧: «+ Add row»(:99)"
+    "note": "2차 덧: «+ Add row»(:99) · #cmp-row-add"
    },
    {
     "mol": "mol-size",
@@ -7882,7 +7882,7 @@ export default {
      "0-0": "Reset"
     },
     "rid": "cmp-c0-hdclear",
-    "note": "2차 덧: Reset(:107 cmp-hd-color-clear)"
+    "note": "2차 덧: Reset(:107 cmp-hd-color-clear) · #cmp-hd-color-clear"
    },
    {
     "mol": "mol-color",
@@ -7940,7 +7940,7 @@ export default {
      "0-0": "Reset"
     },
     "rid": "cmp-c1-hdclear",
-    "note": "2차 덧: Reset(:107 cmp-hd-color-clear)"
+    "note": "2차 덧: Reset(:107 cmp-hd-color-clear) · #cmp-hd-color-clear"
    },
    {
     "mol": "mol-color",
