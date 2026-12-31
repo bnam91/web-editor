@@ -3872,15 +3872,15 @@ export default {
     "note": "8910 CTGTB4 sec «Grid» · 블럭 29 · js/props/prop-grid.js"
    },
    {
-    "mol": "mol-text-btn",
+    "mol": "mol-text",
     "label": "short",
     "lab": "@lbl-ratio",
-    "val": {
-     "0-0": "tpl:1:1:1",
-     "0-1": "Equal column widths"
-    },
     "rid": "grd-col-ratio",
-    "note": "#grd-col-ratio · js/props/prop-grid.js:2807 · 8910 29#20 textField · A · 그 판 앱 자리 special:Grid · 끝 칸 end-slot-reset(CTGTB4 끝 슬롯 ↺) · 라벨 앱 화면 글 «Ratio»(지디 261225 ①) · K29a·K29b 앱 = 글 칸(placeholder 1:1:1) + 글 단추 «Equal column widths»(js/props/prop-grid.js:2809-2810 · 앱 끔 덤프) · 되돌림 아이콘 끝 칸 걷음"
+    "note": "#grd-col-ratio · js/props/prop-grid.js:2807 · 8910 29#20 textField · A · 그 판 앱 자리 special:Grid · 끝 칸 end-slot-reset(CTGTB4 끝 슬롯 ↺) · 라벨 앱 화면 글 «Ratio»(지디 261225 ①) · 되돌림 = 앞 @main 꼴(↺ 끝 칸 · 지디 (나) GO 261231): 글 단추 폭 123(30 은 49) > 칸 29 라 패널 밖 넘침 · 끔 앱 꼴 K29a·K30a 거둠",
+    "end": "end-slot-reset",
+    "val": {
+     "0-0": "tpl:1:1:1"
+    }
    },
    {
     "mol": "mol-btn",
@@ -4341,15 +4341,15 @@ export default {
     }
    },
    {
-    "mol": "mol-text-btn",
+    "mol": "mol-text",
     "label": "short",
     "lab": "@lbl-ratio",
-    "val": {
-     "0-0": "txt:1:1",
-     "0-1": "Equal"
-    },
     "rid": "tbl-col-ratio",
-    "note": "#tbl-col-ratio · js/props/prop-table.js:473 · 8910 30#3 textField · A · 끝 칸 end-slot-reset(CTGTB4 끝 슬롯 ↺) · 라벨 앱 화면 글 «Ratio»(지디 261225 ①) · K30a 앱 = 글 칸(placeholder 1:1) + 글 단추 «Equal»(앱 끔 덤프 30 content tbl-col-ratio-reset) · 되돌림 아이콘 끝 칸 걷음 · 3차: 값 = 앱 value «1:1»(자리글 아님 · prop-table.js:474 · 끔 덤프 value)",
+    "note": "#tbl-col-ratio · js/props/prop-table.js:473 · 8910 30#3 textField · A · 끝 칸 end-slot-reset(CTGTB4 끝 슬롯 ↺) · 라벨 앱 화면 글 «Ratio»(지디 261225 ①) · 되돌림 = 앞 @main 꼴(↺ 끝 칸 · 지디 (나) GO 261231): 글 단추 폭 123(30 은 49) > 칸 29 라 패널 밖 넘침 · 끔 앱 꼴 K29a·K30a 거둠",
+    "end": "end-slot-reset",
+    "val": {
+     "0-0": "txt:1:1"
+    },
     "not": [
      "x:showTableCellProperties"
     ]
@@ -6423,15 +6423,15 @@ export default {
     "note": "8910 CTGTB4 sec «Grid» · 블럭 37 · js/props/prop-grid.js"
    },
    {
-    "mol": "mol-text-btn",
+    "mol": "mol-text",
     "label": "short",
     "lab": "@lbl-ratio",
-    "val": {
-     "0-0": "tpl:1:1:1",
-     "0-1": "Equal column widths"
-    },
     "rid": "grd-col-ratio",
-    "note": "#grd-col-ratio · js/props/prop-grid.js:2807 · 8910 37#27 textField · A · 그 판 앱 자리 special:Grid · 끝 칸 end-slot-reset(CTGTB4 끝 슬롯 ↺) · 라벨 앱 화면 글 «Ratio»(지디 261225 ①) · K29a·K29b 앱 = 글 칸(placeholder 1:1:1) + 글 단추 «Equal column widths»(js/props/prop-grid.js:2809-2810 · 앱 끔 덤프) · 되돌림 아이콘 끝 칸 걷음"
+    "note": "#grd-col-ratio · js/props/prop-grid.js:2807 · 8910 37#27 textField · A · 그 판 앱 자리 special:Grid · 끝 칸 end-slot-reset(CTGTB4 끝 슬롯 ↺) · 라벨 앱 화면 글 «Ratio»(지디 261225 ①) · 되돌림 = 앞 @main 꼴(↺ 끝 칸 · 지디 (나) GO 261231): 글 단추 폭 123(30 은 49) > 칸 29 라 패널 밖 넘침 · 끔 앱 꼴 K29a·K30a 거둠",
+    "end": "end-slot-reset",
+    "val": {
+     "0-0": "tpl:1:1:1"
+    }
    },
    {
     "mol": "mol-btn",
