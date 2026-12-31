@@ -949,6 +949,9 @@ function _onAllow() {
     e.labelsAdded = out(e.labelsAdded, o.labelsAddedOut, 'labelsAddedOut');
     e.removed = [...e.removed, ...ok(o.removed)];
     if (o.slot && String(o.slot[1] || '').trim()) e.slot = o.slot[0];
+    /* c7 L6 카드 다섯(탑 261231 · 지디 손 판 · f3) — 칸 차례 · 바이트 갈래도 근거 있을 때만(removed 는 위 한 줄이 받음) */
+    if (o.idOrder && Array.isArray(o.idOrder[0]) && String(o.idOrder[1] || '').trim()) e.idOrder = o.idOrder[0];
+    if (o.rest && o.rest[0] === 'same' && String(o.rest[1] || '').trim() && e.std) e.rest = 'same';   // 끔 snap(박은 바이트) → 켬 = std 잼으로만 건넘(std 없으면 안 먹음 · 굳힘 0)
   }
   return A;
 }
