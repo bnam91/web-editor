@@ -35,7 +35,7 @@ const QUOTE = () => {
   const all = lab(P);
   const byText = (t) => [...P.querySelectorAll('*')].filter((e) => own(e) === t && e.getClientRects().length);
   const pos = (t) => { const e = byText(t)[0]; return e ? [...P.querySelectorAll('*')].indexOf(e) : -1; };
-  return { layLabels: L.flatMap(lab).concat(L.flatMap((s) => [...s.querySelectorAll('*')].filter((e) => own(e) === 'Gap').map(() => 'Gap'))).filter((x, i, a) => x !== 'Gap' || a.indexOf('Gap') === i), vg: vg.length, vInLayout: L.some((s) => s.contains(v)), vComp: !!vs && isComp(vs), vSec: vs ? vs.getAttribute('data-sec-state') : null,
+  return { on: !!P.querySelector('.prop-section[data-std-doc]'), layLabels: L.flatMap(lab).concat(L.flatMap((s) => [...s.querySelectorAll('*')].filter((e) => own(e) === 'Gap').map(() => 'Gap'))).filter((x, i, a) => x !== 'Gap' || a.indexOf('Gap') === i), vg: vg.length, vInLayout: L.some((s) => s.contains(v)), vComp: !!vs && isComp(vs), vSec: vs ? vs.getAttribute('data-sec-state') : null,
     afterKkol: !!kkol && !!v && !!(kkol.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), iPad: [...P.querySelectorAll('*')].indexOf(document.getElementById('qt-padx-number')), iGap: [...P.querySelectorAll('*')].indexOf(document.getElementById('qt-gap-number')), gapSec: (() => { const sc = document.getElementById('qt-gap-number')?.closest('.prop-section[data-sec]'); return sc ? sc.getAttribute('data-sec-state') : null; })(), all };   /* ★기대 바뀜(c7 #5 ⓑ · 지디 판 261213 · 네갭 C7-LAYOUT-49-RCA) — 글(«Gap»·«Padding»)로 찾기 → 칸 id 로(#qt-gap-number · #qt-padx-number · prop-quote.js:283·226): S1-cmp af7e41b14 Stroke 팝오버 «Gap» 이 먼저 잡히고 · S1 0630a41da 가 «Padding» 혼자 라벨을 걷어 글로는 못 찾음 · 단언(Gap = Marks · Padding → Gap 차례) 그대로 */
 };
 const ASSETM = () => {
@@ -131,7 +131,9 @@ test('L1·L2 12 인용구 — Layout 에 Gap 0(Marks 로 이사) · 세로 정�
   console.log('L1', JSON.stringify(r));
   expect(r.vg, '[지킴] #qt-valign-group 하나(id 그대로)').toBe(1);
   /* ★기대 바뀜(C8 A a0c34359f · 현빈 13417) — 부호↔글 간격(Gap · #qt-gap-number)이 Layout → Component Marks 로 이사(id·키 무변): Layout 에 Gap 라벨 0 · Gap 은 Marks 절. 세로 정렬 = Component «꼴» 밑은 그대로. */
-  expect({ lay: r.layLabels, gapSec: r.gapSec, vInLayout: r.vInLayout, vComp: r.vComp, afterKkol: r.afterKkol }, '★Layout 에 Gap 0 · Gap = Marks(Component) · 세로 정렬 = Component 쪽 «꼴» 밑').toEqual({ lay: [], gapSec: 'special:Marks', vInLayout: false, vComp: true, afterKkol: true });
+  if (!r.on) expect({ lay: r.layLabels, gapSec: r.gapSec, vInLayout: r.vInLayout, vComp: r.vComp, afterKkol: r.afterKkol }, '★Layout 에 Gap 0 · Gap = Marks(Component) · 세로 정렬 = Component 쪽 «꼴» 밑').toEqual({ lay: [], gapSec: 'special:Marks', vInLayout: false, vComp: true, afterKkol: true });
+  /* ★켬 기대(지디 270101 · imac-탑-b-빨) — 세로 정렬 = special:Marks 절 안(#qt-valign-group) · 근거 = 카탈로그 11f1c30 section-component-12@main(e2c0e5c7) 줄 2 rid sec-marks(state special:Marks) 밑 줄 3 rid qt-valign-group · «꼴» 밑 단언은 끔만(끔 기대 손 0) */
+  else expect({ lay: r.layLabels, gapSec: r.gapSec, vInLayout: r.vInLayout, vComp: r.vComp, vSec: r.vSec }, '★켬: Layout 에 Gap 0 · Gap = Marks · 세로 정렬 = special:Marks 절 안').toEqual({ lay: [], gapSec: 'special:Marks', vInLayout: false, vComp: true, vSec: 'special:Marks' });
   expect(r.iPad >= 0 && r.iGap > r.iPad, `★칸 차례 Padding → Gap (Padding ${r.iPad} · Gap ${r.iGap})`).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
