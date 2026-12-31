@@ -29,7 +29,7 @@ const shapeSec = (fill, gap, part, gap1) => ({
   position: ROT, layout: gap ? { ...WH, 'gap:0-0': gap, ...(gap1 ? { 'gap-1:0-0': gap } : {}) } : WH,   /* U403 blk(지디 261227 판) — 25·27 간격 하나 = gap-1 줄(31·35·36·43 꼴 · 카탈로그 gap not·gap-1 only 25·27 = 대성) · gap:0-0 은 카탈로그 바뀌기 전까지만(그 뒤 gap 줄 없음 = 안 읽힘) */ appearance: APP,
   stroke: { 'stroke-sides': 'shape-stroke-body' },
   effects: { effects: ['{p}-fx-add', '{p}-fx-list'] }, template: TPL,   /* U403 A5 — 효과 줄 = 모듈 첫 줄(+ Add effect…) + 카드 목록 · 목록만 걸면 효과 0 개 판에 빈 줄 */
-  ...(fill ? { fill: { 'color-top:0-0': ['shape-color-hex', '[id="shape-fill-row"] .ui-fill-layer[data-fill-empty]'], 'color-top:end': 'shape-fill-eye',   /* 승격(promo-bridge-keys 9f831c69 표준 절 덧) — 새 fill 문서 = color → color-top(22·25·26·27) · part-color 줄 없음 = 잃음(대성께) */ ...(part ? { 'part-color': part } : {}) } } : {}),
+  ...(fill ? { fill: { 'color-top:0-0': ['shape-color-hex', '[id="shape-fill-row"] .ui-fill-layer[data-fill-empty]'], 'color-top:end': 'shape-fill-eye', 'color-top:end2': 'shape-fill-remove',   /* 승격 end2 − (지디·대성 261231 · 32 A2 (가) 자) — 새 fill color-top 둘째 끝 칸 · 앱 − 산 단추(prop-shape.js:590 none) · 옮긴 뒤 #shape-fill-row 째 drop 그대로 */   /* 승격(promo-bridge-keys 9f831c69 표준 절 덧) — 새 fill 문서 = color → color-top(22·25·26·27) · part-color 줄 없음 = 잃음(대성께) */ ...(part ? { 'part-color': part } : {}) } } : {}),
   /* fill D2·D3(지디 261227 · blk63 후보) — − 뒤 색 칸이 없으면 빈 칠 줄(＋ · _fill-section.js:79 dstd 때만 그림)을 같은 칸으로 · 덩이 #shape-fill-row 는 보관함이라 «칠 다시 넣는 길»이 숨던 것 · 칠 있으면 빈 줄 없음 = 무변 */
   /* U403 blk(탑-b 261227) — 칠 눈 = 끝 칸(shape-fill-eye · _fill-section.js:75 · 배선 prop-shape.js:600 hide) · 부위 색 줄 = 원마다 색(25 · 원 2+ 때)·별점 두 색·이 별 색(27 · 켬 때) 덩이째(라벨째) */   /* U403 A5 — 칸 열쇠 = 색 칸만(비율 3 / 7|4fr 지킴) · 줄 통째 shape-fill-row 는 덩이째라 비율 잃음 */
 });
@@ -88,12 +88,12 @@ export default {
     { sel: '.bridge-block', p: 'brg', compDoc: 'section-component-45@main',
       sec: { 'special:Tail': { 'brg-shape:0-0': 'brg-shape', 'brg-w-number:0-0': 'brg-w-number', 'brg-d-number:0-0': 'brg-d-number', 'brg-a-number:0-0': 'brg-a-number',
         'brg-wa-number:0-0': 'brg-wa-number', 'brg-wn-number:0-0': 'brg-wn-number', 'brg-wp:0-0': 'brg-wp' },   /* 물결 셋 = 판 ⓒ(8910 표에 없음 · 잃지 않게) */
-        position: XY, fill: { 'color-top:0-0': 'brg-hex', 'color-top:end': 'brg-fill-eye' },   /* 승격 — 새 fill 45 = color-top · Layout H(brg-h-number) = 새 시안에 받을 줄 없음(dimensions-w 만) = 잃음(대성께) */ appearance: APP, template: TPL,   /* U403 blk — 칠 눈 = 끝 칸(배선 prop-bridge.js:87 hide) */   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix brg) */
-        layout: { 'dimensions:0-1': 'brg-h-number' } },   /* U403 A5 ⑦(지디 Q7 · 옛 몸 → 표준) — 앱 size 절 = H 한 칸(layoutSizeRowHTML one brg-h-number) → Layout Dimensions H 칸 */
+        position: XY, fill: { 'color-top:0-0': 'brg-hex', 'color-top:end': 'brg-fill-eye', 'color-top:end2': 'brg-fill-remove' },   /* 승격 — 새 fill 45 = color-top · end2 − = 산 단추(prop-bridge.js:88 none) · H = 새 layout 45 dimensions-w 줄(이름표 Height · 대성·지디 261231) */ appearance: APP, template: TPL,   /* U403 blk — 칠 눈 = 끝 칸(배선 prop-bridge.js:87 hide) */   /* U403 A5 — 칠 색 칸(colorFieldHTML idPrefix brg) */
+        layout: { 'dimensions-w:0-0': 'brg-h-number' } },   /* U403 A5 ⑦(지디 Q7 · 옛 몸 → 표준) — 앱 size 절 = H 한 칸(layoutSizeRowHTML one brg-h-number) → Layout H 칸(승격: 새 layout 45 = dimensions-w 줄 · 이름표 Height) */
       exc: { 'special:Tail': { stateWhy: { 'brg-wa-number:0-0': '물결 모양(둥근·뾰족)일 때만(prop-bridge.js:51-57 shape round/sharp)', 'brg-wn-number:0-0': '물결 모양(둥근·뾰족)일 때만(prop-bridge.js:51-57)', 'brg-wp:0-0': '물결 모양(둥근·뾰족)일 때만(prop-bridge.js:51-60)' }, notes: ['45 너비·깊이·곡률 = V 모양 때만 · 높이·반복·방향 = 물결 때만 앱이 그림(산 칸) · 다른 판 = 빈 칸'] },
         position: NO_ROT_SKIP('45'), stroke: SKIP, effects: SKIP, typography: SKIP,
         layout: { skip: ['dimensions:0-0', 'dimensions:end', 'indiv-pad', 'gap', 'exclude-padding', 'clip-content'], notes: [OMIT('45', 'Layout W 칸·끝 칸(높이 고정)·패딩·간격·패딩 제외·Clip', '앱 size 절 = H 한 칸뿐(폭 = 줄 폭 · prop-bridge.js layoutSizeRowHTML one)')] },
-        fill: { skip: [...TXT_COL_SKIP, 'cvar'], drop: ['brg-fill-remove'], notes: [NO_TXT_COL('45 다리(prop-bridge.js)'), NO_CVAR('45'), 'U403 blk — 칠 − (brg-fill-remove) drop · 카탈로그 fill color 줄 note «앱 − 걷음 — 채움 없애기 = 눈 끔»(text.js FILL_EXC 꼴)'] } } },
+        fill: { skip: [...TXT_COL_SKIP, 'cvar'], notes: [NO_TXT_COL('45 다리(prop-bridge.js)'), NO_CVAR('45'), '승격(지디·대성 261231) — 칠 − (brg-fill-remove) = color-top:end2 꽂음(옛 drop 거둠 · 새 시안 − 칸 흐림 없이 섬)'] } } },
     { sel: '.radial-block', p: 'rdl', compDoc: 'section-component-46@main',
       sec: {
         kind: { 'rdl-shape:0-0': 'rdl-shape', ...RDL_RADIAL },   /* 승격(promo-bridge-keys 488efc8c) — 새 시안 46@dev41 = Radial 줄 넷이 Type(kind) 띠 · 옛 'special:Radial' 몫 걷음(그 절이 문서에 없음 = 안 읽히던 열쇠) */
