@@ -51,7 +51,7 @@ const BG_COMP = { 'special:Background': { 'ss-bgopa-num:0-0': 'ss-bgopa-num', 's
 const MODE_COMP = { 'ss-layout-mode:0-0': 'ss-layout-mode' }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — 28·39·48 새 문서 kind 에 ss-ratio 줄 없음 → 비율 사슬 = Design 그대로(rest) */
 const FRAME_COMP = { kind: MODE_COMP, ...BG_COMP };
 const BANNER_COMP = { kind: { ...MODE_COMP, 'ss-banner-preset:0-0': 'ss-banner-preset', 'ss-banner-swap-btn:0-0': 'ss-banner-swap-btn' }, ...BG_COMP }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — 48 새 문서 special:Banner 절 없음 */
-const BANNER_INNER_COMP = { 'special:Banner': { 'ss-banner-inner-x-slider:0-0': ['ss-banner-inner-x-slider', 'ss-banner-inner-x-num'] } }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — x:bannerFrame 문서 = Banner 절 하나(kind·Background 절 없음) */
+const BANNER_INNER_COMP = { kind: { 'ss-layout-mode:0-0': 'ss-layout-mode' }, 'special:Banner': { 'ss-banner-inner-x-slider:0-0': ['ss-banner-inner-x-slider', 'ss-banner-inner-x-num'] }, ...BG_COMP }; /* 승격 다리 덧(lost-frame 33fa53b2 · 미카사) — x:bannerFrame 되살린 kind ss-layout-mode · Background 셋(component-bannerFrame@dev46 · preset·swap = 바깥 틀만 prop-frame.js:590·:669 = 앱 없음) */ /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — x:bannerFrame 문서 = Banner 절 하나(kind·Background 절 없음) */
 const BANNER_INNER_WHY = '배너 고르기·좌우 바꾸기는 바깥 배너 틀에서 해요';
 const BANNER_OUTER_WHY = '안쪽 X 는 배너 안쪽 틀을 고르면 바꿔요';
 /* 지디 261227 — 비율 사슬 = Dimensions 끝(📌 Pin height · 글 Hug = srv) 과 다른 일 → Component 탭 kind 절로(28·38·39·48) · 노드째 옮김(id·배선 그대로 · 산 칸)
@@ -80,7 +80,7 @@ const BUZZ_COMPX = { kind: RATIO_KIND(), ...Object.fromEntries(Object.keys(BUZZ_
 const GRID_WHY = '이 그리드 판엔 이 칸이 없어요';
 const NG_COMP = {
   'special:Grid': {
-    'ss-grid-bbg-toggle:0-0': 'ss-grid-bbg-toggle', /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — ng 새 문서에 bbg-off·merge-range·band-rowh·band-colw 줄 없음 */
+    'ss-grid-bbg-toggle:0-0': 'ss-grid-bbg-toggle', 'ss-grid-bbg-off:0-0': 'ss-grid-bbg-off', 'ss-grid-bbg-clip:0-0': 'ss-grid-bbg-clip', 'ss-grid-merge-range:0-0': 'ss-grid-merge-range', 'ss-grid-band-colw:0-0': 'ss-grid-band-colw', 'ss-grid-band-rowh:0-0': 'ss-grid-band-rowh', /* 승격 다리 덧(lost-frame 33fa53b2 · 미카사) — ng 되살린 줄 다섯(component-ng@dev46 · 조건 칸 = 문서 흐림 까닭 · prop-frame.js:436·439·455·456) */ /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — ng 새 문서에 bbg-off·merge-range·band-rowh·band-colw 줄 없음 */
     'ss-grid-ratio:0-0': ['ss-grid-ratio', 'ss-grid-ratio-reset'], 'ss-grid-rowh-0:0-0': [0, 1, 2, 3, 4, 5, 6, 7].map((r) => `ss-grid-rowh-${r}`),   /* 앱 :461 한 줄 «Row height» + 행마다 칸(FRAME_GRID_MAX 8 · 없는 id 는 lives 가 거름) · rowh-1 따로 줄 DROP(지디 261227 판 B) */
   },
   /* 절 나눔 묶음2(지디 261227 ⓓ · 문서 001f437) — 칸 선 = CTGTB4 제 절 special:Cell Lines */
@@ -93,10 +93,10 @@ const NGC_COMP = { kind: { 'ss-gcell-at:0-0': ['ss-gcell-at', 'ss-gcell-span'], 
 const SLD_CELLS = Array.from({ length: 12 }, (_, i) => `.sld-cell-row[data-idx="${i}"]`);
 const SLD_PHOTOS = Array.from({ length: 12 }, (_, i) => `.sld-photo-row[data-idx="${i}"]`);
 const SLD_COMP = { content: { 'sld-cw': SLD_CELLS, 'sld-add-cell:0-0': ['sld-add-cell', 'sld-add'], 'sld-thumb': SLD_PHOTOS } }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — 42 새 문서에 칸 패널 줄 넷 없음(x:slideCell 문서로) */
-const SLD_CELL_COMP = { content: { 'sld-cell-w-number:0-0': 'sld-cell-w-number', 'sld-cell-h-number:0-0': 'sld-cell-h-number', 'sld-cell-bg-on:0-0': 'sld-cell-bg-on', 'sld-cell-back:0-0': 'sld-cell-back' } }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — x:slideCell 문서 = 칸 패널 줄 넷(sld-cw·sld-add-cell·sld-thumb 줄 없음) */
+const SLD_CELL_COMP = { content: { 'sld-cw': SLD_CELLS, 'sld-add-cell:0-0': 'sld-add-cell', 'sld-cell-w-number:0-0': 'sld-cell-w-number', 'sld-cell-h-number:0-0': 'sld-cell-h-number', 'sld-cell-bg-on:0-0': 'sld-cell-bg-on', 'sld-cell-back:0-0': 'sld-cell-back' } }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — x:slideCell 문서 = 칸 패널 줄 넷(sld-cw·sld-add-cell·sld-thumb 줄 없음) */
 const SLD_CELL_WHY = '칸을 고르면 그 칸 값을 바꿔요';
 const SLD_COMPX = { content: { skip: ['sld-ch'], notes: omitsIf({ 'sld-cw': '프레임 슬라이드에만 칸 줄이 있어요', 'sld-thumb': '사진 슬라이드에만 사진 줄이 있어요' }) } }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — 42 몫 까닭 */
-const SLD_CELL_COMPX = { content: { stateWhy: { 'sld-cell-w-number': SLD_CELL_WHY + '(prop-slide.js:49 _cellPartsHTML · 칸 고를 때만)', 'sld-cell-h-number': SLD_CELL_WHY + '(prop-slide.js:49 _cellPartsHTML · 칸 고를 때만)' }, notes: omitsIf(dims(['sld-cell-bg-on:0-0', 'sld-cell-back:0-0'], SLD_CELL_WHY)) } }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — x:slideCell 몫 까닭 */
+const SLD_CELL_COMPX = { content: { skip: ['sld-ch'], stateWhy: { 'sld-cell-w-number': SLD_CELL_WHY + '(prop-slide.js:49 _cellPartsHTML · 칸 고를 때만)', 'sld-cell-h-number': SLD_CELL_WHY + '(prop-slide.js:49 _cellPartsHTML · 칸 고를 때만)' }, notes: omitsIf(dims(['sld-cell-bg-on:0-0', 'sld-cell-back:0-0'], SLD_CELL_WHY)) } }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — x:slideCell 몫 까닭 */
 /* 프레임 패널 한 벌(prop-frame.js renderPanel) — 28 · 39 · 48 */
 const FRAME_SEC = {
   position: { ...ALIGN, 'position:0-0': 'ss-pos-x', 'position:0-1': 'ss-pos-y', ...rot('ss-rotate-deg', 'ss-rotate-90', 'ss-flip-h', 'ss-flip-v') },
@@ -109,6 +109,7 @@ const FRAME_SEC = {
   template: FRAME_TPL,
 };
 /* 승격 다리 표준 절(9f831c69 · 미카사) — x:bannerFrame·x:slideCell 새 시안 = Fill color·Template template-name 옛 줄 그대로(color-top·tpl-comp-name 은 그 블럭 only 밖) */
+const FRAME_SEC_CELL = () => ({ ...FRAME_SEC_OLD, effects: {} }); /* 승격 다리 덧(lost-frame 33fa53b2 · 미카사) — x:slideCell ss-fx-add·ss-fx-list = 앱 없음(prop-frame.js:648 _forCell 칸 그림자로 갈음) → 열쇠 걷음 */
 const FRAME_SEC_OLD = { ...FRAME_SEC, fill: { 'color:0-0': ['ss-bg-color', 'ss-fill-add'], 'color:end': 'ss-fill-eye', 'cvar:0-0': 'ss-fill-color-chips' }, template: FRAME_TPL_OLD };
 const FRAME_EXC = (has, gap = true, gapDims = FRAME_GAP_DIMS, oldFill = false) => ({
   ...skipBut(has),
@@ -162,7 +163,7 @@ const MODAL_SEC = {
   padding: { 'indiv-pad': 'mdl-padx-number' },   /* 좌우·상하 패딩 슬롯 줄 통째(옛 흐림 걷음 · 산 칸) */
   typography: { 'font:0-0': 'mdl-typo-font-picker', 'weight-size:0-0': 'mdl-typo-font-weight', 'weight-size:0-1': 'mdl-typo-size-number', 'text-style-bish:0-0': 'mdl-typo-style-group', 'line-height:0-0': 'mdl-typo-lh-number', 'line-height:0-1': 'mdl-typo-ls-number', 'text-alignment-h:0-0': 'mdl-text-align-group', 'mdl-typo-color:0-0': 'mdl-typo-color-hex', 'mdl-typo-cvar:0-0': 'mdl-typo-color-chips' }, /* 승격 다리 표준 절(9f831c69 · 미카사) — 38 글자색·칩 = 새 Typography 줄 */
   /* U403 blk — 글자색 = 카탈로그 Fill color-text(앱 Typography «Color» 줄 · prop-modal.js:243 · 글 묶음 {p}-color-hex 꼴) · VAR = 글자색 칩 · 아이콘색 = part-color(prop-modal.js:265-271 · 아이콘 판만) · 배경 그림 = bg-img(only 38 · :252-266) */
-  fill: { 'color-top:0-0': 'mdl-bg-color', 'color-top:end': 'mdl-fill-eye', 'color-top:end2': 'mdl-fill-remove', 'part-color:0-0': 'mdl-ic-color' /* 새 시안 38 Fill 에 part-color 줄 없음 = 잃음(대성 청) */, 'bg-img:0-0': ['mdl-bg-img-btn', 'mdl-bg-img-input'], 'bg-img:end': 'mdl-bg-img-clear' },
+  fill: { 'color-top:0-0': 'mdl-bg-color', 'color-top:end': 'mdl-fill-eye', 'color-top:end2': 'mdl-fill-remove', 'mdl-ic-color:0-0': 'mdl-ic-color' /* 승격 다리 덧(lost-frame 33fa53b2 · 미카사) — 38 아이콘 색 = 되살린 fill 줄 mdl-ic-color(아이콘 모달만 · 흐림 까닭 문서) */, 'bg-img:0-0': ['mdl-bg-img-btn', 'mdl-bg-img-input'], 'bg-img:end': 'mdl-bg-img-clear' },
   stroke: { 'stroke-sides': 'mdl-stroke-body' },
   appearance: { corners: '.ui-appearance' },
   effects: { 'fx-shadow-level:0-0': 'mdl-drop-group', 'mdl-deco-tail:0-0': 'mdl-deco-tail-group', 'mdl-deco-tape:0-0': 'mdl-deco-tape-group' },   /* U403 blk — Decoration 효과 줄 = 카탈로그 mol-hint(556f0cc · 열쇠 0) · 꼬리·테이프 단추 묶음 = 제 줄 */
@@ -174,7 +175,7 @@ const MODAL_EXC = (grid) => ({
   position: { notes: [OM_ALIGN_END, OMIT('alignment:0-0(정렬 줄 안 그려지는 판만)', '그 판엔 할 일 없음 · 그려지는 판은 다리 산 칸')] },
   typography: { notes: [OM_TYPO_HEAD] },
   /* 글자색 칸을 옮긴 뒤 Typography 의 «Color» 껍데기(막힌 눈·− 째 · _typo-section.js:381 eye 안 줌 = 막힘) = 보관함 */
-  fill: { lab: { 'part-color': '@lbl-icon-color' }, stateWhy: { 'bg-img:end': '이미지 제거 단추는 배경 그림 있을 때만(prop-modal.js:254 hasBgImg)', 'part-color:0-0': '아이콘 판 모달(icon·icon-stack)일 때만 아이콘색 칸(prop-modal.js:147 isIcon)' }, drop: ['[data-own="typography"]:has(#mdl-typo-fill-eye)'] /* 승격 다리 — mdl-fill-remove = color-top:end2(산 − · prop-modal.js:252 removeWhy 없음) */, notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end', '모달 배경 = color 줄(mdl-bg-color)'), OMIT('color-text:end', '모달 글자색 눈은 늘 막힘(prop-modal.js:168 eye 안 줌)'), OMIT('part-color:0-0(아이콘 판 아닐 때·그림 아이콘)', '아이콘색 칸 없음 · 아이콘 판은 다리 산 칸'), OMIT('bg-img:end(그림 없을 때만)', '이미지 제거 단추는 그림 있을 때만')] },
+  fill: { lab: { 'part-color': '@lbl-icon-color' }, stateWhy: { 'bg-img:end': '이미지 제거 단추는 배경 그림 있을 때만(prop-modal.js:254 hasBgImg)', 'mdl-ic-color:0-0': '아이콘 판 모달(icon·icon-stack)일 때만 아이콘색 칸(prop-modal.js:147 isIcon)' }, drop: ['[data-own="typography"]:has(#mdl-typo-fill-eye)'] /* 승격 다리 — mdl-fill-remove = color-top:end2(산 − · prop-modal.js:252 removeWhy 없음) */, notes: [FILL_RM_NOTE, OMIT('color-bg:0-0·end', '모달 배경 = color 줄(mdl-bg-color)'), OMIT('color-text:end', '모달 글자색 눈은 늘 막힘(prop-modal.js:168 eye 안 줌)'), OMIT('part-color:0-0(아이콘 판 아닐 때·그림 아이콘)', '아이콘색 칸 없음 · 아이콘 판은 다리 산 칸'), OMIT('bg-img:end(그림 없을 때만)', '이미지 제거 단추는 그림 있을 때만')] },
   stroke: { drop: ['{p}-stroke-sides'], note: SIDES_NOTE },
   /* 꼬리·테이프 묶음이 제 줄로 나가면 남는 Decoration 효과 줄 껍데기(⚙ 여닫이 = 빈 몸 · 라벨 «꼬리»«테이프»만 · prop-modal.js:301-314) = 보관함(card.js:81 꼴 · 잃는 기능 0) */
   effects: { drop: ['[id="mdl-fx-deco"]', '[id="mdl-fx-shadow"]'],   /* mdl-fx-shadow = 그림자 단추 묶음(mdl-drop-group)을 shadow-preset 칸으로 옮긴 뒤 남는 효과 줄 껍데기(prop-modal.js:290 · card.js:89 50 꼴 · 지디 261227 ⓑ) */
@@ -250,7 +251,7 @@ export default {
         kind: { 'zm-shape:0-0': 'zm-shape' }, /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — 68 새 문서 kind 에 zm-tx-on 줄 없음 */
         content: { 'zm-img-btn:0-0': 'zm-img-btn', 'zm-img-clear:0-0': 'zm-img-clear', 'zm-img-drop:0-0': 'zm-img-drop' }, /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — zm-img-btn 끝 칸 없음 · 지움 = 제 줄 zm-img-clear */
         'special:Handles': { 'zm-ab-reset:0-0': 'zm-ab-reset' },
-        size: { 'dimensions:0-0': 'zm-size-num' },   /* 지디 Q7 — 크기 한 칸(= 가로 · 모양이 비율을 정함) · id·범위·배선(wireLayoutSection w) 그대로 */
+        size: { 'size-one:0-0': 'zm-size-num' }, /* 승격 다리 덧(lost-frame 33fa53b2 · 미카사) — 68 크기 한 칸 = 새 Layout 줄 size-one(prop-zoom.js:145) */   /* 지디 Q7 — 크기 한 칸(= 가로 · 모양이 비율을 정함) · id·범위·배선(wireLayoutSection w) 그대로 */
         position: rot('zm-rot-num', 'zm-rot-90', 'zm-flip-h', 'zm-flip-v'),
         typography: { 'msp-font-size:0-0': 'zm-typo-size-number', 'text-alignment-h:0-0': 'zm-txa-group', 'zm-tx-on:0-0': 'zm-tx-on' }, /* 승격 다리 표준 절(9f831c69 · 미카사) — 68 글자 층 켬끔 = 새 Typography 줄 zm-tx-on */   /* G1 std6 68(대성 인계 v2) — 크기 = 72 와 같은 Font size 줄(카탈로그 2e1b01b) */
         fill: { 'color-top:0-0': ['zm-fill-color', 'zm-fillstd-add'], 'color-top:end': 'zm-fillstd-eye', 'color-top:end2': 'zm-fillstd-remove', 'zm-txc:0-0': 'zm-txc-color' },   /* U403 blk — 눈 = prop-zoom.js:363 · 글자 색 = Fill color-text(prop-zoom.js:186-189 · 앱도 Fill 절) */
@@ -285,7 +286,7 @@ export default {
       sec: { ...FRAME_GRID_SEC, ...NG_COMP }, exc: { ...FRAME_EXC([...FRAME_HAS, 'gif']), export: EXPORT_NONE_NG, ...NG_COMPX },
     },
     /* 칸·안쪽 틀(새 그리드 칸 ngc · 배너 안쪽 48 · 슬라이드 칸 42) — Design 다리는 아래 일반 프레임과 같음(FRAME_SEC · 꽉 참이면 스택 Gap 까닭) · Component 문서만 그 블럭 것 */
-    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, {}, 'ngc', { ...FRAME_SEC, template: FRAME_TPL_OLD }], ['.frame-block[data-banner-preset] > .frame-block', 'bannerFrame', BANNER_INNER_COMP, BANNER_COMPX(true), 'x:bannerFrame', FRAME_SEC_OLD, true], ['.frame-block[data-sld-cell="1"]', 'slideCell', SLD_CELL_COMP, SLD_CELL_COMPX, 'x:slideCell', FRAME_SEC_OLD, true]].flatMap(([sel, nn, sec, exc, blk = nn, base = FRAME_SEC, oldFill = false]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
+    ...[['.frame-block[data-grid-cell="true"]', 'ngc', NGC_COMP, {}, 'ngc', { ...FRAME_SEC, template: FRAME_TPL_OLD }], ['.frame-block[data-banner-preset] > .frame-block', 'bannerFrame', BANNER_INNER_COMP, BANNER_COMPX(true), 'x:bannerFrame', FRAME_SEC_OLD, true], ['.frame-block[data-sld-cell="1"]', 'slideCell', SLD_CELL_COMP, SLD_CELL_COMPX, 'x:slideCell', FRAME_SEC_CELL(), true]].flatMap(([sel, nn, sec, exc, blk = nn, base = FRAME_SEC, oldFill = false]) => [   /* blk = blkOf 열쇠(대성 판 · ccc4cdb06) — 안쪽 틀·슬라이드 칸은 바깥 블럭 only 를 안 받음 */
       { sel: `${sel}[data-full-width="true"]`, p: 'ss', block: blk, compDoc: `section-component-${nn}@main`, sec: { ...base, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, STACK_GAP_DIMS, oldFill), ...exc } },
       { sel, p: 'ss', block: blk, compDoc: `section-component-${nn}@main`, sec: { ...base, ...sec }, exc: { ...FRAME_EXC(FRAME_HAS, false, undefined, oldFill), ...exc } },
     ]),
