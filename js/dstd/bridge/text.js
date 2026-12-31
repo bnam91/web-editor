@@ -48,7 +48,7 @@ const txt = (sel, o = {}) => ({ sel, p: 'txt', sec: txtSec(o.sec), exc: txtExc(o
 /* Component 절 문서 길(A0 applyComp) — 글 블럭 Type 절 = 카탈로그 문서 줄(노드째) · 태그 전용 숨은 칸(06 몫 · 그 밖 늘 display:none) = drop(보관함 · 배선 남김) */
 const KIND = { 'txt-kind-group:0-0': 'txt-kind-group' };
 /* block = only·endOnly 블럭 열쇠(apply blkOf) */
-const comp = (e, nn, sec = {}, exc = {}) => ({ ...e, block: nn, compDoc: `section-component-${nn}@main`, sec: { ...e.sec, kind: KIND, ...sec }, exc: { ...e.exc, kind: { drop: ['txt-label-padx-wrap'] }, ...exc } });
+const comp = (e, nn, sec = {}, exc = {}) => ({ ...e, block: nn, compDoc: `section-component-${nn}@main`, sec: { ...e.sec, kind: KIND, ...sec }, exc: { ...e.exc, kind: { drop: ['08', '11'].includes(nn) ? [] : ['txt-label-padx-wrap'] }, ...exc } });
 
 export default {
   p: 'txt',
