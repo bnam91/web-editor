@@ -278,7 +278,7 @@ export function showStickerProperties(block) {
       ${positionSectionHTML({ prefix: 'stk-icon', posEl: null, xy: false, rot: { p: 'stk-icon', numberId: 'stk-icon-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`);
     put('size', layoutSizeRowHTML({ prefix: 'stk-icon', one: { id: 'stk-icon-size-num', label: 'Size', icon: 'px', min: 16, max: 600, value: parseInt(block.dataset.size) || 64 } }));   // ★표준 Layout(C2) — 옛 슬라이더 stk-icon-size 걷음 · 숫자 칸 id·범위 무변
     put('fill', `
-      ${fillSectionHTML({ prefix: 'stk-icon-fill', removeWhy: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-icon-color', hex: _stkIconShown, alpha: parseAlphaFromColor(_stkIconShown) }).replace('<div class="prop-color-field">', '<div class="prop-color-field" title="SVG가 currentColor를 쓰는 아이콘만 색상이 반영됩니다.">') }).replace('class="ui-fill"', 'class="ui-fill" id="stk-icon-fill-box"')}`);   // rpqa g2#19 — 늘 보이는 prop-hint 문장 → 색 칸 title
+      ${fillSectionHTML({ prefix: 'stk-icon-fill', removeWhy: (window.dstdApply?.FAMILY?.sticker ? "Can't remove yet — the icon would disappear" : '아이콘이 안 보이게 되는 길이라 지금은 못 지워요'), colorHtml: colorFieldHTML({ idPrefix: 'stk-icon-color', hex: _stkIconShown, alpha: parseAlphaFromColor(_stkIconShown) }).replace('<div class="prop-color-field">', '<div class="prop-color-field" title="SVG가 currentColor를 쓰는 아이콘만 색상이 반영됩니다.">') }).replace('class="ui-fill"', 'class="ui-fill" id="stk-icon-fill-box"')}`);   // rpqa g2#19 — 늘 보이는 prop-hint 문장 → 색 칸 title
   }
   if (basic && !isCount) put('content', `
     <div id="stk-mode-section">
@@ -304,7 +304,7 @@ export function showStickerProperties(block) {
         w: { id: 'stk-hl-w-num', min: 10, max: 1200, value: parseInt(block.dataset.hlW) || 160 },
         h: { id: 'stk-hl-h-num', min: 4, max: 400, value: parseInt(block.dataset.hlH) || 28 } })}
     </div>`);
-    put('fill', fillSectionHTML({ prefix: 'stk-hl-fill', removeWhy: '형광펜이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-hl-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }).replace('class="ui-fill"', 'class="ui-fill" id="stk-hl-fill-box"'));
+    put('fill', fillSectionHTML({ prefix: 'stk-hl-fill', removeWhy: (window.dstdApply?.FAMILY?.sticker ? "Can't remove yet — the highlight would disappear" : '형광펜이 안 보이게 되는 길이라 지금은 못 지워요'), colorHtml: colorFieldHTML({ idPrefix: 'stk-hl-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }).replace('class="ui-fill"', 'class="ui-fill" id="stk-hl-fill-box"'));
   }
   /* ★현빈 261123 — 선 형광펜(highlightB) = Stroke 절 «밖» Special «Highlight» 로 이사(선이 곧 몸 · 정본 시안 8910 strokestd2 20) · 몸 컨트롤·id·배선 그대로 · «두께» → «굵기»(이름 통일) */
   let _hlbSpecialHTML = '';
@@ -331,7 +331,7 @@ export function showStickerProperties(block) {
       ${layoutSlotNumberHTML({ id: 'stk-hlb-period-num', label: 'Period', min: 6, max: 200, value: parseFloat(block.dataset.period) || 30 })
         .replace('class="prop-row ui-lay-slot-num"', `class="prop-row ui-lay-slot-num stk-hlb-wavy-row" style="display:${block.dataset.lineStyle === 'wavy' ? 'flex' : 'none'};"`)}
     </div>`;
-    put('fill', fillSectionHTML({ prefix: 'stk-hlb-fill', removeWhy: '형광펜이 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-hlb-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }).replace('class="ui-fill"', 'class="ui-fill" id="stk-hlb-fill-box"'));
+    put('fill', fillSectionHTML({ prefix: 'stk-hlb-fill', removeWhy: (window.dstdApply?.FAMILY?.sticker ? "Can't remove yet — the highlight would disappear" : '형광펜이 안 보이게 되는 길이라 지금은 못 지워요'), colorHtml: colorFieldHTML({ idPrefix: 'stk-hlb-color', hex: _stkHlShown, alpha: parseAlphaFromColor(_stkHlShown) }) }).replace('class="ui-fill"', 'class="ui-fill" id="stk-hlb-fill-box"'));
   }
   if (basic) {
     if (!isCount) put('size', `
@@ -347,7 +347,7 @@ export function showStickerProperties(block) {
     put('fill', `
     <div id="stk-colors-section">
       <span class="prop-label">${isCountNone ? 'Number color' : 'Shape fill'}</span>   <!-- 표준 Fill F5-2b — 이름표 지킴(카운트 «없음» 꼴이면 이 칸 = 숫자색 · 뜻이 바뀌어 이름이 필요 · count-sticker C6·C13) · 겹 줄 위 한 줄 -->
-      ${fillSectionHTML({ prefix: 'stk-bg-fill', removeWhy: isCountNone ? '숫자가 안 보이게 되는 길이라 지금은 못 지워요' : '모양 스티커는 바탕이 곧 모양이라 지금은 못 지워요', colorHtml: colorFieldHTML({ idPrefix: 'stk-bg', hex: bgColor, alpha: bgAlpha }) })}
+      ${fillSectionHTML({ prefix: 'stk-bg-fill', removeWhy: isCountNone ? (window.dstdApply?.FAMILY?.sticker ? "Can't remove yet — the number would disappear" : '숫자가 안 보이게 되는 길이라 지금은 못 지워요') : (window.dstdApply?.FAMILY?.sticker ? "The fill is the sticker's shape — it can't be removed yet" : '모양 스티커는 바탕이 곧 모양이라 지금은 못 지워요'), colorHtml: colorFieldHTML({ idPrefix: 'stk-bg', hex: bgColor, alpha: bgAlpha }) })}
     </div>`);
   }
   if (isText) {
