@@ -81,7 +81,7 @@ export function showGradientProperties(block) {
         </select>
       </div>
       <div class="prop-row" id="grad-dir-row" style="${style==='radial'?'display:none':''}">
-        <span class="prop-label">방향</span>
+        <span class="prop-label">${window.dstdApply?.FAMILY?.asset ? 'Direction' : '방향'}</span>
         <select class="prop-select" id="grad-direction" style="flex:1">
           ${DIRS.map(d => `<option value="${d.v}" ${direction===d.v?'selected':''}>${_dirLabel(d)}</option>`).join('')}
         </select>
