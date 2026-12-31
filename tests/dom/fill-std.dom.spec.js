@@ -288,7 +288,7 @@ test('D11 그라데이션 블럭 — 탭 방출 → 정지점·종류·방향(�
   const g1 = await page.evaluate((id) => { const b = document.getElementById(id); return { dir: b.dataset.gradDirection, style: b.dataset.gradStyle, stops: JSON.parse(b.dataset.gradStops || '[]'), sel: document.getElementById('grad-direction')?.value, tip: document.getElementById('grad-fill-color')?.closest('.prop-color-swatch')?.title || '' }; }, id);
   expect([g1.dir, g1.style, g1.sel], '★100° → 가까운 프리셋 «to right»(키 gradDirection 그대로) · 방향 select 도').toEqual(['to right', 'linear', 'to right']);
   expect(g1.stops, '★정지점 = 탭 값(키 gradStops · alpha = opacity)').toEqual([{ color: '#ff0000', alpha: 1, offset: 0 }, { color: '#0000ff', alpha: 0.5, offset: 1 }]);
-  expect(g1.tip, '★툴팁 = 맞춘 방향 이름 + 탭 각도(조용히 안 바뀜)').toMatch(/좌→우.*100°/);
+  expect(g1.tip, '★툴팁 = 맞춘 방향 이름 + 탭 각도(조용히 안 바뀜 · 켬 영어 · f8 가름 261231 · 끔 = asset-en-off-nb D11-off)').toMatch(/Left to right.*100°/);
   await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
   await expect.poll(() => page.evaluate((id) => document.getElementById(id)?.dataset.gradDirection ?? null, id), { message: '★⌘Z 한 칸 = 옛 방향' }).toBe(g0.ds.gradDirection ?? null);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -435,8 +435,10 @@ test('D17 iconify — 아이콘 색 = 표준 줄 · − 막힘 · 채움/선 = �
   await page.waitForSelector('#icn-color-color', { state: 'attached' });
   const r = await page.evaluate(() => { const g = document.getElementById('icn-ms-fill-group');
     return { inLayer: ['icn-color-color', 'icn-color-hex', 'icn-color-alpha'].every((i) => !!document.querySelector('.ui-fill-layer #' + i)), rm: document.getElementById('icn-fill-remove')?.getAttribute('aria-disabled'), why: document.getElementById('icn-fill-remove')?.title,
-      msOk: !g || !!g.closest('.ui-fill-slot[data-slot-kind="ms-fill"]') }; });
-  expect(r, '★아이콘 색 = 겹 줄 · − 막힘 까닭 · 채움/선 = 슬롯').toEqual({ inLayer: true, rm: 'true', why: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', msOk: true });
+      msOk: !g || !!g.closest('.ui-fill-slot[data-slot-kind="ms-fill"]'), asset: window.dstdApply?.FAMILY?.asset === true }; });
+  /* ★기대 바뀜(en2 관문 D17 · 탑 261231 · 앱 en2 prop-iconify.js:111 = FAMILY.asset 켬이면 영어) — why 만 깃발 따라 · 켬 글 = 대성 WORDS-ctab-ANSWER-ds.md(c136c945) :397 E3 글자째 · 끔 = 옛 한글 그대로 · inLayer·rm·msOk 손 0 */
+  const { asset, ...got } = r;
+  expect(got, `★아이콘 색 = 겹 줄 · − 막힘 까닭 · 채움/선 = 슬롯(asset 깃발 ${asset ? '켬' : '끔'})`).toEqual({ inLayer: true, rm: 'true', why: asset ? "Can't remove yet — the icon would disappear" : '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', msOk: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 

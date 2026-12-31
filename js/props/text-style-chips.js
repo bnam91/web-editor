@@ -26,6 +26,12 @@ import { TEXT_STYLE_KINDS, textStyleKind, previewInlineStyle, previewClassFor, P
 /** kind 의 최근 줄 id — ★한 자리에서 짓는다(마크업·배선·검사가 ★같은 이름을 쓴다). */
 export const tsRecentRowId = (p, k) => `${p}-${k}-recent-row`;
 
+/* 칩·줄 이름표 마우스 올림 글 영어 = 글 묶음 깃발 켬만(그릴 때 읽음 · 끔 = 옛 한글 바이트 · 낱말 = 대성 261230 · 기대 hub-in/taeyang-unitCD-expect.md C) */
+function _tipEn(k) {
+  const what = { hl: 'effects', dot: 'effects', glow: 'effects', ul: 'underlines', grad: 'gradients' }[k];
+  return globalThis.dstdApply?.FAMILY?.text && what ? `Recent ${what} (click to apply to this text)` : null;
+}
+
 function _chipHtml(k, rec, i) {
   const d = textStyleKind(k);
   const style = previewInlineStyle(k, rec && rec.v);
@@ -34,7 +40,7 @@ function _chipHtml(k, rec, i) {
   if (!style) return '';
   const label = d ? d.label : k;
   return `<button type="button" class="cv-chip ts-chip" data-ts-k="${escHtml(k)}" data-ts-i="${i}"
-    title="최근 ${escHtml(label)} — 누르면 이 글에 그대로 입힌다" aria-label="최근 ${escHtml(label)} ${i + 1}">
+    title="${_tipEn(k) ?? `최근 ${escHtml(label)} — 누르면 이 글에 그대로 입힌다`}" aria-label="최근 ${escHtml(label)} ${i + 1}">
     <span class="${previewClassFor(k)}" style="${escHtml(style)}">${PREVIEW_GLYPH}</span>
   </button>`;
 }
@@ -64,7 +70,7 @@ export function renderTextStyleChips(row, kind) {
   row.hidden = false;
   const d = kinds.length === 1 ? textStyleKind(kinds[0]) : null;
   const what = kinds.length === 1 ? (d ? d.label : kinds[0]) : '효과';
-  row.innerHTML = `<span class="cv-chips-label" title="최근 ${what} — 누르면 이 글에 그대로 입힌다">Recent</span>` + html;
+  row.innerHTML = `<span class="cv-chips-label" title="${_tipEn(kinds[0]) ?? `최근 ${what} — 누르면 이 글에 그대로 입힌다`}">Recent</span>` + html;
   return row.querySelectorAll('.ts-chip').length;
 }
 

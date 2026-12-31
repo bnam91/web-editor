@@ -94,7 +94,7 @@ async function encodeTrimToGif(video, inT, outT, speed, onProgress) {
   const blob = await canvasToGifBlob(frameCanvases, frameDelays, {
     repeat: 0,
     background: '#ffffff',
-    onProgress: p => onProgress?.(`GIF 인코딩 중... ${Math.round(p * 100)}%`),
+    onProgress: p => onProgress?.(`${window.dstdApply?.FAMILY?.asset ? 'Encoding GIF…' : 'GIF 인코딩 중...'} ${Math.round(p * 100)}%`),
   });
   return { blob, plan };
 }
@@ -118,7 +118,7 @@ export function videoTrimSectionHTML(ab) {
 
   if (!ready) {
     return `
-      <div class="prop-hint" style="text-align:center;padding:8px 0;">영상 정보를 불러오는 중...</div>`;
+      <div class="prop-hint" style="text-align:center;padding:8px 0;">${window.dstdApply?.FAMILY?.asset ? 'Loading video info…' : '영상 정보를 불러오는 중...'}</div>`;
   }
 
   /* U4(right-panel-unify): 절 «몸통»만 낸다 — 껍데기·제목은 prop-asset.js 의 sec('special', …, { title: 'Trim' }) 이 그린다. */
@@ -127,17 +127,17 @@ export function videoTrimSectionHTML(ab) {
         <div class="vtrim-track"></div>
         <div class="vtrim-range" id="vtrim-range"></div>
         <div class="vtrim-playhead" id="vtrim-playhead"></div>
-        <div class="vtrim-handle" data-handle="in" id="vtrim-handle-in" title="시작 지점"></div>
-        <div class="vtrim-handle" data-handle="out" id="vtrim-handle-out" title="끝 지점"></div>
+        <div class="vtrim-handle" data-handle="in" id="vtrim-handle-in" title="${window.dstdApply?.FAMILY?.asset ? 'Start' : '시작 지점'}"></div>
+        <div class="vtrim-handle" data-handle="out" id="vtrim-handle-out" title="${window.dstdApply?.FAMILY?.asset ? 'End' : '끝 지점'}"></div>
       </div>
       <div class="prop-row" style="justify-content:space-between;">
         <span class="prop-value-text">IN <b id="vtrim-in-label">${fmtT(inT)}</b></span>
         <span class="prop-value-text">OUT <b id="vtrim-out-label">${fmtT(outT)}</b></span>
-        <span class="prop-value-text">길이 <b id="vtrim-dur-label">${fmtT(outT - inT)}</b></span>
+        <span class="prop-value-text">${window.dstdApply?.FAMILY?.asset ? 'Length' : '길이'} <b id="vtrim-dur-label">${fmtT(outT - inT)}</b></span>
       </div>
-      <button class="prop-action-btn secondary" id="vtrim-mark-btn" style="margin-top:2px;">▣ 현재 프레임을 썸네일로 고정</button>
+      <button class="prop-action-btn secondary" id="vtrim-mark-btn" style="margin-top:2px;">${window.dstdApply?.FAMILY?.asset ? '▣ Set current frame as thumbnail' : '▣ 현재 프레임을 썸네일로 고정'}</button>
       <div class="prop-row" style="margin-top:10px;">
-        <span class="prop-label">재생속도</span>
+        <span class="prop-label">${window.dstdApply?.FAMILY?.asset ? 'Playback speed' : '재생속도'}</span>
         <select class="prop-select" id="vtrim-speed" style="flex:1">
           <option value="0.5"${speed === '0.5' ? ' selected' : ''}>0.5×</option>
           <option value="1"${speed === '1' ? ' selected' : ''}>1×</option>
@@ -145,9 +145,9 @@ export function videoTrimSectionHTML(ab) {
           <option value="2"${speed === '2' ? ' selected' : ''}>2×</option>
         </select>
       </div>
-      <button class="prop-action-btn primary" id="vtrim-apply-gif-btn" style="margin-top:12px;" title="트림 구간을 구워 이 블록의 최종 이미지(GIF)로 확정합니다">✓ GIF로 적용</button>
-      <button class="prop-action-btn secondary" id="vtrim-export-frame-btn" style="margin-top:10px;">현재 프레임 이미지로 내보내기</button>
-      <button class="prop-action-btn secondary" id="vtrim-export-gif-btn" style="margin-top:6px;">GIF로 내보내기(다운로드)</button>`;
+      <button class="prop-action-btn primary" id="vtrim-apply-gif-btn" style="margin-top:12px;" title="${window.dstdApply?.FAMILY?.asset ? 'Bakes the trimmed range into this block’s final image (GIF)' : '트림 구간을 구워 이 블록의 최종 이미지(GIF)로 확정합니다'}">${window.dstdApply?.FAMILY?.asset ? '✓ Apply as GIF' : '✓ GIF로 적용'}</button>
+      <button class="prop-action-btn secondary" id="vtrim-export-frame-btn" style="margin-top:10px;">${window.dstdApply?.FAMILY?.asset ? 'Export current frame' : '현재 프레임 이미지로 내보내기'}</button>
+      <button class="prop-action-btn secondary" id="vtrim-export-gif-btn" style="margin-top:6px;">${window.dstdApply?.FAMILY?.asset ? 'Export GIF (download)' : 'GIF로 내보내기(다운로드)'}</button>`;
 }
 
 export function wireVideoTrim(ab) {

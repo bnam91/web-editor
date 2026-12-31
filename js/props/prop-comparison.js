@@ -48,7 +48,7 @@ export function showComparisonProperties(block) {
         <button class="prop-align-btn cmp-row-type${!isImg ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-type="text" style="flex:0 0 auto;font-size:10px;padding:2px 6px;">Text</button>
         <button class="prop-align-btn cmp-row-type${isImg ? ' active' : ''}" data-col="${idx}" data-idx="${i}" data-type="image" style="flex:0 0 auto;font-size:10px;padding:2px 6px;">Image</button>`;
       const heightInput = idx === 0
-        ? `<input type="number" class="prop-number cmp-row-h" data-idx="${i}" min="${CMP_ROW_H_MIN}" max="${CMP_ROW_H_MAX}" placeholder="${parseInt(d.rowH) || 64}" value="${rhVal}" title="행 높이(비우면 기본)" style="width:52px;">`
+        ? `<input type="number" class="prop-number cmp-row-h" data-idx="${i}" min="${CMP_ROW_H_MIN}" max="${CMP_ROW_H_MAX}" placeholder="${parseInt(d.rowH) || 64}" value="${rhVal}" title="${window.dstdApply?.FAMILY?.card ? 'Row height (empty = default)' : '행 높이(비우면 기본)'}" style="width:52px;">`
         : '';
       /* ★1017t1c1 — 글자 칸의 입력칸(.cmp-row-input)을 ★뺐다(현빈 원문 「칼럼별 플레이스홀더·인풋박스들이
          모두 있을 필요가 있을까」). ★대체 수단 = 캔버스 더블클릭(_editableRow, comparison-block.js) ·
@@ -73,7 +73,7 @@ export function showComparisonProperties(block) {
         <div class="cmp-row-edit" style="margin-bottom:6px;border-bottom:1px solid var(--border-subtle,#2a2a2a);padding-bottom:6px;">
           <div class="prop-row" style="gap:4px;align-items:center;">
             ${typeToggle}${heightInput}
-            <button type="button" class="prop-icon-btn cmp-row-del" data-col="${idx}" data-idx="${i}" title="삭제" aria-label="삭제" style="margin-left:auto;">−</button>
+            <button type="button" class="prop-icon-btn cmp-row-del" data-col="${idx}" data-idx="${i}" title="${window.dstdApply?.FAMILY?.card ? 'Remove' : '삭제'}" aria-label="${window.dstdApply?.FAMILY?.card ? 'Remove' : '삭제'}" style="margin-left:auto;">−</button>
           </div>
           ${body}
         </div>`;
@@ -96,7 +96,7 @@ export function showComparisonProperties(block) {
       <div data-sec-item>
         <div class="prop-row">
           <span class="prop-label">${colName}</span>
-          ${canDelete ? `<button type="button" class="prop-icon-btn cmp-col-del" data-col="${idx}" title="삭제" aria-label="삭제" style="margin-left:auto;">−</button>` : ''}
+          ${canDelete ? `<button type="button" class="prop-icon-btn cmp-col-del" data-col="${idx}" title="${window.dstdApply?.FAMILY?.card ? 'Remove' : '삭제'}" aria-label="${window.dstdApply?.FAMILY?.card ? 'Remove' : '삭제'}" style="margin-left:auto;">−</button>` : ''}
         </div>
         <div>${rowInputs}</div>
         <button class="prop-btn cmp-row-add" data-col="${idx}" style="width:100%;margin-top:6px;">+ Add row</button>
@@ -106,7 +106,7 @@ export function showComparisonProperties(block) {
         <div class="prop-color-row"><span class="prop-label">Header fill</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'HdBg', hex: hdBgVal })}</div>
         <div class="prop-color-row"><span class="prop-label" title="Header text color">Head text</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'HdText', hex: hdTextVal })}</div>
         <div class="prop-color-row--aux">
-          <button class="prop-align-btn prop-align-btn--aux cmp-hd-color-clear" data-col="${idx}" title="헤더 색 초기화 — 칼럼 색을 따른다">Reset</button>
+          <button class="prop-align-btn prop-align-btn--aux cmp-hd-color-clear" data-col="${idx}" title="${window.dstdApply?.FAMILY?.card ? 'Reset header color — follows the column color' : '헤더 색 초기화 — 칼럼 색을 따른다'}">Reset</button>
         </div>
         <div class="prop-color-row"><span class="prop-label">Fill</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'Bg', hex: bgIsGrad ? '#ffffff' : bgVal, gradientCss: bgIsGrad ? bgVal : '' })}</div>
         <div class="prop-color-row"><span class="prop-label">Text color</span>${colorFieldHTML({ idPrefix: 'cmp-c' + idx + 'Text', hex: textVal })}</div>` };
@@ -132,7 +132,7 @@ export function showComparisonProperties(block) {
       </div>
       ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-img-scale 걷음 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-img-scale-num', label: 'Image scale', min: 100, max: 400, step: 5, value: sc })}
       <div class="prop-row">
-        <button id="cmp-img-pos-reset" class="prop-btn-full" title="위치·확대를 처음(가운데 · 100%)으로">Reset position</button>
+        <button id="cmp-img-pos-reset" class="prop-btn-full" title="${window.dstdApply?.FAMILY?.card ? 'Reset position and zoom (center · 100%)' : '위치·확대를 처음(가운데 · 100%)으로'}">Reset position</button>
       </div>
     </div>`;
   })() : '';

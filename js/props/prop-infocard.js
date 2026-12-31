@@ -10,7 +10,7 @@ import { fillSectionHTML, fillHeadToolsHTML, wireFillSection, fillLast, fillHidd
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance(A4 Opacity · std128-W4 모 칸)
 import { layoutPadSlotHTML, wireLayoutSection } from './_layout-section.js';   // rpqa g4#40 — Padding 절(prop-innercard 꼴)
 
-const ACCENT_WHY = '가격·리뷰 꼴에서만 써요';
+const _accentWhy = () => (window.dstdApply?.FAMILY?.card ? 'Used only in the Price and Review variants' : '가격·리뷰 꼴에서만 써요');   /* 켬만 영어(우측패널 카드 en · 탑-b 표 c4a80dc7) · 끔 = 옛 한글 */
 const _VARIANTS = [
   { id: 'countup', label: '스탯' },
   { id: 'price',   label: '가격' },
@@ -21,6 +21,13 @@ const _FIELDS = {
   countup: [['label', '라벨'], ['value', '값'], ['unit', '단위'], ['caption', '각주']],
   price:   [['label', '라벨'], ['originalPrice', '기존가'], ['price', '할인가'], ['currency', '통화'], ['discountPct', '할인율'], ['extrasText', '뱃지', '뱃지 — 쉼표로 나눠 여러 개']],
   review:  [['stars', '별점', '별점 0~5'], ['author', '작성자'], ['body', '본문'], ['date', '날짜']],   // rpqa g4 #24·#25 — 라벨 = 짧은 낱말 · 긴 뜻 = title(3째 칸)
+};
+/* G1 std6 49·51·52·53(대성 인계 std6-handover-261230) — 깃발 켬(FAMILY.card)일 때만 카탈로그 영어 글 · 끔 = 위 두 표 그대로(바이트 0) */
+const _VARIANT_EN = { countup: 'Stat', price: 'Price', review: 'Review' };
+const _FIELD_EN = {
+  label: ['Label'], value: ['Value'], unit: ['Unit'], caption: ['Footnote'],
+  originalPrice: ['Original price'], price: ['Sale price'], currency: ['Currency'], discountPct: ['Discount'], extrasText: ['Badges', 'Badges — separate with commas'],
+  stars: ['Rating', 'Rating 0–5'], author: ['Author'], body: ['Body'], date: ['Date'],
 };
 
 export function showInfoCardProperties(block) {
@@ -40,7 +47,9 @@ export function showInfoCardProperties(block) {
     ? (Array.isArray(data.extras) ? data.extras.join(', ') : '')
     : (data[key] ?? '');
 
-  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
+  const _f6 = compTabInScope(block), _fd = _f6 ? { fold: 'open' } : {};
+  const _on = !!globalThis.dstdApply?.FAMILY?.card;
+  const _fields = (_FIELDS[variant] || []).map(([key, label, why]) => (_on && _FIELD_EN[key] ? [key, ..._FIELD_EN[key]] : [key, label, why]));   // ⑥ F6-b — 묶음 깃발(COMP_TAB_FAMILY.f6) 켬 = 표준 절 꼴(머리 공용 접기 · Appearance 한 줄 · 블럭 전용 칸 = Component) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
       icon: `          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3">
@@ -54,10 +63,10 @@ export function showInfoCardProperties(block) {
     sections: [
       sec('kind', `
       <div class="prop-row">
-        <span class="prop-label">변형</span>
-        <select class="prop-select" id="ifc-variant">${_VARIANTS.map(v => `<option value="${v.id}"${variant === v.id ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
+        <span class="prop-label">${_on ? 'Variant' : '변형'}</span>
+        <select class="prop-select" id="ifc-variant">${_VARIANTS.map(v => `<option value="${v.id}"${variant === v.id ? ' selected' : ''}>${_on ? _VARIANT_EN[v.id] : v.label}</option>`).join('')}</select>
       </div>`),
-      sec('content', (_FIELDS[variant] || []).map(([key, label, why]) => `
+      sec('content', _fields.map(([key, label, why]) => `
       <div class="prop-row"${why ? ` title="${why}"` : ''}${key === 'body' ? ' style="align-items:flex-start"' : ''}>
         <span class="prop-label">${label}</span>
         ${key === 'body' ? `<textarea class="prop-textarea ifc-field" data-key="${key}" rows="3" style="flex:1;min-width:0">${_esc(fieldVal(key))}</textarea>` /* rpqa g4 #25 — 긴 리뷰 글 = 여러 줄 칸(change 배선 그대로) */ : `<input type="text" class="prop-input ifc-field" data-key="${key}" value="${_esc(fieldVal(key))}" style="flex:1;min-width:0">`}
@@ -69,11 +78,11 @@ export function showInfoCardProperties(block) {
         showFont: false, showWeight: false, showStyleGroup: false,
         showLetterSpacing: false, showLineHeight: false, showHighlight: false,
         omitHidden: true,   // 배선은 크기칸(#ifc-typo-size-number) 하나만 찾는다 · 옛 슬라이더 ifc-num-slider 걷음 · 저장 키 numSize 그대로
-      }).replace('<input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number"', '<span class="prop-label" title="숫자 글자 크기(px)">크기</span><input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number" aria-label="숫자 글자 크기"') : '', _fd),   // g3#27 — 글꼴·굵기 줄 없이 크기 칸만 남아 무슨 크기인지 모름 → 라벨(부품 손 0)
+      }).replace('<input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number"', '<span class="prop-label" title="' + (window.dstdApply?.FAMILY?.card ? 'Number font size (px)' : '숫자 글자 크기(px)') + '">' + (window.dstdApply?.FAMILY?.card ? 'Size' : '크기') + '</span><input type="number" class="prop-number prop-number-select" id="ifc-typo-size-number" aria-label="' + (window.dstdApply?.FAMILY?.card ? 'Number font size' : '숫자 글자 크기') + '"') : '', _fd),   // g3#27 — 글꼴·굵기 줄 없이 크기 칸만 남아 무슨 크기인지 모름 → 라벨(부품 손 0)
       /* A11(지디 261129) — 카드 배경 = 표준 Fill 겹 on 기존 bg 키(빈 = 칠 없음 = 옛 모습) · 부위 색 셋 = Selection Colors(R-2 «Fill 아래» 자리 바꿈 · 되돌리기 = 아래 sec('selection' → sec('fill' 한 줄) */
       sec('fill', fillSectionHTML({ prefix: 'ifc-fill', std: _f6, ...(_f6 ? { hiddenWhy: '', hidden: fillHiddenOf(block) } : {}), on: !!bgc, colorHtml: colorFieldHTML({ idPrefix: 'ifc-bg', hex: bgc || '#ffffff', alpha: parseAlphaFromColor(bgc) }) }).replace('<div class="ui-fill" ', '<div class="ui-fill" id="ifc-fill-box" '), { headTools: fillHeadToolsHTML({ prefix: 'ifc-fill', std: _f6, on: !!bgc }) }),   // F6-b — 깃발 켬 = 머리 접기 토글(fill_v1.11)
       sec(_f6 ? 'special' : 'selection', `
-      <div class="prop-row"${_accOff ? ` aria-disabled="true" title="${ACCENT_WHY}"` : ''}><span class="prop-label" title="${_accOff ? ACCENT_WHY : 'Accent'}">강조</span>${(_accOff ? colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) }).replace(/<(input|button)\b/g, '<$1 aria-disabled="true"').replace('class="prop-color-field"', `class="prop-color-field" title="${ACCENT_WHY}" style="opacity:var(--ui-disabled-opacity)"`) : colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="ifc-accent-field"')}</div>
+      <div class="prop-row"${_accOff ? ` aria-disabled="true" title="${_accentWhy()}"` : ''}><span class="prop-label" title="${_accOff ? _accentWhy() : 'Accent'}">강조</span>${(_accOff ? colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) }).replace(/<(input|button)\b/g, '<$1 aria-disabled="true"').replace('class="prop-color-field"', `class="prop-color-field" title="${_accentWhy()}" style="opacity:var(--ui-disabled-opacity)"`) : colorFieldHTML({ idPrefix: 'ifc-accent', hex: accent, alpha: parseAlphaFromColor(accent) })).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="ifc-accent-field"')}</div>
       <div class="prop-row"><span class="prop-label" title="Text">글자</span>${colorFieldHTML({ idPrefix: 'ifc-text', hex: text, alpha: parseAlphaFromColor(text) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="ifc-text-field"')}</div>
       <div class="prop-row"><span class="prop-label" title="Sub">보조</span>${colorFieldHTML({ idPrefix: 'ifc-sub', hex: sub, alpha: parseAlphaFromColor(sub) }).replace('<div class="prop-color-field"', '<div class="prop-color-field" id="ifc-sub-field"')}</div>`, _f6 ? { title: 'Card' } : {}),   // F6-b — 부위 색 셋 = 블럭 전용 칸 → Component «Card»(13590 · id·배선 무변 · 자리만)
       sec('appearance', appearanceSectionHTML({ prefix: 'ifc', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: _f6 }).replace('<div class="ui-appearance"', '<div class="ui-appearance" id="ifc-app-box"'), { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'ifc' }) }),   // std128-W4 모 칸 — 다른 블럭 A4 와 같은 Opacity 만(모서리 없음 · 공용 readBlockOpacity/setBlockOpacity · 새 키 0)

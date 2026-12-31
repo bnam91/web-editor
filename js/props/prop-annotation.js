@@ -325,6 +325,11 @@ function _rerenderAnnotation(block) {
 /* ⑤ 되돌림(f4 13/14) — 흐린 «되돌리기» 단추 까닭(흐림 칸 = title 규칙) */
 const ANNOT_LABEL_AUTO_WHY = '라벨이 이미 자동 배치예요 — 끌거나 X/Y 를 바꾸면 켜져요';
 const ANNOT_ROT_AUTO_WHY = '시작점이 이미 자동 방향이에요 — 회전°를 바꾸면 켜져요';
+/* ㉯ 켬 영어(FAMILY.sticker · 대성 WORDS 5c8b7d02 덧 ②③) — 상수는 글만 · 깃발은 그릴 때(함수 안) 고름 · 끔 = 위 한글 그대로 */
+const ANNOT_LABEL_AUTO_WHY_EN = 'The label is already in its auto position. Drag it or change X/Y to turn this on';
+const ANNOT_ROT_AUTO_WHY_EN = 'The start point is already in its auto direction. Change the rotation to turn this on';
+const _annotEn = () => !!window.dstdApply?.FAMILY?.sticker;
+const _rotWhy = () => (_annotEn() ? ANNOT_ROT_AUTO_WHY_EN : ANNOT_ROT_AUTO_WHY);
 export function showAnnotationProperties(block) {
   if (!block) return;
   const st = _readState(block);
@@ -356,6 +361,7 @@ export function showAnnotationProperties(block) {
   const rotatable = st.anchorShape === 'triangle' || st.anchorShape === 'arrowhead';
 
   const dstd = !!window.dstdApply?.FAMILY?.sticker;   // U403 G3 — 새 꼴(접기·단추 id)은 깃발 켬만 · 끔 = 6ffa1c85c 바이트
+  const T = (ko, en) => (dstd ? en : ko);   // ㉯ 켬 영어 · 끔 = 한글 바이트 그대로
   const _fd = dstd ? { fold: 'open' } : {};   // U403 F7 — 깃발 켬 = 표준 절 머리 공용 접기(Appearance·Typography·Stroke · 카탈로그 end-slot-fold · Component 절 접기 = _panel-frame 몫) · 끔 = 옛 바이트
   renderPanel(block, {
     header: blockHeaderHTML({
@@ -375,7 +381,7 @@ export function showAnnotationProperties(block) {
       <span hidden data-prop-panel="annotation"></span>
       <div class="prop-row">
         <select class="prop-select" id="annot-preset-select" style="flex:1;min-width:0;">
-          <option value="">프리셋 선택...</option>
+          <option value="">${T('프리셋 선택...', 'Choose preset…')}</option>
           ${presetOptions}
         </select>
       </div>`),
@@ -383,10 +389,10 @@ export function showAnnotationProperties(block) {
       sec('content', `
       <div class="prop-row">
         <div class="prop-align-group" id="annot-label-mode-group">
-          <button ${dstd ? 'id="annot-label-mode-text" data-annot-label-mode ' : ''}class="prop-align-btn ${st.labelMode === 'text' ? 'active' : ''}" data-mode="text" title="텍스트 — 캔버스에서 라벨을 더블클릭해 글을 고칩니다 · Enter 줄바꿈 · ⌘Enter/Esc 마침">
+          <button ${dstd ? 'id="annot-label-mode-text" data-annot-label-mode ' : ''}class="prop-align-btn ${st.labelMode === 'text' ? 'active' : ''}" data-mode="text" title="${T('텍스트 — 캔버스에서 라벨을 더블클릭해 글을 고칩니다 · Enter 줄바꿈 · ⌘Enter/Esc 마침', 'Text: double-click the label on the canvas to edit. Enter = new line · ⌘Enter or Esc = done')}">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="system-ui">Aa</text></svg>
           </button>
-          <button ${dstd ? 'id="annot-label-mode-image" data-annot-label-mode ' : ''}class="prop-align-btn ${st.labelMode === 'image' ? 'active' : ''}" data-mode="image" title="이미지">
+          <button ${dstd ? 'id="annot-label-mode-image" data-annot-label-mode ' : ''}class="prop-align-btn ${st.labelMode === 'image' ? 'active' : ''}" data-mode="image" title="${T('이미지', 'Image')}">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="6" cy="7" r="1.2" fill="currentColor"/><path d="M2 11 L6 8 L9 10 L14 6" stroke-linejoin="round"/></svg>
           </button>
         </div>
@@ -394,7 +400,7 @@ export function showAnnotationProperties(block) {
       ${st.labelMode === 'text' ? '' /* std128 W8 — 옛 prop-hint(글 고치는 길) → 위 «텍스트» 단추 title */ : `
       <div class="prop-row">
         <button class="prop-btn" id="annot-label-img-upload" style="width:100%;padding:8px 12px;">
-          ${st.labelImageSrc ? '이미지 변경' : '이미지 업로드'}
+          ${st.labelImageSrc ? T('이미지 변경', 'Replace image') : T('이미지 업로드', 'Upload image')}
         </button>
       </div>
       ${st.labelImageSrc ? `
@@ -402,7 +408,7 @@ export function showAnnotationProperties(block) {
         <img src="${st.labelImageSrc}" style="max-width:100%;max-height:120px;border-radius:4px;border:1px solid var(--ui-border);" draggable="false">
       </div>
       <div class="prop-row">
-        <button class="prop-btn" id="annot-label-img-remove" style="width:100%;padding:6px 12px;font-size:12px;color:var(--ui-text-muted);">이미지 제거</button>
+        <button class="prop-btn" id="annot-label-img-remove" style="width:100%;padding:6px 12px;font-size:12px;color:var(--ui-text-muted);">${T('이미지 제거', 'Remove image')}</button>
       </div>
       ` : ''}`}`),
       /* std128 W8b R1(현빈 261127 02:01 GO) — Position = 표준 몸(블럭 자리 · 주석은 흐름 밖 떠 있기 없음 ⇒ 정렬·X/Y disabled + 까닭 툴팁 · 회전 없음)
@@ -435,16 +441,16 @@ export function showAnnotationProperties(block) {
         ${layoutSlotNumberHTML({ id: 'annot-dim-off-num', label: '치우침', value: st.dimOffset, min: -200, max: 200 })}
         ${layoutSlotNumberHTML({ id: 'annot-dim-slide-num', label: '좌우', value: st.dimSlide, min: -200, max: 200 })}
         <div class="prop-row">
-          ${checkHTML({ id: 'annot-dim-ext', label: '보조선', checked: st.dimShowExt })}   <!-- 현빈 261123 «온/오프 = 체크» -->
+          ${checkHTML({ id: 'annot-dim-ext', label: T('보조선', 'Extension lines'), checked: st.dimShowExt })}   <!-- 현빈 261123 «온/오프 = 체크» -->
           <select class="prop-select" id="annot-dim-extstyle">
-            ${[['solid', '실선'], ['dashed', '대시'], ['dotted', '점선']].map(([v, n]) => `<option value="${v}"${st.dimExtStyle === v ? ' selected' : ''}>${n}</option>`).join('')}
+            ${[['solid', T('실선', 'Solid')], ['dashed', T('대시', 'Dashed')], ['dotted', T('점선', 'Dotted')]].map(([v, n]) => `<option value="${v}"${st.dimExtStyle === v ? ' selected' : ''}>${n}</option>`).join('')}
           </select>
         </div>
         ${layoutSlotNumberHTML({ id: 'annot-dim-gap-num', label: '간격', value: st.dimGap, min: 0, max: 40 })}
         ${layoutSlotNumberHTML({ id: 'annot-dim-over-num', label: '넘침', value: st.dimOver, min: 0, max: 40 })}
         ${layoutSlotNumberHTML({ id: 'annot-dim-lift-num', label: '글 띄움', value: st.dimLabelLift, min: 0, max: 40 })}
       </details>` : ''}${st.labelMode === 'text' ? '' : `
-      ${layoutSizeRowHTML({ prefix: 'annot-img-size', one: { id: 'annot-img-size-num', label: '크기', icon: 'px', min: 20, max: 800, value: st.labelImageSize } })}`}   <!-- C3 — 슬라이더 걷음(숫자 칸 범위 20~800 그대로) -->
+      ${layoutSizeRowHTML({ prefix: 'annot-img-size', one: { id: 'annot-img-size-num', label: T('크기', 'Size'), icon: 'px', min: 20, max: 800, value: st.labelImageSize } })}`}   <!-- C3 — 슬라이더 걷음(숫자 칸 범위 20~800 그대로) -->
       ${st.labelMode !== 'image' ? `
       ${layoutSizeRowHTML({ prefix: 'annot-label', chain: { on: false, blocked: LAY_AUTO_WHY },   /* ★L4b(현빈 L-2) — 옛 «자동» 단추 → 너비 모드 드롭다운(고정/자동 · 이미 있는 두 모드만) · 높이 = 글(칸 없음) · id·키(labelWidth)·범위 무변 */
         w: { id: 'annot-label-w', min: LIM.labelWidth.min, max: LIM.labelWidth.max, value: st.labelWidth ?? '', auto: st.labelWidth == null },
@@ -465,7 +471,7 @@ export function showAnnotationProperties(block) {
       ${fillSectionHTML({ prefix: 'annot-fill', hiddenWhy: '', hidden: fillHiddenOf(block), on: st.labelBg !== 'transparent', kind: fillKindOfCss(_gradOf(st.labelBg)), colorHtml: colorFieldHTML({ idPrefix: 'annot-label-bg', hex: _gradOf(st.labelBg) ? '#ffffff' : _hex(st.labelBg), alpha: labelBgAlpha, placeholder: '없음', gradientCss: _gradOf(st.labelBg) }),
         slotsBelow: st.labelMode === 'text' ? `
       <div class="prop-color-row">
-        <span class="prop-label">글자색</span>
+        <span class="prop-label">${window.dstdApply?.FAMILY?.sticker ? 'Text' : '글자색'}</span>
         ${colorFieldHTML({ idPrefix: 'annot-label-color', hex: _hex(st.labelColor), alpha: labelColorAlpha })}
       </div>` : '' }).replace('class="ui-fill"', 'class="ui-fill" id="annot-fill-box"')}`, { headTools: fillHeadToolsHTML({ prefix: 'annot-fill', on: st.labelBg !== 'transparent' }) }),   /* 331 덧(미카사 52판 B1) — labelBg 'transparent'(− 의 값 · 치수선 기본) = 빈 칠: 칠 줄 0 · 머리 ＋ */   // std128 W8 — 글자색 = 부품 slotsBelow   // 표준 Fill(DS-FILL-STD-REST-01) — 라벨 배경(늘 섬) = 겹 줄 · 글자색(글 모드) = 부위 줄 · 없음 = 옛 그대로 알파 0(체커 견본)
       // 옛 「선」 + 라벨 테두리
@@ -486,16 +492,16 @@ export function showAnnotationProperties(block) {
       </div>
       <!-- data-own: 끝 모양의 크기는 그 모양 고르개 바로 아래가 집(Endpoints) — size 단어가 Size 절로 끌어도 여기 둔다 -->
       <!-- std128 W8 — 끝 크기·회전 슬라이더 걷음 → 숫자 + 라벨 끌기(layoutSlotNumberHTML) · 숫자 id·범위·키 무변 -->
-      <div data-own="special:Endpoints">${layoutSlotNumberHTML({ id: 'annot-anchor-size-num', label: st.annotKind === 'dim' ? '길이' : '크기', value: st.anchorSize, min: 2, max: 24 })}</div>
+      <div data-own="special:Endpoints">${layoutSlotNumberHTML({ id: 'annot-anchor-size-num', label: st.annotKind === 'dim' ? T('길이', 'Length') : T('크기', 'Size'), value: st.anchorSize, min: 2, max: 24 })}</div>
       ${rotatable ? `
-      ${layoutSlotNumberHTML({ id: 'annot-anchor-rot-num', label: '회전°', value: st.anchorRot, min: LIM.anchorRot.min, max: LIM.anchorRot.max })}
-      <button class="prop-btn-full" id="annot-anchor-rot-reset"${st.anchorRot !== 0 ? '' : ` disabled title="${ANNOT_ROT_AUTO_WHY}"`}>자동 방향으로 되돌리기</button>
+      ${layoutSlotNumberHTML({ id: 'annot-anchor-rot-num', label: T('회전°', 'Rotation°'), value: st.anchorRot, min: LIM.anchorRot.min, max: LIM.anchorRot.max })}
+      <button class="prop-btn-full" id="annot-anchor-rot-reset"${st.anchorRot !== 0 ? '' : ` disabled title="${T(ANNOT_ROT_AUTO_WHY, ANNOT_ROT_AUTO_WHY_EN)}"`}>${T('자동 방향으로 되돌리기', 'Reset to auto direction')}</button>
       ` : ''}`, { title: 'Endpoints' }),
       // std128 W8b R1 — 라벨 덧 이동(옛 「라벨 위치」 · id annot-label-pos-section 이 절로) = 표준 숫자 슬롯 둘 + 라벨 끌기 · id annot-label-dx/dy · 키 labelDx/Dy 무변
       sec('special', `
       ${layoutSlotNumberHTML({ id: 'annot-label-dx', label: 'X', value: st.labelDx, min: LIM.labelDx.min, max: LIM.labelDx.max })}
       ${layoutSlotNumberHTML({ id: 'annot-label-dy', label: 'Y', value: st.labelDy, min: LIM.labelDy.min, max: LIM.labelDy.max })}
-      <button class="prop-btn-full" id="annot-label-reset"${manual ? '' : ` disabled title="${ANNOT_LABEL_AUTO_WHY}"`}>자동 배치로 되돌리기</button>`, { id: 'annot-label-pos-section', title: 'Label Offset' }),
+      <button class="prop-btn-full" id="annot-label-reset"${manual ? '' : ` disabled title="${T(ANNOT_LABEL_AUTO_WHY, ANNOT_LABEL_AUTO_WHY_EN)}"`}>${T('자동 배치로 되돌리기', 'Reset to auto position')}</button>`, { id: 'annot-label-pos-section', title: 'Label Offset' }),
     ],
   });
 
@@ -624,7 +630,7 @@ export function showAnnotationProperties(block) {
   const applyRot = (v) => {
     window.annotSetAnchorRot?.(block, parseFloat(v) || 0);
     const r = window.annotAnchorRotOf?.(block) || 0;
-    if (rotReset) { rotReset.disabled = r === 0; rotReset.title = r === 0 ? ANNOT_ROT_AUTO_WHY : ''; }
+    if (rotReset) { rotReset.disabled = r === 0; rotReset.title = r === 0 ? _rotWhy() : ''; }
     return r;
   };
   if (rotN) {   // std128 W8 — 슬라이더 걷음 · 감기(wrap) 배선은 옛 숫자 칸 그대로 + 라벨 끌기

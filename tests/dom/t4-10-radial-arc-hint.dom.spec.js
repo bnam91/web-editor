@@ -89,8 +89,8 @@ test('T1 ★★★t4-10 — ★호 모드 패널에 ★「기본은 반원입니
   /* ★기대 바뀜(std128 W1 c0dab97ea · 탑 261127): 그라데이션 패널 정적 hint 하나(정지점 안내)가 정지점 바 title 로 옮겨 그 패널 .prop-hint = 0
      ⇒ 살아있음 가드 = «그라데이션 정지점 안내가 title 로 있다»(prop-gradient.js #grad-stops-bar title) — 같은 페이지에서 안내 글이 사라지지 않고 옮겨 갔음을 잰다 */
   expect(live,
-    '★같은 페이지 그라데이션 패널 정지점 바 title 에 안내(중간색)가 없다 — ★안내 자리가 또 바뀌었나(그러면 아래 「없다」는 ★안 재고 있다)'
-  ).toContain('중간색');
+    '★같은 페이지 그라데이션 패널 정지점 바 title 에 안내가 없다 — ★안내 자리가 또 바뀌었나(그러면 아래 「없다」는 ★안 재고 있다) · 켬 영어 글자째(f8 가름 261231 · 옛 «중간색» 한글 기댐 걷음)'
+  ).toBe('Click the bar to add a stop · drag a handle to move it · − removes it (at least 2)');
 
   /* ★★★⑵ ★본 단언 — ★현빈이 ★지목한 ★그 문장만. ⛔「radial 힌트 전부」로 ★넓히지 않는다. */
   expect(hints.some(t => t.includes('기본은') && t.includes('반원')),

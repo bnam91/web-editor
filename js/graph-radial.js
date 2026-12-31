@@ -32,6 +32,10 @@ const RD = Object.freeze({
 });
 const SHAPE_LABELS = { circle: '원', poly: '다각형' };
 const LINE_LABELS = { none: '없음', orbit: '궤도(원)', outline: '외곽선(다각형)', spoke: '중심선' };
+const _fc = (en, ko) => (window.dstdApply?.FAMILY?.chart ? en : ko);   // 차트 켬 영어(대성 WORDS-ctab-ANSWER 1e3be3c5 ㉯ · 지디 판) — 켬만 · 끔 = 옛 한글 그대로(바이트 0) · 깃발은 그릴 때 읽음(실릴 때 한 번 읽기 0)
+const SHAPE_EN = { circle: 'Circle', poly: 'Polygon' };
+const LINE_EN = { none: 'None', orbit: 'Orbit (circle)', outline: 'Outline (polygon)', spoke: 'Spokes' };
+const SAMPLE_EN = { leaf: 'Leaf', drop: 'Water drop', molecule: 'Molecule', pill: 'Pill', shield: 'Shield', moon: 'Moon', bottle: 'Bottle', sun: 'Sun' };   // 여덟 = 대성 답(srv-탑 전함 261230)
 
 const safeColor = (c) => {
   if (typeof c !== 'string') return '';
@@ -119,7 +123,7 @@ const numSlotHTML = (o, title = '', own = '') => { const h = layoutSlotNumberHTM
 const sampleOptionsHTML = (cur, emptyLabel) => {
   const S = window.RADIAL_SAMPLES;
   return `<option value=""${cur ? '' : ' selected'}>${emptyLabel}</option>`
-    + S.KEYS.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${S.label(k)}</option>`).join('');
+    + S.KEYS.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${_fc(SAMPLE_EN[k] || S.label(k), S.label(k))}</option>`).join('');
 };
 
 window.graphRadialSectionHTML = function graphRadialSectionHTML(block) {
@@ -129,33 +133,33 @@ window.graphRadialSectionHTML = function graphRadialSectionHTML(block) {
   let items = []; try { items = JSON.parse(block.dataset.items || '[]'); } catch (_) {}
   const imgRows = st.marker !== 'asset' ? '' : items.map((it, i) => `
       <div class="prop-row">
-        <span class="prop-label" title="${escHtml(it && it.label)}">${escHtml((it && it.label) || ('항목 ' + (i + 1)))}</span>
-        <select class="prop-select" id="grb-radial-img-${i}" data-radial-img="${i}" title="이 항목의 마커 그림(샘플)">${sampleOptionsHTML(S.has(it && it.img) ? it.img : '', '없음')}</select>
+        <span class="prop-label" title="${escHtml(it && it.label)}">${escHtml((it && it.label) || (_fc('Item ', '항목 ') + (i + 1)))}</span>
+        <select class="prop-select" id="grb-radial-img-${i}" data-radial-img="${i}" title="${_fc('Marker image for this item (sample)', '이 항목의 마커 그림(샘플)')}">${sampleOptionsHTML(S.has(it && it.img) ? it.img : '', _fc('None', '없음'))}</select>
       </div>`).join('');
   return `
     <div class="prop-section" id="grb-radial-section">
       <div class="prop-section-title">Radial Settings</div>
-      <div class="prop-row" title="바탕 면의 꼴 — 항목 수만큼 꼭짓점이 선다">
+      <div class="prop-row" title="${_fc('Shape of the base. A polygon has one corner per item', '바탕 면의 꼴 — 항목 수만큼 꼭짓점이 선다')}">
         <span class="prop-label">모양</span>
-        <select class="prop-select" id="grb-radial-shape">${optionsHTML(RD.SHAPES, SHAPE_LABELS, st.shape)}</select>
+        <select class="prop-select" id="grb-radial-shape">${optionsHTML(RD.SHAPES, _fc(SHAPE_EN, SHAPE_LABELS), st.shape)}</select>
       </div>
-      ${numSlotHTML({ id: 'grb-radial-radius-number', label: '반지름', min: RD.RADIUS_MIN, max: RD.RADIUS_MAX, value: st.radius }, '스테이지 한 변 대비 %(높이를 바꾸면 같이 커진다)', 'special:Radial' /* 배치 반지름이지 모서리(radius → Appearance)가 아니다 ⇒ 소유 못 박음 */)}
-      ${numSlotHTML({ id: 'grb-radial-start-number', label: '시작 각도', min: G.LIMITS.START_MIN, max: G.LIMITS.START_MAX, value: st.start }, '첫 항목의 자리 — −90 = 12시 · 0 = 3시 · 시계 방향')}
+      ${numSlotHTML({ id: 'grb-radial-radius-number', label: '반지름', min: RD.RADIUS_MIN, max: RD.RADIUS_MAX, value: st.radius }, _fc('% of the stage side (scales with the height)', '스테이지 한 변 대비 %(높이를 바꾸면 같이 커진다)'), 'special:Radial' /* 배치 반지름이지 모서리(radius → Appearance)가 아니다 ⇒ 소유 못 박음 */)}
+      ${numSlotHTML({ id: 'grb-radial-start-number', label: '시작 각도', min: G.LIMITS.START_MIN, max: G.LIMITS.START_MAX, value: st.start }, _fc("Position of the first item: −90 = 12 o'clock · 0 = 3 o'clock · clockwise", '첫 항목의 자리 — −90 = 12시 · 0 = 3시 · 시계 방향'))}
       <div class="prop-row">
         <span class="prop-label">마커</span>
         <div class="prop-type-group" style="flex:1;margin-bottom:0">
-          <button style="flex:1" class="prop-type-btn ${st.marker === 'dot' ? 'active' : ''}" id="grb-radial-marker-dot">점</button>
-          <button style="flex:1" class="prop-type-btn ${st.marker === 'asset' ? 'active' : ''}" id="grb-radial-marker-asset">그림</button>
+          <button style="flex:1" class="prop-type-btn ${st.marker === 'dot' ? 'active' : ''}" id="grb-radial-marker-dot">${_fc('Dot', '점')}</button>
+          <button style="flex:1" class="prop-type-btn ${st.marker === 'asset' ? 'active' : ''}" id="grb-radial-marker-asset">${_fc('Image', '그림')}</button>
         </div>
       </div>
       ${numSlotHTML({ id: 'grb-radial-msize-number', label: '마커 크기', min: RD.SIZE_MIN, max: RD.SIZE_MAX, value: st.size })}
       <div class="prop-row">
         <span class="prop-label">연결선</span>
-        <select class="prop-select" id="grb-radial-line">${optionsHTML(RD.LINES, LINE_LABELS, st.line)}</select>
+        <select class="prop-select" id="grb-radial-line">${optionsHTML(RD.LINES, _fc(LINE_EN, LINE_LABELS), st.line)}</select>
       </div>
-      <div class="prop-row" title="가운데에 놓는 샘플 그림">
+      <div class="prop-row" title="${_fc('Sample image for the center', '가운데에 놓는 샘플 그림')}">
         <span class="prop-label">가운데</span>
-        <select class="prop-select" id="grb-radial-center">${sampleOptionsHTML(st.center, '없음')}</select>
+        <select class="prop-select" id="grb-radial-center">${sampleOptionsHTML(st.center, _fc('None', '없음'))}</select>
       </div>${imgRows}
     </div>`;
 };

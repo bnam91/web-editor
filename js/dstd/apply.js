@@ -68,7 +68,7 @@ const pick = (br, block) => (br.byBlock || []).find((e) => e.sel && block?.match
 const blkOf = (ent) => (ent?.block ? String(ent.block).split(',') : [/section-component-([^@]+)@main/.exec(ent?.compDoc || '')?.[1]].filter(Boolean));
 /* not(카탈로그 1b9ce2a): 패널의 블럭이 모두 not 일 때만 줄 뺌 — 한 블럭이라도 쓰면 그림(기능 잃음 0) */
 const onlyOk = (r, bs) => (!r.only || r.only.some((b) => bs.includes(b))) && !(r.not && bs.length && bs.every((b) => r.not.includes(b)));
-const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, lab: { ...(a.lab || {}), ...(b.lab || {}) }, drop: [...(a.drop || []), ...(b.drop || [])], invert: [...(a.invert || []), ...(b.invert || [])] });
+const mergeX = (a = {}, b = {}) => ({ keepOld: [...(a.keepOld || []), ...(b.keepOld || [])], skip: [...(a.skip || []).filter((k) => !(b.unskip || []).includes(k)), ...(b.skip || [])], keepRest: [...(a.keepRest || []), ...(b.keepRest || [])], dim: { ...(a.dim || {}), ...(b.dim || {}) }, dimIfMissing: { ...(a.dimIfMissing || {}), ...(b.dimIfMissing || {}) }, mean: { ...(a.mean || {}), ...(b.mean || {}) }, lab: { ...(a.lab || {}), ...(b.lab || {}) }, drop: [...(a.drop || []), ...(b.drop || [])], invert: [...(a.invert || []), ...(b.invert || [])] });
 const DOC_OF = { size: 'layout', padding: 'layout' };
 const SKIP_SECS = new Set(['export']);   /* export = 다리에 export 열쇠 있는 블럭만 표준(지디 261227 ⓔ9 · 70·71·74 frame.js:127) · 열쇠 없는 grid·page 는 옛 몸 그대로 */   /* template = 그 블럭 byBlock 에 template 다리 있을 때만(판정 ⑤ · 없으면 옛 몸 그대로) */
 const WRAP = '.prop-icon-input, .prop-color-field, .ui-check';   /* .ui-check = 체크 + 라벨 글째(261223 · Clip content 등 라벨 떨어짐) */
@@ -122,6 +122,7 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
   std.className = 'prop-std';
   std.innerHTML = ASM.sectionLook(APP, rows.map((r) => (X.lab[r.rid] ? { ...r, lab: X.lab[r.rid] } : r)), blk);   /* exc.lab = { rid: 라벨 } — 문서 이름표가 그 블럭에서 뜻을 잃을 때만 덮음(36 두 칠 다 «Color») */   /* blk = 머리 끝 칸 endOnly(카탈로그 endsFor · 9d0e0ca) · shortcut: 여러 블럭 항목은 첫 블럭으로 가름, endOnly 가 그 블럭들을 갈라 적으면 항목을 나눌 것 */
   std.querySelectorAll('.idline').forEach((e) => e.remove());
+  std.querySelectorAll('.slot[title]').forEach((e) => e.removeAttribute('title'));   /* 카탈로그 도구 글(asm.js:347 «<부품>@main · 눌러 바꾸기» · «눌러 부품 넣기» · 끝 칸 «…@main») 이 앱 칸 말풍선으로 샘 = 걷음(대성 e030771 ⑤(가) · 지디 판 · 깃발 켬만 = 이 길만) · 까닭 title(흐림·stateWhy)은 이 뒤에 붙어 무변 */
   /* 머리 끝 칸 열쇠 'head:end-<j>' = 앱 절 머리 단추를 표준 끝 칸으로 표시(절 머리 줄은 rows0 에서 빠지고 앱 머리가 그대로라 줄 열쇠 길로는 못 읽음 · 70·71·74 #sec-export-toggle · 지디 261227 ①) — ui-fold = 공용 접기 꼴 이름표만(CSS 0 · 공용 배선은 data-fold-for 라 안 붙음 · _panel-frame.js:117) */
   const H0 = docRows.find((r) => r.kind === 'sec');
   Object.keys(map).forEach((k) => { const m = /^head:end-(\d+)$/.exec(k); if (!m) return; const e = H0?.ends?.[+m[1]];
@@ -145,10 +146,18 @@ function applyRows(docRows, secs, main, body, map, X, P, st, panel, K, places = 
     const rk = kOf(row, rid);
     if (map[rk] !== undefined) {
       const Ws = lives(rk), look = row.querySelector('.look') || row;
+      /* Padding (다) · 지디·대성 261229 — 통째로 옛 덩이를 끼워도 카탈로그 줄 위 라벨(.toplab)은 남김 · 글 있는 것만(빈칸·nbsp = 버림 → 모서리·Stroke 빈 라벨 줄 0) · 짧은 왼쪽 라벨(style grid-column span)은 손 0 */
+      const keepLab = [...look.children].find((e) => e.matches('.toplab:not([style])') && e.textContent.trim());
       /* 모듈 줄(data-mod · 선 모듈 등) = 앱 모듈 덩이 그 노드째(place) — topOf 는 절 몸 바로 아래까지 올라가 29·55·37 바깥 선 덩이째 끌고 옴(지디 261227 ⓔ7·8 · 모듈 줄 공용 한 곳) */
       /* 열쇠가 모듈 덩이 자체(.ui-stroke 등 · 칸 아님)일 때만 노드째 — 칸 하나(padx-number 등)를 가리키면 옛 topOf 로 모듈 통째(blk24 재대조 레이아웃 rest 21 회귀 · 지디 261227) */
-      look.replaceChildren(...Ws.map((w) => (row.dataset.mod && !w.n.matches(`${CTRL},${WRAP}`) && !(w.n.id && panel.querySelector(`[aria-controls="${CSS.escape(w.n.id)}"]`)) ? place(w) : topOf(w.n))));   /* 접기 몸(aria-controls 대상 · grd-stroke-body 등)은 접기 단추와 같이 = topOf(29·37·55 stroke-sides 상자 0 회귀) */
+      look.replaceChildren(...(keepLab ? [keepLab] : []), ...Ws.map((w) => (row.dataset.mod && !w.n.matches(`${CTRL},${WRAP}`) && !(w.n.id && panel.querySelector(`[aria-controls="${CSS.escape(w.n.id)}"]`)) ? place(w) : topOf(w.n))));   /* 접기 몸(aria-controls 대상 · grd-stroke-body 등)은 접기 단추와 같이 = topOf(29·37·55 stroke-sides 상자 0 회귀) */
       row.dataset.stdWhole = '';
+      /* ko22 ㉯(대성 표 d373d886 · 지디 판) — 줄 통째로 옮겨 온 옛 덩이 안 이름표가 딱 하나이고 한글이면 그 글만 카탈로그 이름(lab · exc.lab 덮음 먼저 · @lbl- 풀어 넣음) · 글 노드만(단추·title·id·data-* 손 0) · 모듈 줄·keepOld(위에서 continue) 뺌 · lab 없음/label none = 손 0 · 두 번 돌아도 같은 글(영어면 한글 아님 = 손 0) */
+      if (!row.dataset.mod) {
+        const r = rows.find((x) => x.rid === rid), lab = X.lab[rid] || r?.lab, L = r && r.label !== 'none' && typeof lab === 'string' && !lab.includes('|') ? ASM.labText(lab) : '';
+        const pl = L && !L.includes('@lbl-') && !/[\u3131-\u318e\uac00-\ud7a3]/.test(L) ? [...look.querySelectorAll('.prop-label')] : [];   /* 카탈로그 글도 한글(65 휨 · ㉮ 패치 전)이면 손 0 */
+        if (pl.length === 1 && /[\u3131-\u318e\uac00-\ud7a3]/.test(pl[0].textContent)) { const tn = [...pl[0].childNodes].filter((c) => c.nodeType === 3 && c.textContent.trim()); if (tn.length === 1) tn[0].textContent = L; }
+      }
       const why = X.dim[rk] || (!Ws.length && X.dimIfMissing[rk]);
       if (why) dim(row, why);
       if (!Ws.length) row.dataset.stdEmpty = '';
@@ -299,7 +308,12 @@ export function dstdApply(panel, block) {
     const vals = Object.values({ ...(br.sec?.[K] || {}), ...(ent?.sec?.[K] || {}) }).flat().filter((v) => typeof v === 'string').map((v) => v.replaceAll('{p}', P));
     const has = (s) => vals.some((q) => { try { return s.querySelector(/^[.\[]/.test(q) ? q : '#' + CSS.escape(q)); } catch { return false; } });
     const got = G.special.filter(has);
-    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = K; s.dataset.secTab = 'design'; }); G[K] = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
+    if (got.length) { got.forEach((s) => { s.dataset.stdWasSec = s.dataset.sec; s.dataset.sec = K; s.dataset.secTab = 'design';
+      /* 끌어온 절 머리 = 표준 이름(35·36 «Step»·«Chat» → «Selection Colors» · _section-spec.js SECTION_TITLE · 탑-b·지디 261229 · 대성 허락 이 고침 한해) — 머리 글·data-title·접기 단추 data-fold-title·aria-label 넷 · data-sec-state 손 0(접기 기억·절 찾기 열쇠) · 75 Layout Guide 무변 */
+      const T = K === 'selection' && M5.SECTION_TITLE?.selection; if (!T) return;
+      const tt = s.querySelector(':scope > .prop-sec-head .prop-sec-title-text, :scope > .prop-section-title-row .prop-sec-title-text'); if (tt) tt.textContent = T;
+      if (s.dataset.title != null) s.dataset.title = T;
+      s.querySelectorAll(`.ui-fold[data-fold-for="${CSS.escape(s.id || '')}"]`).forEach((f) => { f.dataset.foldTitle = T; f.setAttribute('aria-label', `${f.getAttribute('aria-expanded') === 'false' ? 'Expand' : 'Collapse'} ${T.toLowerCase()}`); }); }); G[K] = got; G.special = G.special.filter((s) => !got.includes(s)); if (!G.special.length) delete G.special; }
   }
   for (const [K, secs] of Object.entries(G)) { try { applyDoc(K, secs, fam, st, block, panel); } catch (e) { console.warn('[dstd] 절 표준 그리기 실패 — 옛 몸 그대로', K, e); } }   /* 절 하나가 깨져도 패널은 열림 */
   try { applyComp(panel, block, fam, st); } catch (e) { console.warn('[dstd] Component 절 표준 그리기 실패 — 옛 몸 그대로', e); }
@@ -350,6 +364,17 @@ dstdApply.doc = (panel, block, K) => {
   globalThis.refreshPanelTabs?.(panel);
 };
 globalThis.dstdApply = dstdApply;
+/* PAGE-PANEL-BOOT-NOT-STD-01(지디 결함 판 · 대성 OK · 이 묶음만) — 이 모듈은 머리 await(loadAtomsX)라 늦게 섬 → 그 전에 그린 패널(부팅 첫 Page · 프로젝트 열기 직후)은 FAMILY 모름 = 옛 몸
+ * → 다 뜬 지금 떠 있는 패널의 show 를 한 번 더(패널 코드가 그릴 때 FAMILY 를 읽어 몸 꼴 가름 · prop-page.js:330 등 = 다시 적용만으론 모자람) · 이미 .prop-std = 손 0 · 글자 치는 중(포커스 입력칸·IME) = 손 0 · 입구 = 위 settings:changed 와 같은 길 */
+{
+  const P = propPanel, a = document.activeElement;
+  const typing = !!a?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select,[contenteditable]:not([contenteditable="false"])');
+  if (P?.querySelector && P.firstElementChild && !P.querySelector('.prop-std') && !typing) {
+    const b = [...document.querySelectorAll('#canvas .selected')].find((e) => redrawFor(e) || globalThis.hasPanelForBlock?.(e));
+    if (b) (redrawFor(b) || (() => globalThis.openPanelForBlock?.(b)))();
+    else if (P.querySelector('#section-gap-number')) globalThis.showPageProperties?.();   /* 페이지 패널 표지 = 섹션 간격 칸(prop-page.js 만) */
+  }
+}
 
 /* 톱니 panelLabelStyle 바뀜 → 열린 dstd 패널만 다시 그림 · 입구 = redraw.js 표 → 없으면 panel-dispatch.js openPanelForBlock(고른 블럭) */
 let lastStyle = JSON.stringify(labelStyle());

@@ -18,6 +18,7 @@ import { syncFrameBgVars } from '../frame-bg.js';
 import { readSlideState, setSlideList, setSlideLayout, isFrameSlide, slideCells, addSlideCell, renderSlideBlock, convertSlideToFrames, setSlideScrollFix, resetSlideHScroll } from '../blocks/slide-block.js';
 import { SLIDE_MAX, slideAxis, normCardW, normCardH } from '../fx/slide-motion.js';
 import { applyInstaPreset, igBtnOn, igBtnSet } from '../blocks/slide-insta.js';   // SLIDE-BLOCK-PRESET-INSTA-01 — 빈 칸마다 게시물 프레임(이력 = 아래 commit 한 칸)
+const _fr = (en, ko) => (window.dstdApply?.FAMILY?.frame ? en : ko);   // 우측패널 프레임 몫 영어(켬 = 영어 · 끔 = 옛 한글 그대로 · 부를 때마다 고름 · 미카사 261230 · 표 2 · 낱말 대성 1a3611fa·d85a6719)
 
 const _ICON = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="1" y="3" width="6" height="6" rx="0.5"/><path d="M8.5 3.5v5M10.5 4.5v3"/></svg>`;
 
@@ -117,8 +118,8 @@ function _igSectionHTML(cell) {
   const b = _igBtns(cell);
   if (!b.heart && !b.save) return '';
   const k = slideCells(cell.closest('.slide-block')).indexOf(cell) + 1;
-  return `${b.heart ? `<div class="prop-row">${checkHTML({ id: 'sld-ig-liked', label: 'Liked', checked: igBtnOn(b.heart), attrs: `aria-label="카드 ${k} Liked"` })}</div>` : ''}
-      ${b.save ? `<div class="prop-row">${checkHTML({ id: 'sld-ig-saved', label: 'Saved', checked: igBtnOn(b.save), attrs: `aria-label="카드 ${k} Saved"` })}</div>` : ''}`;
+  return `${b.heart ? `<div class="prop-row">${checkHTML({ id: 'sld-ig-liked', label: 'Liked', checked: igBtnOn(b.heart), attrs: `aria-label="${_fr(`Card ${k} liked`, `카드 ${k} Liked`)}"` })}</div>` : ''}
+      ${b.save ? `<div class="prop-row">${checkHTML({ id: 'sld-ig-saved', label: 'Saved', checked: igBtnOn(b.save), attrs: `aria-label="${_fr(`Card ${k} saved`, `카드 ${k} Saved`)}"` })}</div>` : ''}`;
 }
 function _wireIgSection(cell) {
   const b = _igBtns(cell);
@@ -147,12 +148,12 @@ export function showSlideProperties(block, opts = {}) {
   // 패딩 제외 — 섹션에 좌우 패딩이 있거나 이미 켜져 있을 때만(prop-cert canFB · 월계수 _lrlCanFB 와 같은 조건)
   const canFB = block.dataset.fullBleed === 'true' || (window.effectiveSectionPadX?.(block) || 0) > 0;
   const photoRows = st.slides.map((s, i) => `<div class="prop-row sld-photo-row" data-idx="${i}">
-        <span class="prop-label">사진 ${i + 1}</span>
+        <span class="prop-label">${_fr(`Photo ${i + 1}`, `사진 ${i + 1}`)}</span>
         <img class="sld-thumb" src="${escHtml(s.src)}" alt="">
-        <input type="number" class="prop-number sld-w" min="20" max="100" step="1" value="${s.w ?? st.layout.cardW}" aria-label="사진 ${i + 1} ${slideAxis(st.fx) === 'y' ? '높이' : '폭'} %">
-        <button class="prop-btn sld-up" title="${i === 0 ? '맨 앞 사진이라 더 앞으로 못 간다' : '앞으로'}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
-        <button class="prop-btn sld-down" title="${i === st.slides.length - 1 ? '맨 뒤 사진이라 더 뒤로 못 간다' : '뒤로'}"${i === st.slides.length - 1 ? ' disabled' : ''}>${TRI_DOWN_ICON_SVG}</button>
-        <button type="button" class="prop-icon-btn sld-del" title="삭제" aria-label="삭제">−</button>
+        <input type="number" class="prop-number sld-w" min="20" max="100" step="1" value="${s.w ?? st.layout.cardW}" aria-label="${_fr(`Photo ${i + 1} ${slideAxis(st.fx) === 'y' ? 'height' : 'width'} %`, `사진 ${i + 1} ${slideAxis(st.fx) === 'y' ? '높이' : '폭'} %`)}">
+        <button class="prop-btn sld-up" title="${i === 0 ? _fr('Already the first photo', '맨 앞 사진이라 더 앞으로 못 간다') : _fr('Move forward', '앞으로')}"${i === 0 ? ' disabled' : ''}>${TRI_UP_ICON_SVG}</button>
+        <button class="prop-btn sld-down" title="${i === st.slides.length - 1 ? _fr('Already the last photo', '맨 뒤 사진이라 더 뒤로 못 간다') : _fr('Move back', '뒤로')}"${i === st.slides.length - 1 ? ' disabled' : ''}>${TRI_DOWN_ICON_SVG}</button>
+        <button type="button" class="prop-icon-btn sld-del" title="${_fr('Remove', '삭제')}" aria-label="${_fr('Remove', '삭제')}">−</button>
       </div>`).join('');
   /* ★우측패널 틀(_panel-frame) — cand3 panel-section-gate(prop-cert.js ⓐ 선례 · id·배선 무변): 옛 「Slides」 한 절을 소유대로 갈랐다.
        Content = 사진 줄·넣기 · Size = 카드 폭/높이 %·높이 · Layout = 간격 · Export = GIF 단추(텍스트 패널 txt-anim-section 과 같은 절). */
@@ -161,8 +162,8 @@ export function showSlideProperties(block, opts = {}) {
       kinds: frame ? undefined : [{ k: 'slide', label: 'Slide', on: true }, { k: 'frame', label: 'Frame' }] }),   // ★117 — 종류 바꾸기 = 머리 이름 메뉴(옛 Content 절 «프레임으로 바꾸기» · 사진 모드만 · 시안 22)
     sections: [
       sec('content', frame ? _cellRowsHTML(block, st, selCell) : `
-      ${photoRows || '<div class="prop-row"><span class="prop-label">사진 없음</span></div>'}
-      <div class="prop-row"><button class="prop-btn" id="sld-add" style="width:100%"${full ? ' disabled' : ''} title="${full ? `최대 ${SLIDE_MAX}장` : '사진 파일 고르기'}">+ 사진 넣기 (${st.slides.length}/${SLIDE_MAX})</button></div>
+      ${photoRows || `<div class="prop-row"><span class="prop-label">${_fr('No photos', '사진 없음')}</span></div>`}
+      <div class="prop-row"><button class="prop-btn" id="sld-add" style="width:100%"${full ? ' disabled' : ''} title="${full ? _fr(`Up to ${SLIDE_MAX}`, `최대 ${SLIDE_MAX}장`) : _fr('Choose photo files', '사진 파일 고르기')}">${_fr('+ Add photo', '+ 사진 넣기')} (${st.slides.length}/${SLIDE_MAX})</button></div>
       `),
       sec('size', `
       ${layoutSizeRowHTML({ prefix: 'sld-cardw', one: { id: 'sld-cardw-number', label: slideAxis(st.fx) === 'y' ? 'Card height' : 'Card width', icon: slideAxis(st.fx) === 'y' ? 'h' : 'w', ..._sldPxRange(_sldLen(block, st)), value: _sldPx(st.layout.cardW, _sldLen(block, st)) } })}${/* 지디 판 261223 — px 보임 · 저장 % 그대로(위 _sldLen) */ ''}

@@ -37,11 +37,11 @@ export default {
     "layoutguide": { "stateWhy": { "grid-col-presets": "그리드 옵션을 열었을 때만 칼럼·거터·프리셋 줄이 보여요(prop-page.js:332 _setOptsHidden · :367 page-grid-opts-btn 여닫이 · e5 fix77)", "grid-cols-gutter": "그리드 옵션을 열었을 때만 칼럼·거터·프리셋 줄이 보여요(prop-page.js:332 _setOptsHidden · :367 page-grid-opts-btn 여닫이 · e5 fix77)" } },
     "layout": {
      "dim": {
-      "dimensions:0-0": "페이지는 너비·높이를 받지 않아요",
-      "dimensions:0-1": "페이지는 너비·높이를 받지 않아요",
-      "dimensions:end": "이 블럭은 이 칸을 받지 않아요",
-      "exclude-padding:0-0": "이 블럭은 이 칸을 받지 않아요",
-      "clip-content:0-0": "이 블럭은 이 칸을 받지 않아요"
+      "dimensions:0-0": "Pages don't take width or height",
+      "dimensions:0-1": "Pages don't take width or height",
+      "dimensions:end": "Not available for this block",
+      "exclude-padding:0-0": "Not available for this block",
+      "clip-content:0-0": "Not available for this block"
      },
      "skip": ["gap:0-0"], "skipWhy": { "gap:0-0": "페이지는 섹션을 세로로만 쌓아요 — 가로 간격 없음(prop-page.js:348 vertical:true)" }
     }
@@ -60,7 +60,7 @@ export default {
     /* 여럿 고름 Appearance(Opacity) = 표준 모듈 줄(지디 261227 ⓔ10 · 261223 ⑥ skip 거둠 · prop-multisel.js _msOpHTML) */
     "appearance": { "opacity:0-0": "msp-opacity" },
     "layout": { "dimensions:0-0": "{p}-w", "dimensions:0-1": "{p}-h" },
-    "typography": { "weight-size:0-1": ["{p}-font-size", "{p}-font-size-apply"] }
+    "typography": { "msp-font-size:0-0": ["{p}-font-size", "{p}-font-size-apply"] }   /* 72 Font size 이름표 줄(카탈로그 7d8430d only 72 · 칸 + 적용 단추 그대로) */
    },
    "exc": {
     /* 옛 라벨(정렬·분배) = 표준 줄 라벨이 대신 · 보관함 */
@@ -70,10 +70,8 @@ export default {
     "layout": { "stateWhy": { "dimensions:0-0": "자유 배치 여럿 고름일 때만 W·H(prop-multisel.js:266 showFreeLayoutMultiSelPanel · :293 msp-w) — 흐름 여럿 고름(:707)은 크기+적용", "dimensions:0-1": "자유 배치 여럿 고름일 때만 W·H(prop-multisel.js:266 · :293 msp-h)" }, "drop": ["{p}-ratio"] },
     "typography": {
      /* drop = 늘 막힌 글 정렬 줄 — 여러 고름 일괄 글 정렬 기능 없음(prop-text-template.js typoAlignOffRowHTML) */
-     "drop": ["[data-typo-align]"],
-     /* 흐림 0(R6 · 지디 261227) — 굵기 칸 = 여러 고름 일괄 없음 → 빈 칸(skip 칸) */
-     "skipWhy": { "weight-size:0-0": "여럿 고름 일괄 굵기 기능 없음(prop-multisel.js:661-676 _flowFontSizeMix·_applyFlowFontSize = 크기만)" },
-     "skip": ["weight-size:0-0"]
+     /* + 옛 «폰트 크기 · 텍스트 N개» 라벨(prop-multisel.js:744 · style 없는 첫 field-label) = 표준 줄 이름표와 둘 → 보관함 · 수 N = #msp-font-size title(켬만) · weight-size 줄 = 72 에 없음(카탈로그 7d8430d not 72) → skip 걷음 */
+     "drop": ["[data-typo-align]", ".prop-section[data-sec=\"typography\"] .prop-std-rest .prop-field-label:not([style])"]
     }
    }
   }

@@ -11,7 +11,7 @@ import { wireFloatToggle, wireFloatPosition, posElOf, isFloat } from '../overlay
 import { colorFieldHTML, wireColorField } from './color-picker.js';
 import { readCertState, setCertList, CERT_SHADOWS } from '../blocks/cert-block.js';
 const SHADOW_LABEL = { none: 'None', soft: 'Soft', strong: 'Strong' };   // S1 덧(지디 261212): 그림자 세기 값 영어 · 모달·목업·그래프·이너카드 같은 낱말   // 197 RPQA-CROSS-EFFECTS-01 — 그림자 세기 낱말 = 모달·목업·그래프·이너카드와 한 이름(보이는 글만 · 키 soft/strong 그대로)
-const MODE_LABEL = { stack: '스택(겹침)', grid: '격자(A4 칸)' };
+const MODE_LABEL = () => (window.dstdApply?.FAMILY?.card ? { stack: 'Stack (overlap)', grid: 'Grid (A4 cells)' } : { stack: '스택(겹침)', grid: '격자(A4 칸)' });   // 그릴 때 깃발 읽음(모듈 읽힐 때 읽으면 깃발 뒤에 켜도 한글 · 85c5ed201 실측)
 import { CERT_PRESET_NAMES, CERT_MAX_SHEETS, CERT_MAX_GRID, CERT_SHEET_H } from '../blocks/cert-layout.js';
 import { layoutGapSlotHTML, layoutSlotNumberHTML, layoutPadExcludeClipHTML, wireLayoutSection } from './_layout-section.js';   // 표준 Layout(C2)
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(C2)
@@ -20,7 +20,7 @@ import { fxAddOffHTML } from '../effects-registry.js';   // B13 — 붙일 효�
 const PICK_COLS = 4, PICK_ROWS = 3;   // 그리드 피커 4×3 = CERT_MAX_GRID
 
 const _ICON = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#888" stroke-width="1.3"><rect x="3.5" y="1" width="6" height="8.5" rx="0.5"/><path d="M2.5 2.5v8.5h6"/></svg>`;
-const PRESET_LABEL = { fan: '부채(기본)', s17: '흩뿌림', stair: '계단', pile: '쌓기', auto: '자동' };
+const PRESET_LABEL = () => (window.dstdApply?.FAMILY?.card ? { fan: 'Fan (default)', s17: 'Scatter', stair: 'Stairs', pile: 'Pile', auto: 'Auto' } : { fan: '부채(기본)', s17: '흩뿌림', stair: '계단', pile: '쌓기', auto: '자동' });   // 그릴 때 깃발 읽음(모듈 읽힐 때 읽으면 깃발 뒤에 켜도 한글 · 85c5ed201 실측)
 
 /* std128 W8 — 체크 줄 = 표준 꼴(prop-row + checkHTML · 라벨 옆 까닭 = 체크 title · laurel·radial·slide 와 같음) · 옛 _checkRow(줄에 title) 걷음 */
 const _checkRow = (id, label, on, title = '') => `<div class="prop-row">
@@ -44,8 +44,8 @@ export function showCertProperties(block) {
   const _crtIsFloat = !!(_crtPosEl && isFloat(_crtPosEl));
   /* ★표준 Layout(C2) — 옛 슬라이더 crt-sheetw/sheeth/gapx/gapy/jitter 걷음 → 블럭 슬롯·간격 슬롯(숫자 + 라벨 끌기) · 숫자 칸 id·범위·저장 키 무변
      ⚠️⑭ 자석 턱 141 은 슬라이더 끌기에만 있던 몫 — 슬라이더와 같이 빠짐(숫자 칸 직접 입력엔 원래 없음 · 탑 판정 청) */
-  const sheetHRow = layoutSlotNumberHTML({ id: 'crt-sheeth-number', label: '용지 높이', value: st.sheetH, min: CERT_SHEET_H.min, max: CERT_SHEET_H.max });
-  const calloutsRow = _checkRow('crt-callouts', '지시선 글', withCallouts, st.mode === 'grid' ? '용지마다 아래 제목·설명(+상태 칩)' : '용지마다 세로 지시선 + 제목·설명(+상태 칩)');
+  const sheetHRow = layoutSlotNumberHTML({ id: 'crt-sheeth-number', label: (window.dstdApply?.FAMILY?.card ? 'Sheet height' : '용지 높이'), value: st.sheetH, min: CERT_SHEET_H.min, max: CERT_SHEET_H.max });
+  const calloutsRow = _checkRow('crt-callouts', (window.dstdApply?.FAMILY?.card ? 'Callouts' : '지시선 글'), withCallouts, st.mode === 'grid' ? (window.dstdApply?.FAMILY?.card ? 'Title and description under each sheet (+ status chip)' : '용지마다 아래 제목·설명(+상태 칩)') : (window.dstdApply?.FAMILY?.card ? 'Vertical callout line + title and description per sheet (+ status chip)' : '용지마다 세로 지시선 + 제목·설명(+상태 칩)'));
   /* ★rp-on-dev ⓐ(261118) — 우측 패널 틀(_panel-frame)로 이관. 옛 「Documents」 한 절을 소유대로 갈랐다(id·배선 무변):
        Kind = 모드·배치 · Content = 장 수·샘플넣기 · Position = X/Y(+머리 손잡이 플로팅 — asset·shape 선례) · Size = 용지 크기·높이(스택)
        Layout = 격자 피커→용지 높이→가로/세로 간격→겹침 순서(⑰ⓒ·⑱ 한 몸 · 격자) / 흩뿌림·다시 섞기(스택) · Padding = 패딩 제외(frame 선례)
@@ -58,14 +58,14 @@ export function showCertProperties(block) {
     sections: [
       sec('kind', `
       <div class="prop-row"><span class="prop-label">모드</span><select class="prop-select" id="crt-mode">
-        ${Object.entries(MODE_LABEL).map(([k, v]) => `<option value="${k}"${k === st.mode ? ' selected' : ''}>${v}</option>`).join('')}</select></div>` + (isGrid ? `
-      <div class="grid-picker" id="crt-grid-picker" title="열 × 행 — 장 수 = 열 × 행"></div>${/* A3(지디 261128 · g4#21) — 격자 고르기 = Type 띠(고르는 줄 · 모드 바로 밑) · 옛 Layout 맨 위 · id 그대로 */ ''}
+        ${Object.entries(MODE_LABEL()).map(([k, v]) => `<option value="${k}"${k === st.mode ? ' selected' : ''}>${v}</option>`).join('')}</select></div>` + (isGrid ? `
+      <div class="grid-picker" id="crt-grid-picker" title="${window.dstdApply?.FAMILY?.card ? 'Columns × rows — sheet count = columns × rows' : '열 × 행 — 장 수 = 열 × 행'}"></div>${/* A3(지디 261128 · g4#21) — 격자 고르기 = Type 띠(고르는 줄 · 모드 바로 밑) · 옛 Layout 맨 위 · id 그대로 */ ''}
       <div class="grid-picker-label" id="crt-grid-picker-label">${st.cols} × ${rows}</div>` : `
       <div class="prop-row"><span class="prop-label">배치</span><select class="prop-select" id="crt-preset">
-        ${CERT_PRESET_NAMES.map((k) => `<option value="${k}"${k === st.preset ? ' selected' : ''}>${PRESET_LABEL[k] || k}</option>`).join('')}</select></div>`), _fd),
+        ${CERT_PRESET_NAMES.map((k) => `<option value="${k}"${k === st.preset ? ' selected' : ''}>${PRESET_LABEL()[k] || k}</option>`).join('')}</select></div>`), _fd),
       sec('content', (isGrid ? '' : `
-      ${layoutSlotNumberHTML({ id: 'crt-count-number', label: '장 수', value: st.certs.length, min: 1, max: CERT_MAX_SHEETS })}`) + `
-      ${_checkRow('crt-samples', '샘플넣기', block.dataset.samples === 'on', '빈 칸에 샘플 문서를 보여 줌(넣은 그림은 안 덮음 · 저장·내보내기엔 안 들어감)')}`, _fd),
+      ${layoutSlotNumberHTML({ id: 'crt-count-number', label: (window.dstdApply?.FAMILY?.card ? 'Sheets' : '장 수'), value: st.certs.length, min: 1, max: CERT_MAX_SHEETS })}`) + `
+      ${_checkRow('crt-samples', (window.dstdApply?.FAMILY?.card ? 'Samples' : '샘플넣기'), block.dataset.samples === 'on', (window.dstdApply?.FAMILY?.card ? 'Show sample documents in empty cells (images you added stay · not saved or exported)' : '빈 칸에 샘플 문서를 보여 줌(넣은 그림은 안 덮음 · 저장·내보내기엔 안 들어감)'))}`, _fd),
       sec('position', positionSectionHTML({ prefix: 'crt', flowAlign6: compTabInScope(block), posEl: _crtPosEl }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="crt-align-row" data-float-align-row='), { headTools: positionHeadToolsHTML({ prefix: 'crt', ialId: 'crt-float-toggle', ialOn: _crtIsFloat, rotCan: false }) }),   // 표준 Position — 회전 없음(슬라이드 disabled) · id·배선 무변
       sec('size', isGrid ? '' : `
       ${layoutSlotNumberHTML({ id: 'crt-sheetw-number', label: '용지 크기', value: Math.round(st.sheetW * 100), min: 20, max: 45 })}
@@ -73,29 +73,29 @@ export function showCertProperties(block) {
       sec('layout', isGrid ? `   <!-- ★C8 A(현빈 13108 L4) — 차례 = Gap → 특수(용지 높이) → 특수2(겹침 순서 맨 끝) · id·키 무변 -->
       ${layoutGapSlotHTML({ xId: 'crt-gapx-number', yId: 'crt-gapy-number', x: st.gapX, y: st.gapY, min: -80, max: 80 })}
       ${sheetHRow}
-      <div class="prop-row" title="간격이 음수일 때 겹친 칸의 위아래"><span class="prop-label">겹침 순서</span><select class="prop-select" id="crt-overlap">
-        <option value="right"${st.overlap === 'left' ? '' : ' selected'}>오른쪽이 위</option><option value="left"${st.overlap === 'left' ? ' selected' : ''}>왼쪽이 위</option></select></div>` : `
+      <div class="prop-row" title="${window.dstdApply?.FAMILY?.card ? 'Which cell is on top when the gap is negative' : '간격이 음수일 때 겹친 칸의 위아래'}"><span class="prop-label">${window.dstdApply?.FAMILY?.card ? 'Overlap order' : '겹침 순서'}</span><select class="prop-select" id="crt-overlap">
+        <option value="right"${st.overlap === 'left' ? '' : ' selected'}>${window.dstdApply?.FAMILY?.card ? 'Right on top' : '오른쪽이 위'}</option><option value="left"${st.overlap === 'left' ? ' selected' : ''}>${window.dstdApply?.FAMILY?.card ? 'Left on top' : '왼쪽이 위'}</option></select></div>` : `
       ${layoutSlotNumberHTML({ id: 'crt-jitter-number', label: '흩뿌림', value: Math.round(st.jitter * 100), min: 0, max: 100, step: 5 })}
       <div class="prop-row"><button class="prop-btn" id="crt-reshuffle" style="width:100%" title="흩뿌림이 0 보다 클 때 다른 배치로">다시 섞기</button></div>`),
       sec('appearance', appearanceSectionHTML({ prefix: 'crt', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: compTabInScope(block) }).replace('<div class="ui-appearance"', '<div class="ui-appearance" id="crt-app-box"'), { fold: compTabInScope(block) ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'crt' }) }),   // 0.9.14 F6-e — 깃발 f6 켜면 Design 표준 한 줄(Corner radius 흐림)·접기 · 끄면 옛 바이트   // ★표준 Appearance A4(C2) — Opacity 만
       sec('padding', canFB ? `
-      ${layoutPadExcludeClipHTML({ exclude: { id: 'crt-fullbleed', checked: block.dataset.fullBleed === 'true', attrs: 'title="섹션 좌우 패딩을 무시하고 끝까지"' } })}` : ''),   // C8 A(13320) — 공용 체크 줄 · id·키 무변
+      ${layoutPadExcludeClipHTML({ exclude: { id: 'crt-fullbleed', checked: block.dataset.fullBleed === 'true', attrs: `title="${window.dstdApply?.FAMILY?.card ? 'Ignore section side padding and go full width' : '섹션 좌우 패딩을 무시하고 끝까지'}"` } })}` : ''),   // C8 A(13320) — 공용 체크 줄 · id·키 무변
       sec('effects', `
       <div class="prop-row"><span class="prop-label">대상</span><select class="prop-select" id="crt-fx-target">
-        <option value="all"${fxTarget === 'all' ? ' selected' : ''}>모든 용지</option>
-        ${st.certs.map((_, i) => `<option value="${i}"${String(i) === fxTarget ? ' selected' : ''}>용지 ${i + 1}</option>`).join('')}</select></div>
-      ${effectRowHTML({ id: 'crt-fx-tf', label: '회전·기울기', body: `
-      ${layoutSlotNumberHTML({ id: 'crt-fx-rot-number', label: '회전', value: Math.round(fx.rot), min: -30, max: 30 })}
-      ${layoutSlotNumberHTML({ id: 'crt-fx-tilt-number', label: '기울기', value: Math.round(fx.tilt), min: -40, max: 40 })}` })}
+        <option value="all"${fxTarget === 'all' ? ' selected' : ''}>${window.dstdApply?.FAMILY?.card ? 'All sheets' : '모든 용지'}</option>
+        ${st.certs.map((_, i) => `<option value="${i}"${String(i) === fxTarget ? ' selected' : ''}>${window.dstdApply?.FAMILY?.card ? 'Sheet' : '용지'} ${i + 1}</option>`).join('')}</select></div>
+      ${effectRowHTML({ id: 'crt-fx-tf', label: (window.dstdApply?.FAMILY?.card ? 'Rotation and tilt' : '회전·기울기'), body: `
+      ${layoutSlotNumberHTML({ id: 'crt-fx-rot-number', label: (window.dstdApply?.FAMILY?.card ? 'Rotation' : '회전'), value: Math.round(fx.rot), min: -30, max: 30 })}
+      ${layoutSlotNumberHTML({ id: 'crt-fx-tilt-number', label: (window.dstdApply?.FAMILY?.card ? 'Tilt' : '기울기'), value: Math.round(fx.tilt), min: -40, max: 40 })}` })}
       ${effectRowHTML({ id: 'crt-fx-sh', label: 'Drop shadow', body: `
       <div class="prop-row"><span class="prop-label">Shadow</span><select class="prop-select" id="crt-fx-shadow">
-        ${Object.keys(CERT_SHADOWS).map((k) => `<option value="${k}"${k === fx.shadow ? ' selected' : ''}>${SHADOW_LABEL[k]}</option>`).join('')}</select></div>` })}`, { id: 'crt-fx-section', headTools: fxAddOffHTML('crt', '효과(회전·기울기 · 그림자)는 늘 다 있다 — 더 붙일 효과가 없다') }),
+        ${Object.keys(CERT_SHADOWS).map((k) => `<option value="${k}"${k === fx.shadow ? ' selected' : ''}>${SHADOW_LABEL[k]}</option>`).join('')}</select></div>` })}`, { id: 'crt-fx-section', headTools: fxAddOffHTML('crt', (window.dstdApply?.FAMILY?.card ? 'All effects (rotation, tilt, shadow) are always on — nothing to add' : '효과(회전·기울기 · 그림자)는 늘 다 있다 — 더 붙일 효과가 없다')) }),
       /* ⑰ⓓ «지시선 글» 토글 = 패널 맨 아래 절 첫 줄 · 켜면 그 바로 아래에 크기·색 — 색 줄은 data-own 으로 이 절 소유(현빈 ⑰ⓓ «같은 절 바로 아래» · 색 단어 규칙은 Fill/Stroke 로 보냄) */
       sec('special', `
       ${calloutsRow}
       ${withCallouts ? layoutSlotNumberHTML({ id: 'crt-titlesize-number', label: 'Title size', value: st.titleSize, min: 10, max: 48 })
         + layoutSlotNumberHTML({ id: 'crt-descsize-number', label: 'Description size', value: st.descSize, min: 9, max: 32 })
-        + _colorRow('crt-title', '제목색', st.titleColor) + _colorRow('crt-desc', '설명색', st.descColor) + _colorRow('crt-line', '지시선색', st.lineColor) : ''}`, { ..._fd, title: 'Callouts', id: 'crt-callouts-section' }),
+        + _colorRow('crt-title', (window.dstdApply?.FAMILY?.card ? 'Title color' : '제목색'), st.titleColor) + _colorRow('crt-desc', (window.dstdApply?.FAMILY?.card ? 'Description color' : '설명색'), st.descColor) + _colorRow('crt-line', (window.dstdApply?.FAMILY?.card ? 'Callout line color' : '지시선색'), st.lineColor) : ''}`, { ..._fd, title: 'Callouts', id: 'crt-callouts-section' }),
     ],
   });
 

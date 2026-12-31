@@ -413,7 +413,7 @@ export function showPageProperties() {
           <option value="1000">1000px</option>
         </select>
       </div>
-      <button class="prop-export-btn" id="page-export-all-btn">전체 섹션 내보내기</button>
+      <button class="prop-export-btn" id="page-export-all-btn">${window.dstdApply?.FAMILY?.misc ? 'Export all sections' : '전체 섹션 내보내기'}</button>
       </div>
 `, { headTools: `<button type="button" class="prop-chain-btn" id="page-export-toggle" title="Expand export" aria-expanded="false" aria-controls="page-export-form">${_P8}</button>` }),
     ],
@@ -718,7 +718,7 @@ export function showPageProperties() {
       if (_exporting) return;
       const n = _secCount();
       pageExportBtn.disabled = n === 0;
-      pageExportBtn.title = n === 0 ? '내보낼 섹션이 없습니다' : `전체 ${n}개 섹션을 내보냅니다`;
+      pageExportBtn.title = window.dstdApply?.FAMILY?.misc ? (n === 0 ? 'No sections to export' : n === 1 ? 'Export 1 section' : `Export all ${n} sections`) : n === 0 ? '내보낼 섹션이 없습니다' : `전체 ${n}개 섹션을 내보냅니다`;   // 켬만(대성 답 · «Export all N sections» · 하나 = «Export 1 section»(srv-탑·대성 답))
     };
     /* ★패널은 innerHTML 로 통째로 다시 그려진다 — 옵저버가 쌓이면 그것도 결함이다.
        ⑴이전 패널이 걸어둔 것을 먼저 끊고 ⑵버튼 노드가 패널에서 떨어지면 스스로 끊는다
@@ -757,7 +757,7 @@ export function showPageProperties() {
         window.showToast?.('⚠️ 내보내기 실패: ' + (err?.message || err));
       } finally {
         window.closeExportProgress?.();   // 결과 모달이 스스로 닫지만, 예외·결과 모달 부재에서도 스피너를 남기지 않는다
-        pageExportBtn.textContent = '전체 섹션 내보내기';
+        pageExportBtn.textContent = window.dstdApply?.FAMILY?.misc ? 'Export all sections' : '전체 섹션 내보내기';
         _exporting = false;
         _exportSync();   // ★«무조건 false» 로 되돌리지 않는다 — 내보내는 사이 섹션이 다 지워졌을 수 있다
       }

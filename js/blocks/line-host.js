@@ -28,6 +28,15 @@ import { escHtml } from '../props/_helpers.js';
 import { swatchHex } from '../props/color-picker.js';          // ★D2 — 비교 줄 Fill 스와치를 «그려진 색»으로(prop-grid 가 이미 들이는 모듈 · 새 그래프 0)
 import { _fontDisplayName } from '../props/prop-text-utils.js';   // ★1013t1B2 — 글꼴 «표시 이름» 한 벌(prop-grid 가 이미 들이는 모듈 · 새 그래프 0)
 import { panelRenderedColor } from '../props/_panel-rendered.js';   // ★D2 — «그려진 값»을 읽는 한 자리(E121)   // ⛔이스케이프 사본 금지(tests/unit/name-axes-to-markup X6·X9) — 정본을 쓴다
+/* rp f3 · 공용 한글 덧(지디 파일 가름 · srv-탑) — noHit 힌트 글 = 쓸 때 옮김(상수 한글 그대로) · 깃발 켬만 · 끔 = 옛 바이트
+ * shortcut: 묶음별 아닌 아무 깃발 켬 · 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로(0.9.17 STD6-KOFIX-FAMILY-FLAG) · 낱말 = 대성 */
+const _HINT_EN = {
+  '줄을 한 번 더 누르면 줄 편집 · 두 번 누르면 글자 편집': 'Click the line again to edit lines · double-click to edit text',
+  '메시지를 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집': 'Click the message again to edit lines · double-click a line to edit text',
+  '칸을 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집': 'Click the cell again to edit lines · double-click a line to edit text',
+  '카드를 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집': 'Click the card again to edit lines · double-click a line to edit text',
+};
+const _hintTr = (s) => (Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean) && _HINT_EN[s]) || s;
 
 /** D5 — 버블·챗이 내놓는 줄 종류. ★GRID_ROLES 에서 뜬다(손으로 안 적는다) + 여백. */
 export const LN_KINDS = Object.freeze([...Object.keys(GRID_ROLES), 'gap']);
@@ -677,7 +686,7 @@ function _mountLineUi(block, host, addr, { synthetic = false } = {}) {
     + (hit ? grdLineUi.typoSectionsHtml(hit, block) : '');
   if (!_insertAfterHeader(html, block)) return;
   const lbl = document.querySelector('#panel-right .prop-block-label');
-  if (lbl) lbl.title = anyHit ? '' : host.noHitHint || '';   // 공용 S7 — 옛 noHit 힌트 줄 → 이름줄 title(같은 문장)
+  if (lbl) lbl.title = anyHit ? '' : _hintTr(host.noHitHint) || '';   // 공용 S7 — 옛 noHit 힌트 줄 → 이름줄 title(같은 문장)
   if (cur) grdLineUi.wireLineBar(block, cur, host);
   if (cur && cur.li !== null) grdLineUi.wireLineSection(block, cur, host);
   if (img) grdLineUi.wireImageSection(block, cur, host);

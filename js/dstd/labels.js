@@ -8055,6 +8055,258 @@ export default {
     "app:prop-mockup.js 57·58 mkp-device-select"
    ],
    "en_src": "앱 글 그대로(라벨 기계 12 → @lbl 한 집 · 지디 261227)"
+  },
+  {
+   "id": "lbl-value",
+   "en": "Value",
+   "seen": [],
+   "ko": "값",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc value"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-unit",
+   "en": "Unit",
+   "seen": [],
+   "ko": "단위",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc unit · cpn unit"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-footnote",
+   "en": "Footnote",
+   "seen": [],
+   "ko": "각주",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc caption"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-original-price",
+   "en": "Original price",
+   "seen": [],
+   "ko": "기존가",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc originalPrice"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-sale-price",
+   "en": "Sale price",
+   "seen": [],
+   "ko": "할인가",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc price"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-currency",
+   "en": "Currency",
+   "seen": [],
+   "ko": "통화",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc currency"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-discount",
+   "en": "Discount",
+   "seen": [],
+   "ko": "할인율",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc discountPct"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-badges",
+   "en": "Badges",
+   "seen": [],
+   "ko": "뱃지",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc extrasText"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-author",
+   "en": "Author",
+   "seen": [],
+   "ko": "작성자",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc author"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-date",
+   "en": "Date",
+   "seen": [],
+   "ko": "날짜",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc date"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-number-size",
+   "en": "Number size",
+   "seen": [],
+   "ko": "숫자 크기",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:ifc-typo-size-number"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-top-line",
+   "en": "Top line",
+   "seen": [],
+   "ko": "윗줄",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:cpn top"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-big-number",
+   "en": "Big number",
+   "seen": [],
+   "ko": "큰 숫자",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:cpn num"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-bottom-line",
+   "en": "Bottom line",
+   "seen": [],
+   "ko": "아랫줄",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:cpn bot"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-stub-header-text",
+   "en": "Stub/header text",
+   "seen": [],
+   "ko": "스텁/머리 글자",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:cpn stub"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-text-weight",
+   "en": "Text weight",
+   "seen": [],
+   "ko": "굵기",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:cpn-slot-weight"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-actual-size",
+   "en": "Actual size",
+   "seen": [],
+   "ko": "화면 크기",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:cpn 화면 크기"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
+  },
+  {
+   "id": "lbl-max-opacity",
+   "en": "Max opacity",
+   "seen": [],
+   "ko": "최대 농도",
+   "ko_src": "앱 옛 이름표",
+   "ko_suggest": "",
+   "short_en": "",
+   "kind": "row-label",
+   "used": [
+    "app:zm-maxop-num"
+   ],
+   "en_src": "옛 패널 6 표준 전환(지디 261230 G1 5757db55 · CTGTB4 40·49·68)"
   }
  ]
 };

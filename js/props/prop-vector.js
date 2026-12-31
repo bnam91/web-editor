@@ -5,7 +5,7 @@ import { renderPanel, sec, compTabInScope } from './_panel-frame.js';
 import { pushHistory } from '../editor.js';
 import { colorFieldHTML, wireColorField, parseAlphaFromColor } from './color-picker.js';
 import { fillSectionHTML } from './_fill-section.js';   // 표준 Fill(DS-FILL-STD-REST-01) — 단색 vb / 여러 색 = 색 1(vb-g0) = 겹 줄 · 색 2… = 부위 줄 · 펜 «채움» 체크 = 그대로(펜 색 칸 vb 는 Stroke 에 · 한 id 두 칸 금지 — 탑에 올림)
-const _VB_RM_WHY = '벡터 색은 지울 수 없어요 — 투명도 0 으로 숨기세요';
+const _VB_RM_WHY = () => (window.dstdApply?.FAMILY?.asset ? "Vector color can't be removed — set opacity to 0 to hide it" : '벡터 색은 지울 수 없어요 — 투명도 0 으로 숨기세요');   // 깃발은 패널 그릴 때 읽음(모듈 첫 읽기 땐 아직 안 섬)
 import { strokeSectionHTML, wireStrokeSection, strokeHeadToolsHTML, STROKE_POP_WHY } from './_stroke-section.js';
 import { appearanceSectionHTML, appearanceHeadToolsHTML, wireAppearanceSection } from './_appearance-section.js';   // 표준 Appearance A4(Opacity 만)
 import { layoutSizeRowHTML, wireLayoutSection, ratioLockOn, setRatioLock } from './_layout-section.js';   // 표준 Layout L2
@@ -22,7 +22,7 @@ function _hex(c) {
 
 /* 479 VECTOR-MULTICOLOR-FILL-ROWS-SAME-FORM-01(8910 fill_v1.14 · fill-479-rows) — 두 색 이상 SVG Fill = 색마다 첫 줄과 같은 칠 줄(.ui-fill-layer · Figma Selection colors 꼴)
  *  «색 N» 글 0(이름 = hex aria-label «색 K») · 칸 id vb-gK-color·-hex·-alpha 무변 · 줄 단추(눈 · −) = 첫 줄 꼴(막힘) · 단추 id 는 첫 줄만 · 한 색 SVG = 옛 바이트 */
-const _vbLayerHTML = (k, g) => fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color), label: `색 ${k + 1}` }) });   // hex aria = label 옵션으로(글로 찾기 0 · FIND-BY-TEXT ①)
+const _vbLayerHTML = (k, g) => fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY(), colorHtml: colorFieldHTML({ idPrefix: `vb-g${k}`, hex: _hex(g.color), alpha: parseAlphaFromColor(g.color), label: `${window.dstdApply?.FAMILY?.asset ? 'Color' : '색'} ${k + 1}` }) });   // hex aria = label 옵션으로(글로 찾기 0 · FIND-BY-TEXT ①)
 export function _vbMultiFill(groups) {
   const first = _vbLayerHTML(0, groups[0]), end = first.lastIndexOf('</div>');
   const rest = groups.slice(1).map((g, i) => { const h = _vbLayerHTML(i + 1, g);
@@ -87,12 +87,12 @@ export function showVectorProperties(block) {
       // 옛 「Path」 절 → 패스 편집=Content · 선 두께=Stroke · 닫힌 패스 채움=Fill(색 옆)
       sec('content', hasPen ? `
       <div class="prop-row">
-        <button class="prop-btn-full" id="vb-pen-edit">패스 편집</button>
+        <button class="prop-btn-full" id="vb-pen-edit">${window.dstdApply?.FAMILY?.asset ? 'Edit path' : '패스 편집'}</button>
       </div>` : ''),
       sec('fill', (multi ? _vbMultiFill(groups) : hasPen ? '' : `
-      ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY, colorHtml: colorFieldHTML({ idPrefix: 'vb', hex: _hex(fillColor), alpha: parseAlphaFromColor(fillColor) }) })}`) + `${hasPen && penClosed ? `
-      <div class="prop-row" style="margin-top:6px;" title="닫힌 패스 채움 토글">
-        ${checkHTML({ id: 'vb-pen-fill', label: '채움', checked: fillOn })}
+      ${fillSectionHTML({ prefix: 'vb-fill', std: true, removeWhy: _VB_RM_WHY(), colorHtml: colorFieldHTML({ idPrefix: 'vb', hex: _hex(fillColor), alpha: parseAlphaFromColor(fillColor) }) })}`) + `${hasPen && penClosed ? `
+      <div class="prop-row" style="margin-top:6px;" title="${window.dstdApply?.FAMILY?.asset ? 'Fill the closed path' : '닫힌 패스 채움 토글'}">
+        ${checkHTML({ id: 'vb-pen-fill', label: window.dstdApply?.FAMILY?.asset ? 'Fill' : '채움', checked: fillOn })}
       </div>` : ''}`, { fold: 'open' }),   // 366 F ① 공용 접기(48ae1cdfd · UI 만) · 줄 끝 눈·− = data-std-form
       /* ★표준 Stroke 2-5(현빈 261124 ⓑ · 8910 #mkp-linestroke) — 선 블럭: ＋/− 없음 · 위치 칸 없음(가운데 고정) · 펜 = 색 줄(옛 Fill «색» 한 칸을 옮김 — 같은 id vb · 한 값 한 손잡이) · 가져온 SVG = 굵기만(색은 Fill = 그림 전체 바꾸기)
          ⫶ 설정 = 끝모양(늘 보임) · 선 꼴(옛 값 solid/dash/dot · 옛 id vb-stroke-dash) · 꼭짓점·점선 길이 = 막힘(렌더 고정 round · 길이 = 굵기 파생) · 옛 id vb-stroke-w-num */
@@ -100,7 +100,7 @@ export function showVectorProperties(block) {
         pop: { styles: [['solid', '— 실선'], ['dash', '- - 대시'], ['dot', '· · 점']], style: stroke.dash, styleId: 'vb-stroke-dash', live: { cap: true }, look: { cap: ({ butt: 'none', round: 'round', square: 'square' })[stroke.cap] || 'round' },
           capAlways: true, capLabel: 'Cap', why: STROKE_POP_WHY.soon } })
         : outlineMode ? strokeSectionHTML({ prefix: 'vb-stroke', on: olOn, color: _hex(olColor), alpha: parseAlphaFromColor(olColor), width: olW, minWidth: 0.5, maxWidth: olCap, step: 0.5,
-            canAlign: false, alignWhy: 'SVG 선은 가운데만 그려요' }) : '',
+            canAlign: false, alignWhy: (window.dstdApply?.FAMILY?.asset ? 'SVG strokes are always centered' : 'SVG 선은 가운데만 그려요') }) : '',
         { std: true, fold: outlineMode && !olWhy && compTabInScope(block) ? 'open' : undefined, headTools: !outlineMode ? '' : olWhy   // 12384④ stroke_v1.9 — 외곽선 머리 = 공용 접기 토글(열림 = 켜짐 · 처음 = 저장 상태 · 0ea47e216 꼴) · olWhy 막힘 = 흐린 ＋ 그대로(막힌 칸 안 살림) · 펜/선 있는 벡터 = 머리 빈 칸 그대로
           ? strokeHeadToolsHTML({ prefix: 'vb-stroke', on: false }).replace(/(<label class="prop-chain-btn prop-sec-add") title="[^"]*"/, `$1 title="${olWhy}" aria-disabled="true" style="opacity:.4"`).replace('<input type="checkbox"', '<input type="checkbox" disabled')   // 글 대신 class 로 찾음(FIND-BY-TEXT · 부품 title 낱말이 바뀌어도 안 끊김)
           : strokeHeadToolsHTML({ prefix: 'vb-stroke', on: olOn, fold: compTabInScope(block) }) }),

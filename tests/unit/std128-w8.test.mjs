@@ -13,9 +13,20 @@ const ANN = src('annotation'), BN2 = src('banner02'), CRT = src('cert');
 const noRange = (s, re, why) => assert.doesNotMatch(s, re, why);
 
 // ── Annotation ──
-test('A-content 옛 prop-hint 문장 걷힘(글 고치는 길 = 단추 title)', () => {
+/* A-content 닻(f8 가름 261231 · 지디 배정 · s0pos · 에셋 IC1 꼴): 단추 title = 켬 영어 갈래 T() 로 감싼 한글 · 앞머리 글자째(f8 글 꼴)
+ *   data-mode="text" title="${T('텍스트 — 캔버스에서 라벨을 더블클릭…')}" · 카드 표 낱말(WORDS-ctab-sticker :28)엔 이 title 영어 짝 없음 → 영어 글자째 단언 0(지어내지 않음) */
+const ANN_TEXT_HEAD = '텍스트 — 캔버스에서 라벨을 더블클릭';
+const annText = (t) => t.includes(`data-mode="text" title="\${T('${ANN_TEXT_HEAD}`);
+test('A-content 옛 prop-hint 문장 걷힘(글 고치는 길 = 단추 title · T() 감쌈 글자째)', () => {
   noRange(ANN, /<div class="prop-hint">캔버스에서 라벨을/, 'prop-hint 문장 남음');
-  assert.match(ANN, /data-mode="text" title="텍스트 — 캔버스에서 라벨을 더블클릭/);
+  assert.ok(annText(ANN), `data-mode="text" title="\${T('${ANN_TEXT_HEAD}…')}" 글자째`);
+});
+test('A-content 반례 — 자가 산다(옛 날 글만 · T 아닌 함수 · 한글 한 자 바뀜 = 못 지나감)', () => {
+  const KO = `${ANN_TEXT_HEAD}해 글을 고칩니다`;
+  const at = (inner) => `<button data-mode="text" title="${inner}">`;
+  assert.ok(annText(at(`\${T('${KO}')}`)), '양성: T() 감쌈');
+  for (const bad of [at(KO), at(`\${U('${KO}')}`), at(`\${xT('${KO}')}`), at(`\${T('${KO.replace('라벨을', '라벨')}')}`), at(`\${T(' ${KO}')}`)])
+    assert.ok(!annText(bad), `반례가 지나감: ${bad}`);
 });
 test('A-size 낱말 — 괄호 «(없음)» «크기(정사각)» 걷힘', () => {
   noRange(ANN, /'\(없음\)'/); noRange(ANN, /크기\(정사각\)/);

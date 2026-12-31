@@ -208,7 +208,7 @@ export function couponPresetChipsHTML(block) {
   return `
       <div class="prop-row" style="align-items:flex-start">
         <span class="prop-label" style="line-height:24px">프리셋</span>
-        <div class="prop-align-group" id="cpn-presets" role="group" aria-label="쿠폰 프리셋">${chips}
+        <div class="prop-align-group" id="cpn-presets" role="group" aria-label="${globalThis.dstdApply?.FAMILY?.card ? 'Coupon preset' : '쿠폰 프리셋'}">${chips}
         </div>
       </div>
       <div class="prop-hint" style="padding:2px 8px;line-height:1.5">프리셋을 고르면 ${
