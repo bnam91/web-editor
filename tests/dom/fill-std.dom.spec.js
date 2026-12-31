@@ -435,8 +435,10 @@ test('D17 iconify — 아이콘 색 = 표준 줄 · − 막힘 · 채움/선 = �
   await page.waitForSelector('#icn-color-color', { state: 'attached' });
   const r = await page.evaluate(() => { const g = document.getElementById('icn-ms-fill-group');
     return { inLayer: ['icn-color-color', 'icn-color-hex', 'icn-color-alpha'].every((i) => !!document.querySelector('.ui-fill-layer #' + i)), rm: document.getElementById('icn-fill-remove')?.getAttribute('aria-disabled'), why: document.getElementById('icn-fill-remove')?.title,
-      msOk: !g || !!g.closest('.ui-fill-slot[data-slot-kind="ms-fill"]') }; });
-  expect(r, '★아이콘 색 = 겹 줄 · − 막힘 까닭 · 채움/선 = 슬롯').toEqual({ inLayer: true, rm: 'true', why: '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', msOk: true });
+      msOk: !g || !!g.closest('.ui-fill-slot[data-slot-kind="ms-fill"]'), asset: window.dstdApply?.FAMILY?.asset === true }; });
+  /* ★기대 바뀜(en2 관문 D17 · 탑 261231 · 앱 en2 prop-iconify.js:111 = FAMILY.asset 켬이면 영어) — why 만 깃발 따라 · 켬 글 = 대성 WORDS-ctab-ANSWER-ds.md(c136c945) :397 E3 글자째 · 끔 = 옛 한글 그대로 · inLayer·rm·msOk 손 0 */
+  const { asset, ...got } = r;
+  expect(got, `★아이콘 색 = 겹 줄 · − 막힘 까닭 · 채움/선 = 슬롯(asset 깃발 ${asset ? '켬' : '끔'})`).toEqual({ inLayer: true, rm: 'true', why: asset ? "Can't remove yet — the icon would disappear" : '아이콘이 안 보이게 되는 길이라 지금은 못 지워요', msOk: true });
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
