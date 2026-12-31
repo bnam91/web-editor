@@ -11493,7 +11493,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-31T20:30:00.000Z",
+  "saved": "2026-12-31T21:20:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -11610,21 +11610,23 @@ export default {
    },
    {
     "mol": "mol-color",
-    "label": "none",
+    "label": "short",
     "val": {
      "0-0": "none"
     },
     "rid": "ss-gl-box-color",
-    "note": "#ss-gl-box-color · js/props/prop-frame.js:895 · 8910 ng#8 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Border color»(지디 261225 ①)"
+    "note": "#ss-gl-box-color · js/props/prop-frame.js:895 · 8910 ng#8 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Border color»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
+    "lab": "@lbl-border-color"
    },
    {
     "mol": "mol-select",
-    "label": "none",
+    "label": "short",
     "rid": "ss-gl-box-style",
-    "note": "#ss-gl-box-style · js/props/prop-frame.js:895 · 8910 ng#9 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:422 sty · seg2 아님 · e5 칸 빠짐 :0-1 · 탑-b 261227) · 라벨 앱 화면 글 «Border style»(지디 261225 ①)",
+    "note": "#ss-gl-box-style · js/props/prop-frame.js:895 · 8910 ng#9 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:422 sty · seg2 아님 · e5 칸 빠짐 :0-1 · 탑-b 261227) · 라벨 앱 화면 글 «Border style»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
     "val": {
      "0-0": "solid"
-    }
+    },
+    "lab": "@lbl-border-style"
    },
    {
     "mol": "mol-num",
@@ -11638,30 +11640,33 @@ export default {
    },
    {
     "mol": "mol-color",
-    "label": "none",
+    "label": "short",
     "val": {
      "0-0": "none"
     },
     "rid": "ss-gl-col-color",
-    "note": "#ss-gl-col-color · js/props/prop-frame.js:? · 8910 ng#36 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Column color»(지디 261225 ①)"
+    "note": "#ss-gl-col-color · js/props/prop-frame.js:? · 8910 ng#36 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Column color»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
+    "lab": "@lbl-column-color"
    },
    {
     "mol": "mol-num",
-    "label": "none",
+    "label": "short",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-gl-col-inset",
-    "note": "#ss-gl-col-inset · js/props/prop-frame.js:? · 8910 ng#10 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Column inset»(지디 261225 ①)"
+    "note": "#ss-gl-col-inset · js/props/prop-frame.js:? · 8910 ng#10 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Column inset»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
+    "lab": "@lbl-column-inset"
    },
    {
     "mol": "mol-select",
-    "label": "none",
+    "label": "short",
     "rid": "ss-gl-col-span",
-    "note": "#ss-gl-col-span · js/props/prop-frame.js:? · 8910 ng#29 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:423 rule) · 라벨 앱 화면 글 «Column span»(지디 261225 ①)",
+    "note": "#ss-gl-col-span · js/props/prop-frame.js:? · 8910 ng#29 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:423 rule) · 라벨 앱 화면 글 «Column span»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
     "val": {
      "0-0": "Per cell"
-    }
+    },
+    "lab": "@lbl-column-span"
    },
    {
     "mol": "mol-num",
@@ -11675,30 +11680,33 @@ export default {
    },
    {
     "mol": "mol-color",
-    "label": "none",
+    "label": "short",
     "val": {
      "0-0": "none"
     },
     "rid": "ss-gl-row-color",
-    "note": "#ss-gl-row-color · js/props/prop-frame.js:? · 8910 ng#37 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Row color»(지디 261225 ①)"
+    "note": "#ss-gl-row-color · js/props/prop-frame.js:? · 8910 ng#37 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Row color»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
+    "lab": "@lbl-row-color"
    },
    {
     "mol": "mol-num",
-    "label": "none",
+    "label": "short",
     "val": {
      "0-0": "0"
     },
     "rid": "ss-gl-row-inset",
-    "note": "#ss-gl-row-inset · js/props/prop-frame.js:? · 8910 ng#31 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Row inset»(지디 261225 ①)"
+    "note": "#ss-gl-row-inset · js/props/prop-frame.js:? · 8910 ng#31 slotNumber · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Row inset»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
+    "lab": "@lbl-row-inset"
    },
    {
     "mol": "mol-select",
-    "label": "none",
+    "label": "short",
     "rid": "ss-gl-row-span",
-    "note": "#ss-gl-row-span · js/props/prop-frame.js:? · 8910 ng#30 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:423 rule) · 라벨 앱 화면 글 «Row span»(지디 261225 ①)",
+    "note": "#ss-gl-row-span · js/props/prop-frame.js:? · 8910 ng#30 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:423 rule) · 라벨 앱 화면 글 «Row span»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
     "val": {
      "0-0": "Per cell"
-    }
+    },
+    "lab": "@lbl-row-span"
    },
    {
     "mol": "mol-num",
@@ -11712,21 +11720,23 @@ export default {
    },
    {
     "mol": "mol-color",
-    "label": "none",
+    "label": "short",
     "val": {
      "0-0": "none"
     },
     "rid": "ss-gl-outer-color",
-    "note": "#ss-gl-outer-color · js/props/prop-frame.js:896 · 8910 ng#38 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Outer color»(지디 261225 ①)"
+    "note": "#ss-gl-outer-color · js/props/prop-frame.js:896 · 8910 ng#38 colorRow · A · 그 판 앱 자리 special:Grid · 라벨 앱 화면 글 «Outer color»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
+    "lab": "@lbl-outer-color"
    },
    {
     "mol": "mol-select",
-    "label": "none",
+    "label": "short",
     "rid": "ss-gl-outer-style",
-    "note": "#ss-gl-outer-style · js/props/prop-frame.js:896 · 8910 ng#28 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:422 sty) · 라벨 앱 화면 글 «Outer style»(지디 261225 ①)",
+    "note": "#ss-gl-outer-style · js/props/prop-frame.js:896 · 8910 ng#28 segRow · A · 그 판 앱 자리 special:Grid · catfix: 앱 select 하나(prop-frame.js:422 sty) · 라벨 앱 화면 글 «Outer style»(지디 261225 ①) · 이름표 되살림(261231 지디 판 막음 — 앱 켬은 칸이 한 줄씩 서서 none 이면 어느 선의 칸인지 못 가림 · 글 = @main)",
     "val": {
      "0-0": "solid"
-    }
+    },
+    "lab": "@lbl-outer-style"
    },
    {
     "mol": "mol-check",
