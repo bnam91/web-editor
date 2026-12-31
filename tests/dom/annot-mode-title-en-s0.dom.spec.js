@@ -52,11 +52,9 @@ const titles = (page) => page.evaluate(() => {
   const tabs = [...document.querySelectorAll('#panel-right .prop-panel-tabs [data-rp-tab]')];
   for (const t of [null, ...tabs]) {
     if (t && !t.disabled && t.getAttribute('aria-selected') !== 'true') t.click();
-    /* 같은 묶음 = #annot-label-mode-group 안(진단 d05e325c: 켬은 단추마다 id 없는 .prop-align-group 로 감싸 부모가 갈림 · 끔은 한 부모 → 부모 대신 묶음 id 로 · 결과 본 뒤 고침) */
-    const g = document.querySelector('#panel-right #annot-label-mode-group');
-    const im = g && g.querySelector('button[data-mode="image"]');
-    const tx = g && g.querySelector('button[data-mode="text"]');
-    if (im && tx) return { text: tx.getAttribute('title'), image: im.getAttribute('title') };
+    /* 단추 따로 찾음 · 패널 안 하나씩(f8 가름 · 진단 d05e325c: 켬은 두 단추가 다른 .prop-align-group 에 흩어 섬 · #annot-label-mode-group 은 비어 있음 = 탑-b U403 BTNS 흩음 · «같은 부모» 조건 걷음 · 결과 본 뒤 고침) */
+    const ims = document.querySelectorAll('#panel-right button[data-mode="image"]'), txs = document.querySelectorAll('#panel-right button[data-mode="text"]');
+    if (ims.length === 1 && txs.length === 1) return { text: txs[0].getAttribute('title'), image: ims[0].getAttribute('title') };
   }
   return null;
 });
@@ -99,7 +97,7 @@ for (const mode of ['on', 'off']) {
       fs.writeFileSync(path.join(process.env.CT_OUT, `annot-${mode}.json`), JSON.stringify({ mode, fam, errs, out }, null, 1));
       return;
     }
-    await expect.poll(() => titles(page), { message: '[전제] 라벨 모드 단추 둘(같은 묶음 #annot-label-mode-group)' }).not.toBeNull()
+    await expect.poll(() => titles(page), { message: '[전제] 패널 안 라벨 모드 단추 text·image 하나씩(0·2 = 빨)' }).not.toBeNull()
       .catch(async (e) => { throw new Error(`${e.message}\n[진단] ${JSON.stringify(await diag(page))}`); });
     expect(await titles(page), `★${mode} 단추 title`).toEqual(WANT[mode]);
     expect(errs, errs.join(' | ')).toEqual([]);
