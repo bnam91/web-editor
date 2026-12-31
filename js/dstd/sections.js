@@ -11387,7 +11387,7 @@ export default {
  },
  "section-component-bannerFrame@main": {
   "id": "section-component-bannerFrame@main",
-  "saved": "2026-12-31T20:30:00.000Z",
+  "saved": "2026-12-31T23:00:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -11480,10 +11480,7 @@ export default {
     "note": "#ss-banner-inner-x-slider · js/props/prop-frame.js:720 · 8910 48#3 slotNumber · A · 라벨 앱 화면 글 «X»(지디 261225 ①)"
    }
   ],
-  "ids": [
-   "sec-banner",
-   "ss-banner-inner-x-slider"
-  ],
+  "ids": "Component 절 · 블럭 x:bannerFrame · frame · js/props/prop-frame.js\n출처 = 앱 켬 패널(U403 승격 · 대성) · 줄 rid = 앱 첫 id\n줄 이름(rid) = sec-banner · ss-banner-inner-x-slider\n261231 @dev48 = @dev47 + ids 꼴만 목록 → 머리 글(다른 Component 문서와 같은 꼴) · 줄·흐림·값 무변",
   "dim": {
    "x:bannerFrame": {
     "ss-bg-size": "Add an image first",
@@ -11947,7 +11944,7 @@ export default {
  },
  "section-component-slideCell@main": {
   "id": "section-component-slideCell@main",
-  "saved": "2026-12-31T20:30:00.000Z",
+  "saved": "2026-12-31T23:00:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -12051,15 +12048,7 @@ export default {
     "note": "#sld-ig-saved · js/props/prop-slide.js:122 @56490ab46 · 체크 글 «Saved» 앱 켬 글자째"
    }
   ],
-  "ids": [
-   "sec-content",
-   "sld-cell-w-number",
-   "sld-cell-h-number",
-   "sld-cell-bg-on",
-   "sld-cell-back",
-   "sld-cell-fx-shadow",
-   "sld-cell-shadow"
-  ],
+  "ids": "Component 절 · 블럭 x:slideCell · frame · js/props/prop-slide.js\n출처 = 앱 켬 패널(U403 승격 · 대성) · 줄 rid = 앱 첫 id\n줄 이름(rid) = sec-content · sld-cell-w-number · sld-cell-h-number · sld-cell-bg-on · sld-cell-back · sld-cell-fx-shadow · sld-cell-shadow\n261231 @dev47 = @dev46 + ids 꼴만 목록 → 머리 글(다른 Component 문서와 같은 꼴) · 줄·흐림·값 무변",
   "dim": {
    "x:slideCell": {
     "sld-ig-liked": "Only when this card has Instagram buttons",
