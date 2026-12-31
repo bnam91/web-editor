@@ -645,7 +645,7 @@ test('S12 도형 사각형 — 사용자 6 0 3 0 = 선 둘(위 6 · 아래 3) + 
       const url = await window.exportSection(sec, 'png', 860, { returnDataUrl: true }); const i = new Image(); i.src = url; await i.decode();
       const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
       const sr = sec.getBoundingClientRect(), br = b.querySelector('svg').getBoundingClientRect(), k = i.width / sr.width;
-      const at = (x, y) => { const d = g.getImageData(Math.round((x - sr.left) * k), Math.round((y - sr.top) * k), 1, 1).data; return d[0] < 80 ? 'dark' : 'light'; };
+      const at = (x, y) => { const d = g.getImageData(Math.round((x - sr.left) * k), Math.round((y - sr.top) * k), 1, 1).data; return d[0] / 255 < 0.3135 ? 'dark' : 'light'; };   /* 빨강 값 80 문턱 = 0..1 비(79/255=0.3098 dark · 80/255=0.3137 light · 같은 가름 · px 아님 · Z3) */
       return { top: at(br.left + br.width / 2, br.top + 1.5 * br.height / 100), mid: at(br.left + br.width / 2, br.top + br.height / 2) };
     }, id);
     await page.evaluate(async () => { const snap = window.serializeProject(); await window.applyProjectData(typeof snap === 'string' ? JSON.parse(snap) : snap); });
@@ -671,7 +671,7 @@ test('S12 도형 사각형 — 사용자 6 0 3 0 = 선 둘(위 6 · 아래 3) + 
     const url = await window.exportSection(sec, 'png', 860, { returnDataUrl: true }); const i = new Image(); i.src = url; await i.decode();
     const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
     const sr = sec.getBoundingClientRect(), br = b.querySelector('svg').getBoundingClientRect(), k = i.width / sr.width;
-    const at = (x, y) => { const d = g.getImageData(Math.round((x - sr.left) * k), Math.round((y - sr.top) * k), 1, 1).data; return d[0] < 80 ? 'dark' : 'light'; };
+    const at = (x, y) => { const d = g.getImageData(Math.round((x - sr.left) * k), Math.round((y - sr.top) * k), 1, 1).data; return d[0] / 255 < 0.3135 ? 'dark' : 'light'; };   /* 빨강 값 80 문턱 = 0..1 비(79/255=0.3098 dark · 80/255=0.3137 light · 같은 가름 · px 아님 · Z3) */
     return { top: at(br.left + br.width / 2, br.top + 1.5 * br.height / 100), left: at(br.left + 1.5 * br.width / 100, br.top + br.height / 2) };
   }, id);
   await page.evaluate(async () => { const snap = window.serializeProject(); await window.applyProjectData(typeof snap === 'string' ? JSON.parse(snap) : snap); });
