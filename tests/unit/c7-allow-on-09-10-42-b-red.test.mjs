@@ -24,7 +24,9 @@ const on = (n, ids, { doc = 'section-layout@main', only = [], labs = [] } = {}) 
   if (A.dataOrder) r = r.replace(/^<([a-z]+)/, `<$1 data-order="${A.dataOrder}"`);
   return withDoc(r, doc);
 };
-const ONLY = { '09': ['lg-all-height-number'], '10': [], '42': ['sld-cardw-number', 'sld-dots-kind', 'sld-mode', 'sld-scroll-fix'] };   // 카탈로그 section-layout@main a77a2e16 only∋블럭
+const ONLY = { '09': ['lg-all-height-number'], '10': ['gap-1'], '42': ['sld-cardw-number', 'sld-dots-kind', 'sld-mode', 'sld-scroll-fix'] };   // 카탈로그 section-layout@main a77a2e16 only∋블럭
+/* ★② 단언 갈음(f8 판 · 지디 270101 · Q1 10): 승격 뒤 판 자(stdWhy)의 문서 only∋10 = [gap-1] → 켬 r 의 10 only 줄 = gap-1 하나 · 근거 = 승격 카탈로그 11f1c30 section-layout@dev29(5f7febb1) rid gap-1 only∋«09»·«10»·«42»(lab @lbl-gap · 다리 text.js 열쇠 gap-1:0-0 → #itb-gap-number = 바탕 Layout 에 이미 있는 칸 → 새 칸 덧 0)
+   (11f1c30 section-layout@main a77a2e16 의 gap-1 only 엔 10 없음 · 09·42 는 rest null = std 잼 안 씀 → gap-1 안 잼 · Q2·Q3 손 0) */
 const LABS = (n) => ON_ALLOW[n].labelsRemoved.filter((l) => !ALLOW[n].labelsRemoved.includes(l));
 
 test('Q0 조각 셋이 실림 — 덧 칸 수 = log-B L6 줄(09 8 · 10 16 · 42 4) · 10 std · 42 라벨 둘', () => {
