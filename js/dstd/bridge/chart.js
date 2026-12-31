@@ -1,6 +1,6 @@
 /* 묶음 chart 다리(계약 v2) — 첫 판 = tools/dstd-gen.mjs 초안 · 이 판 = Generator 손(조사 g5·g6·g7·g8 · 블럭 29·37·30·55·32)
  * 묶음 공통 sec = 없음(template·export 절 = 첫 판 옛 몸 · 계약 v2.1) · 모두 byBlock · 판정 대기 줄 = exc notes «현빈 261223 확정(추천대로)»
- * 55 듀오 = 옛 저장본 .duo-block(읽을 때 .grid-block 으로 승격) — 새로 넣은 듀오는 29 항목을 탄다(DOM 으로 못 가름) */
+ * 55 듀오 = 읽을 때·붙여넣기·끌기 때 .grid-block 으로 승격 → 29 항목(.grid-block)이 먹음 · 55 전용 항목 걷음(죽은 항목 · CI S1 · 지디 261231) */
 const ROT = { 'rotation:0-0': '이 블럭은 회전이 없어요', 'rotation:0-1': '이 블럭은 회전이 없어요', 'rotation:0-2': '이 블럭은 회전이 없어요', 'rotation:0-3': '이 블럭은 회전이 없어요' };
 const ROT_NOTE = '현빈 261223 확정(추천대로) ⑩ 회전 없는 블럭 회전 줄 = dim(까닭)';
 const NO = 'Not available for this block';   /* rp f3 · 지디 판 (a) · 대성 낱말 0fe56568 12줄(misc 39c8e1b65 와 같은 글) · 다리 = 켬 패널만 → 끔 바이트 0 */
@@ -139,31 +139,6 @@ export default off({
   byBlock: [
     { sel: '.grid-block[data-ifg-preset]', p: 'grd', compDoc: 'section-component-37@main', sec: { ...ifgSec, ...ifgComp }, exc: { ...ifgExc, ...ifgCompExc } },
     { sel: '.grid-block', p: 'grd', compDoc: 'section-component-29@main', sec: { ...gridSec, ...gridComp }, exc: { ...gridExc, ...gridCompExc } },
-    {
-      sel: '.duo-block', p: 'grd', block: '55', compDoc: 'section-component-29@main',   /* 55 줄 = 29 문서(대성 HANDOFF 261231) */
-      sec: {
-        ...gridComp,
-        position: POS_ALIGN,
-        template: TPL,
-        stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-border-w-number' },   /* 칸 열쇠 = topOf(접기 몸 {p}-stroke-body 노드째면 높이 0 · blk24 회귀 ② · 8004 전 꼴) */
-        gif: { 'create-gif:0-0': 'open-anim-btn' },
-        layout: { 'pad-y:0-0': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap-1:0-0': ['{p}-col-gap-number', '{p}-row-gap-number'], ...CELLALL, ...CELL1 },
-        fill: GRID_FILL,
-        appearance: GRID_APP,
-        effects: GRID_FXK,
-      },
-      exc: {
-        position: { skipWhy: { ...ROT, 'position:0-0': '떠 있을 때만 써요', 'position:0-1': '떠 있을 때만 써요' }, notes: [ROT_NOTE] },
-        layout: { skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 자식 틈 = comp · Flatten·중첩 열 세로 정렬 = prop-grid _c29(CTGTB4 55#21 · 55#2) · 현빈 18966 55 = 범위 안'] },
-        fill: { stateWhy: { ...GRID_BG, 'grd-typo-color:0-0': GRID_TXT, 'grd-typo-color-chips:0-0': GRID_TXT } },
-        effects: { stateWhy: GRID_FX },
-        stroke: { notes: [SIDES_NOTE] },
-        appearance: { comp: ['#grd-img-clip-toggle'] },
-        typography: SKIP,
-        selection: SKIP,
-        ...gridCompExc,
-      },
-    },
     {   /* 표 칸 장면(showTableCellProperties · prop-table.js:322-324) — 블럭은 같은 표라 30 몸이 잡혀 tbl-* 열쇠가 헛침(e5 fix73 표칸 24 · 탑-b 뿌리) → 칸 고른 표 = 제 몸(p tblc · prop-table-cell.js:15) · td.cell-selected = 런타임 표식(section-serialize.js:59 저장 걷힘) · 30 몸 앞(pick 첫 맞음) · 지디 261227 */
       sel: '.table-block:has(.tb-table > tbody > tr > td.cell-selected)', blocks: ['x:showTableCellProperties'], block: 'x:showTableCellProperties', p: 'tblc', compDoc: 'section-component-30@main',
       sec: {
