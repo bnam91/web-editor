@@ -936,7 +936,7 @@ for (const f of (_fsA.existsSync(_DA) ? _fsA.readdirSync(_DA).filter((x) => x.en
 }
 /* ★머리 빨 ⑤(탑 261231 · 지디 조건 «줄마다 의도된 동작 근거») — 조각 on: { '<블럭>': { added: [[칸 id, 근거]…], labelsRemoved: [[라벨, 근거]…], std: [표준 문서 id, 근거] } } = dstd 깃발 켬 L6 에서만 그 블럭 ALLOW 에 덧(끔 = ALLOW 그대로) · 근거 빈 줄 = 안 넣음 · 판정은 그대로 «꼭 그 집합» */
 /* ★겹친 줄 합침(지디 270101 c7 판 · imac-탑-b-빨): 두 쪽 조각이 같은 블럭·같은 열쇠·같은 값 = 줄 하나 · 근거 글 = 두 쪽 다 « ＋ » 로 이어 붙임(지움 0) · 값이 다른 홑 열쇠(slot·idOrder·rest·std) = 읽을 때 throw(조용히 고름 0) */
-const _ON_LIST = ['added', 'labelsRemoved', 'removed', 'addedOut', 'addedDrop', 'labelsAddedOut', 'labelsAddedDrop'];
+const _ON_LIST = ['added', 'labelsRemoved', 'removed', 'removedOut', 'addedOut', 'addedDrop', 'labelsAddedOut', 'labelsAddedDrop'];
 const _ON_SAME = { addedDrop: 'addedOut', labelsAddedDrop: 'labelsAddedOut' };
 function _onMerged() {
   const M = new Map(), why = (a, b) => [a, b].filter((w) => String(w || '').trim()).join(' ＋ ');
@@ -968,6 +968,7 @@ function _onAllow() {
     e.labelsAdded = out(e.labelsAdded, o.labelsAddedOut, 'labelsAddedOut');
     e.labelsAdded = out(e.labelsAdded, o.labelsAddedDrop, 'labelsAddedDrop');
     e.removed = [...e.removed, ...ok(o.removed)];
+    e.removed = out(e.removed, o.removedOut, 'removedOut');   // removedOut: [[칸 id, 근거]] = 켬 사라짐 허용에서 걷음(허용 줄임 = 더 엄함 · 없는 이름 throw · 지디 270101 31 cvb-align-group)
     if (o.slot && String(o.slot[1] || '').trim()) e.slot = o.slot[0];
     /* c7 L6 카드 다섯(탑 261231 · 지디 손 판 · f3) — 칸 차례 · 바이트 갈래도 근거 있을 때만(removed 는 위 한 줄이 받음) */
     if (o.idOrder && Array.isArray(o.idOrder[0]) && String(o.idOrder[1] || '').trim()) e.idOrder = o.idOrder[0];
