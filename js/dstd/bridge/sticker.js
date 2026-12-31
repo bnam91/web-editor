@@ -97,7 +97,7 @@ export default {
      stroke: { 'stroke-sides': 'stk-text-stroke-section' },
      appearance: { corners: 'stk-t-app' },
      effects: { 'stk-t-fx-shadow': 'stk-t-fx-shadow', 'stk-t-sh-xy:0-0': 'stk-t-sh-x-num', 'stk-t-sh-xy:0-1': 'stk-t-sh-y-num', 'stk-t-sh-b:0-0': 'stk-t-sh-b-num', 'stk-t-sh-c:0-0': '.prop-color-field:has([id="stk-t-sh-c-hex"])' },   /* 승격 묶음 표준 절(promo-bridge-keys 9f831c69 · 새 시안 c692f7c) — effects 줄 → 그림자 줄 넷(prop-sticker.js:394-414) */
-     layout: { 'indiv-pad': '{p}-pad-x-num', 'dimensions:0-0': ['{p}-boxw-num', '{p}-boxw-mode'], 'dimensions:0-1': '{p}-h-auto' },   /* W 칸 + 끝 너비 모드 select · H = 늘 Hug(prop-sticker.js:370-373) */   /* 지디 261227 — 좌우·상하 패딩 슬롯 줄 통째 → indiv-pad 줄(75·mdl 선례 · prop-sticker.js:410-412 · 사방 개별 아님) */
+     layout: { 'indiv-pad': '{p}-pad-x-num', 'dimensions:0-0': '{p}-boxw-num', 'stk-t-boxw-mode:0-0': '{p}-boxw-mode', 'dimensions:0-1': '{p}-h-auto' },   /* W 칸 + 끝 너비 모드 select · H = 늘 Hug(prop-sticker.js:370-373) */   /* 지디 261227 — 좌우·상하 패딩 슬롯 줄 통째 → indiv-pad 줄(75·mdl 선례 · prop-sticker.js:410-412 · 사방 개별 아님) */
     },
     exc: {
      layout: { drop: ['{p}-ratio'] },   /* gap = 카탈로그 not(대성 8f558e4) 한 집 · skip 걷음 · 막힌 비율 단추(사슬 없음 · _layout-section.js:92) = 꺼진 가짜 단추 0 */
