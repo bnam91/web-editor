@@ -42,6 +42,9 @@ const DOCS = Object.keys(SECTIONS).filter((k) => /^section-component-.+@main$/.t
 });
 /* 줄 규칙 = 앱 apply.js:69 onlyOk(블럭 하나) — not ∋ 블럭 · only ∌ 블럭 = 앱이 줄 안 그림(applyComp :210) → 기대도 «줄 없음»(09 lg-kind-group not 09 · 960b4ee92 sections.js) */
 const rowOk = (r, nn) => (!r.only || r.only.includes(nn)) && !(r.not && r.not.includes(nn));
+/* 장면 블럭 열쇠(지디 270101 · f8 ②) — 엔진 apply.js:68 blkOf·:70 onlyOk 그대로: 다리가 고른 항목 block(콤마 여럿) · 없으면 문서 번호 · not = 블럭이 모두 not 일 때만
+ * 30 칸 고른 장면 = chart.js:167-168 block x:showTableCellProperties(compDoc 30) → not[30] 넷은 그 장면엔 그림(대성 산 화면 · 문서 손 0) */
+const rowOkB = (r, bs) => (!r.only || r.only.some((b) => bs.includes(b))) && !(r.not && bs.length && bs.every((b) => r.not.includes(b)));
 const FIX = process.env.CTI_FIX || path.join(__dirname, 'fixtures', 'cti-off-base-6ecb8848a.json');
 const FIX_MD5 = '5c93545278a3d47f917bcad45f866cfc';   /* 8896 끔에서 다시 뜸 · 261230(GD1001_ROOT = 8896091fe 일회 일터 apply.js 아홉 false · CTI_WRITE · imac-탑-b-빨) · P5 214ea2e7b · P6 8dc1c7f1e·e13f08777 · 옛 0f16c6f7 = 바탕 6ecb8848a · 차 = f7 grade-in/cti-8896off-fulldiff.md(079e8423)와 줄 같음 */
 /* 고정본 갈음(지디 261226 GO): 28 프레임 = 사용자 클릭 길 showFrameProperties(js/block-drag.js:1664 · 프레임 고름 갈래 전부) · openPanelForBlock 은 표 _PANEL_BY_CLASS 에 frame-block 없음(js/panel-dispatch.js:103)
@@ -226,7 +229,13 @@ const skipOf = (page) => page.evaluate(async () => {
   for (const st of Object.keys(ent?.exc || {})) { const e = ent.exc[st] || {}; out[st] = [...(EXC.blocks?.[fam]?.[st]?.skip || []).filter((k) => !(e.unskip || []).includes(k)), ...(e.skip || [])]; }
   return out;
 });
-const docCheck = async (page, doc) => page.evaluate(({ doc, skip }) => {
+const bsOf = async (page, nn) => (await page.evaluate(async () => {
+  const b = document.getElementById(window.__ctB), { FAMILY, FAMILY_SEL } = await import('/js/dstd/apply.js'), { BRIDGE } = await import('/js/dstd/bridge.js');
+  const fam = Object.keys(FAMILY).find((f) => FAMILY[f] && FAMILY_SEL[f].some((q) => b?.matches?.(q)));
+  const ent = (BRIDGE[fam]?.byBlock || []).find((e) => e.sel && b?.matches?.(e.sel) && (!e.when || e.when(b)));   /* apply.js pick 꼴 · skipOf 와 같음 */
+  return ent?.block ? String(ent.block).split(',') : null;
+})) || [nn];
+const docCheck = async (page, doc) => page.evaluate(({ doc, skip, bs }) => {
   const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec-state]')].filter((s) => s.dataset.secTab !== 'design');
   return doc.parts.filter((p) => p.state).map((p) => {
     /* kind 머리인데 앱에 kind 띠 없음(29·55·69m·ngc) = 엔진이 문서 머리를 «special:<머리 라벨 영어>» 절로 지음(apply.js:238 compBody · :273) → 그 이름 + data-std-comp-sec(엔진이 지은 표) + data-std-doc=이 문서 셋 다 맞는 절만 같은 절(아무 special 아님 · 지디 270101 · 대성 산 화면) · kind 이름 절이 있으면 이 길 안 탐 */
@@ -238,7 +247,7 @@ const docCheck = async (page, doc) => page.evaluate(({ doc, skip }) => {
     if (s.dataset.stdDoc !== doc.pid) fail.push(`data-std-doc=${s.dataset.stdDoc ?? '없음'}`);
     const q = (v) => `[data-rid="${CSS.escape(v)}"]`;
     for (const r of p.rows) {
-      if ((r.only && !r.only.includes(doc.nn)) || (r.not && r.not.includes(doc.nn))) { if (s.querySelector(`.prop-std .lrow${q(r.rid)}`)) fail.push(`not ${r.rid} 인데 lrow 있음`); continue; }   // rowOk 와 같은 판(page 안 사본)
+      if ((r.only && !r.only.some((b) => bs.includes(b))) || (r.not && bs.length && bs.every((b) => r.not.includes(b)))) { if (s.querySelector(`.prop-std .lrow${q(r.rid)}`)) fail.push(`not ${r.rid} 인데 lrow 있음`); continue; }   // rowOk 와 같은 판(page 안 사본)
       /* hold = 판으로 Design 에 둔 줄 — 이 Component 절 안엔 줄도 칸도 0 */
       if (r.hold) { if (s.querySelector(q(r.rid)) || (r.q && s.querySelector(r.q))) fail.push(`hold:${r.hold} ${r.rid} 가 Component 절 안`); continue; }
       if (r.keep) { if (!(r.q && s.querySelector(r.q)) && !s.querySelector(q(r.rid))) fail.push(`keepOld ${r.rid} 절 안 없음`); continue; }
@@ -255,7 +264,7 @@ const docCheck = async (page, doc) => page.evaluate(({ doc, skip }) => {
     if (restN) fail.push(`rest ${restN}: ` + [...s.querySelectorAll('.prop-std-rest > *')].map((e) => e.id || e.querySelector('[id]')?.id || e.className).slice(0, 4).join(','));
     return { state: p.state, fail };
   });
-}, { doc, skip: await skipOf(page) });
+}, { doc, skip: await skipOf(page), bs: await bsOf(page, doc.nn) });
 const fails = (res) => res.flatMap((r) => r.fail.map((f) => `«${r.state}» ${f}`));
 
 /* 상태 D 덧 머리(머리 note «덧 머리 · … · D ·») — 그 머리 줄 칸이 패널 어디엔가 있으면 절도 있어야(없으면 빨 «칸은 있는데 절 없음») · 칸도 없으면 셈 밖(30 그림 줄 0 등)
@@ -350,7 +359,6 @@ async function actV(page, k, val) {
 
 test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들어오기 전)', () => {
   for (const doc of DOCS) {
-    const notQ = new Set(doc.parts.flatMap((p) => p.rows.filter((r) => !rowOk(r, doc.nn)).map((r) => r.q)).filter(Boolean));   // 규칙이 걷은 줄 칸 = 잃음 셈 밖 · 대신 켬 탭 절 밖이어야
     const ids = [...new Set(doc.parts.flatMap((p) => p.rows.map((r) => r.q)).filter(Boolean))];
     const holds = doc.parts.flatMap((p) => p.rows.filter((r) => r.hold === 'design'));
     const UNT = '기본 상태에 없음 · 시험 못 함';
@@ -385,7 +393,8 @@ test.describe('Component 탭 import — 문서 = 절 (기대 빨: B 묶음 들�
         const off = await idsWhere(page, ids);
         await setFlags(page, true); await reopen(page);
         const on = await idsWhere(page, ids);
-        off.forEach((x, i) => { if (x.any || on[i].any) seen.add(x.q); if (notQ.has(x.q)) { if (on[i].sec) notBad.add(`${x.q}@${S || '기본'}`); return; } if (x.any && !on[i].sec) lost.add(`${x.q}@${S || '기본'}`); });
+        const bs = await bsOf(page, doc.nn), nq = new Set(doc.parts.flatMap((p) => p.rows.filter((r) => !rowOkB(r, bs)).map((r) => r.q)).filter(Boolean));   /* 그 장면 블럭으로 셈(옛 = 문서 번호 하나 · 30 칸 장면 빨 뿌리) */
+        off.forEach((x, i) => { if (x.any || on[i].any) seen.add(x.q); if (nq.has(x.q)) { if (on[i].sec) notBad.add(`${x.q}@${S || '기본'}`); return; } if (x.any && !on[i].sec) lost.add(`${x.q}@${S || '기본'}`); });
         if (hq.length) (await idsWhere(page, hq)).forEach((x) => { if (x.any) { holdSeen.add(x.q); if (!x.design) holdBad.add(`${x.q}@${S || '기본'}`); } });
       }
       const none = ids.filter((q) => !seen.has(q)), holdNone = hq.filter((q) => !holdSeen.has(q));
@@ -704,21 +713,29 @@ test.describe('Component 탭 import — 양성대조', () => {
       const nots = nd.parts.flatMap((p) => p.rows.filter((r) => !rowOk(r, nd.nn)).map((r) => ({ ...r, state: p.state })));
       const rawDoc = { ...nd, parts: nd.parts.map((p) => ({ ...p, rows: p.rows.map((r) => ({ ...r, not: null, only: null })) })) };
       /* not 줄 든 절마다 그 절이 있는 첫 상태에서 잼(ⓘ 와 같은 상태 차례 · 30 Column Colors·Cell·Layout = 칸 고른 상태) */
-      const want = new Set(nots.map((r) => r.state)), got = {};
+      const want = new Set(nots.map((r) => r.state)), got = {}, noNot = {};
       for (const S of statesOf(nd.nn)) {
-        if ([...want].every((st) => got[st])) break;
+        if ([...want].every((st) => got[st] || noNot[st])) break;
         const o = await openBlock(page, nd.nn, S);
         expect(o.err, `[상태] ${nd.nn} «${S || '기본'}»`).toBeUndefined();
         const rl = await docCheck(page, nd), rw = await docCheck(page, rawDoc);
-        for (const st of want) { const a = rl.find((x) => x.state === st), b = rw.find((x) => x.state === st); if (!got[st] && b && b.fail[0] !== '절 없음') got[st] = { real: fails([a]), raw: fails([b]), w: await idsWhere(page, nots.filter((r) => r.state === st).map((r) => r.q).filter(Boolean)) }; }
+        const bs = await bsOf(page, nd.nn);
+        for (const st of want) {
+          const a = rl.find((x) => x.state === st), b = rw.find((x) => x.state === st);
+          if (got[st] || noNot[st] || !b || b.fail[0] === '절 없음') continue;
+          /* 그 절이 선 장면 블럭(bs)에도 not 이 걸린 줄만 대조(지디 270101) · 0 이면 억지로 안 세움 = 시험 못 함 */
+          const rows = nots.filter((r) => r.state === st && !rowOkB(r, bs));
+          if (!rows.length) { noNot[st] = `${S || '기본'} 장면 블럭 ${bs.join(',')} 에 not 줄 0`; continue; }
+          got[st] = { rows, real: fails([a]), raw: fails([b]), w: await idsWhere(page, rows.map((r) => r.q).filter(Boolean)) };
+        }
       }
       /* not 줄 든 절이 어느 상태에도 없음 = ⓘ 와 같은 «기본 상태에 없음 · 시험 못 함» 표지(빨 아님) · 30 dry16 = not 30 줄이 special:Cell 뿐(칸 고른 패널 · SETUP 상태 없음) */
-      const miss = [...want].filter((st) => !got[st]);
+      const miss = [...want].filter((st) => !got[st] && !noNot[st]), nn0 = Object.entries(noNot).map(([st, w]) => `${st}(${w})`);
       if (miss.length) test.info().annotations.push({ type: '기본 상태에 없음 · 시험 못 함', description: `${nd.nn} not 절 ${miss.join(' · ')}(상태 ${statesOf(nd.nn).map((x) => x || '기본').join('·')})` });
-      test.skip(miss.length === want.size, `${nd.nn} not 줄 든 절 다 기본 상태에 없음 · 시험 못 함(${miss.join(' · ')})`);
-      for (const st of miss) want.delete(st);
+      if (nn0.length) test.info().annotations.push({ type: '장면 블럭 not 0 · 시험 못 함', description: `${nd.nn} ${nn0.join(' · ')}` });
+      test.skip(!Object.keys(got).length, `${nd.nn} not 대조 설 절 0 · 시험 못 함(${[...miss, ...nn0].join(' · ')})`);
       const real = Object.values(got).flatMap((g) => g.real), raw = Object.values(got).flatMap((g) => g.raw);
-      const nots2 = nots.filter((r) => want.has(r.state));
+      const nots2 = Object.values(got).flatMap((g) => g.rows);
       for (const r of nots2) {
         expect(real.some((x) => x.includes(`lrow ${r.rid} 없음`) || x.includes(`not ${r.rid} 인데`)), `★규칙 읽은 ⓘ — ${r.rid} 빨 0 ${JSON.stringify(real)}`).toBe(false);
         expect(raw.some((x) => x.includes(`lrow ${r.rid} 없음`) || x.includes(`skip ${r.rid} 칸 절 안 없음`)), `★not 무시 — ${r.rid} 빨이어야(lrow 없음 · 다리 skip 줄이면 skip 칸 없음) ${JSON.stringify(raw)}`).toBe(true);
