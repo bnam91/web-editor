@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 const { boot, openBlock } = require('./_u403-S3.js');
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))));
 const CASES = [{ n: '59', ids: ['stk-size-num'] }, { n: '61', ids: ['stk-icon-size-num'] }, { n: '64', ids: ['stk-hl-w-num', 'stk-hl-h-num', 'stk-hl-ratio'] }, { n: '73', ids: ['stk-count-size-num'] },
-  { n: '60', ids: ['stk-t-boxw-num', 'stk-t-boxw-mode', 'stk-t-h-auto'], mode: 'stk-t-boxw-mode' }, { n: 'x:showAnnotationProperties', ids: ['annot-label-w', 'annot-label-w-mode'], opt: ['annot-img-size-num'], mode: 'annot-label-w-mode' }];
+  { n: '60', ids: ['stk-t-boxw-num', 'stk-t-boxw-mode', 'stk-t-h-auto'], mode: 'stk-t-boxw-mode', rid: { 'stk-t-boxw-mode': 'stk-t-boxw-mode' } }, { n: 'x:showAnnotationProperties', ids: ['annot-label-w', 'annot-label-w-mode'], opt: ['annot-img-size-num'], mode: 'annot-label-w-mode' }];
 const where = (page, ids) => page.evaluate((ids) => ids.map((id) => { const e = document.getElementById(id); const b = e?.getBoundingClientRect();
   return { id, found: !!e, vis: !!b && b.width > 0 && b.height > 0, rid: e?.closest('[data-rid]')?.dataset.rid || '', rest: !!e?.closest('.prop-std-rest'), val: e?.value }; }), ids);
 const ratio = (page) => page.evaluate(() => { const vis = (e) => { const b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.height > 0; };
@@ -21,7 +21,7 @@ for (const c of CASES) for (const on of [true, false]) test(`DIM ${on ? '켬' : 
   await resel();
   const w = await where(page, [...c.ids, ...(c.opt || [])]); const req = w.slice(0, c.ids.length), opt = w.slice(c.ids.length).filter((x) => x.found && x.vis);
   console.log(`[dim ${on ? '켬' : '끔'} ${c.n}] ${JSON.stringify(w)}`);
-  if (on) expect.soft([...req, ...opt].every((x) => x.found && x.vis && /^dimensions(-w)?$/.test(x.rid) && !x.rest), `★D1 켬 칸 = dimensions(-w) 줄 안·보임·rest 밖 ${JSON.stringify(w)}`).toBe(true);
+  if (on) expect.soft([...req, ...opt].every((x) => x.found && x.vis && (c.rid?.[x.id] ? x.rid === c.rid[x.id] : /^dimensions(-w)?$/.test(x.rid)) && !x.rest), `★D1 켬 칸 = dimensions(-w) 줄 안(60 모드 = 제 줄 stk-t-boxw-mode · f7 459a4ee6e)·보임·rest 밖 ${JSON.stringify(w)}`).toBe(true);
   else expect.soft(req.every((x) => x.found && x.vis), `★D3 끔 칸 보임 ${JSON.stringify(req)}`).toBe(true);
   if (c.mode) { const r0 = await ratio(page); const opts = await page.evaluate((m) => [...(document.getElementById(m)?.options || [])].map((o) => o.value), c.mode); const seen = [`처음 ${JSON.stringify(r0)}`];
     for (const v of opts) { await page.evaluate(([m, v]) => { const e = document.getElementById(m); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, [c.mode, v]); await resel(); seen.push(`${c.mode}=${v} ${JSON.stringify(await ratio(page))}`); }
