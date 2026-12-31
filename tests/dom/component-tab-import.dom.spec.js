@@ -85,7 +85,9 @@ const ADD = {
 /* 블럭마다 덧 상태(기본 '' 다음 차례로) · ADDX = 그 상태만 넣는 식 바꿈 */
 const GRID_ST = ['kid', 'div', 'img', 'gap', 'nest', 'rows2'];
 /* 37 인포 = 그리드 상태 + pill(글 줄 bg = 알약 · prop-grid.js:3942 Pill fill · Radius 는 bg 있을 때만) — 37 머리 Content › Selected Line·Divider·Image·Nested Lines·Pill */
-const SETUP = { '29': GRID_ST, '55': GRID_ST, '37': [...GRID_ST, 'pill'], '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'], '70': ['hid'], '71': ['hid'], '74': ['hid'] };
+const SETUP = { '29': GRID_ST, '55': GRID_ST, '37': [...GRID_ST, 'pill'], '32': ['line', 'pair', 'pie', 'pieSel', 'radial', 'shape'], '43': ['cell', 'imgCell'], '31': ['card'], '46': ['item', 'centerImg'], '42': ['cell'], '09': ['item'], '19': ['collab'], '70': ['hid'], '71': ['hid'], '74': ['hid'], '69': ['pen'], '30': ['cell'] };
+/* 승격 뒤 덧(지디 270101) — 69 pen = 펜 패스 노드 둘(prop-vector.js:44 hasPen ≥2 · 넣는 식 = 펜 확정 길 commitPenNodes · pen-tool.js:963) · 30 cell = 본문 첫 칸 고름(tblSelectRect · table-cell-select.js:74 → prop-table.js:324 칸 패널 = special:Cell)
+ * 29·55 Type(kind) 절 = 상태로 못 엶 — 앱 sec('kind', _grdIfgSectionHtml) 가 ifgPreset 없으면 빈 몸(prop-grid.js:3594) → 빈 절 거름(_panel-frame.js:68) · 다리 addSec 0 = 시험 못 함 표지 그대로(보고) */
 /* ⓥ 만 먼저 볼 상태 — 09 스타일 고름은 «고른 태그»에만 먹음(prop-label-group.js:222) = 사용자 길: 태그 누르고 고름 */
 const VFIRST = { '09': ['item'] };
 /* 손 단추가 있어야 반영되는 칸(값 = 만들기 매개 · 지디 261226 GO) — 사용자 길: 값 넣고 단추 누름 · actV 로 잼(새 모양 +1 · 꼴이 값을 따름 · 원 블럭 무변) */
@@ -115,6 +117,7 @@ const ADDX = {
   '32': { line: "addGraphBlock({chartType:'line'})", pair: "addGraphBlock({chartType:'bar-pair'})", pie: "addGraphBlock({chartType:'pie'})", pieSel: "addGraphBlock({chartType:'pie'})", radial: "addGraphBlock({chartType:'radial'})" },
   '43': { imgCell: "addComparisonBlock({cols:[{title:'A',rows:[{type:'image',text:''},'b']},{title:'B',rows:['x','y']}]})" },
   '31': { card: "addCanvasBlock({cardMode:'simple',gridCols:2,gridRows:1})" },
+  '69': { pen: "window.commitPenNodes([...document.querySelectorAll('.section-block')].pop(), [{x:20,y:20,type:'corner',hIn:null,hOut:null},{x:120,y:80,type:'corner',hIn:null,hOut:null}])" },
 };
 const statesOf = (nn) => ['', ...(SETUP[nn] || [])];
 
@@ -176,6 +179,7 @@ async function openBlock(page, nn, st = '') {
       else if (st === 'pieSel') pre = (x) => { x.classList.add('selected'); window.grbPieSelect(x, 0); };
       else if (st === 'shape') { const P = window.GRAPH_SHAPE.GRAPH_SHAPE_PRESETS; const f = Array.isArray(P) ? P[0] : Object.keys(P)[0]; b.dataset.barShape = typeof f === 'string' ? f : (f.value || f.id || f.key || f[0]); }
       else if (st === 'cell' && nn === '43' || st === 'imgCell') pre = (x) => { x.classList.add('selected'); window.cmpSetSelCells(x, [{ colIdx: 0, rowIdx: 0 }]); };
+      else if (st === 'cell' && nn === '30') pre = (x) => { x.classList.add('selected'); window.tblSelectRect(x, 0, 0, 0, 0); };   /* 30 본문 첫 칸 = 사용자 칸 누름(table-cell-select.js applyRect · 다시 엶마다 고름 · deselectAll 뒤) */
       else if (st === 'card') pre = (x) => { x.classList.add('selected'); window.cvbCardSelect(x, [0]); };
       else if (st === 'item' && nn === '46') pre = (x) => { x._rdlLastHit = 0; };
       else if (st === 'centerImg') clicks = ['#rdl-center-image'];
