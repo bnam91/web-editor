@@ -142,7 +142,7 @@ test('AN5 우측 패널에 글 입력칸이 없다 — 글은 캔버스 더블�
   const id = await makeAnnotation(page);
   const lr = await selectByLabel(page, id);
   expect(await page.evaluate(() => ({ ta: document.querySelectorAll('#panel-right #annot-text, #panel-right .prop-section[data-sec] textarea').length,
-    hint: (document.querySelector('#panel-right [data-mode="text"]')?.title || '').includes('더블클릭') })), '입력칸 0 · 안내 = 텍스트 단추 툴팁').toEqual({ ta: 0, hint: true });   // ★기대 바뀜(표준 Content · std128 W8 ccf1df96a — 옛 prop-hint «더블클릭» → «텍스트» 단추 title · 탑 워커 261127)
+    hint: document.querySelector('#panel-right [data-mode="text"]')?.title || '' })), '입력칸 0 · 안내 = 텍스트 단추 툴팁(켬 영어 글자째 · f8 가름 ② 261231 · 끔 = card-en-off-nb AN5-off)').toEqual({ ta: 0, hint: 'Text: double-click the label on the canvas to edit. Enter = new line · ⌘Enter or Esc = done' });   // ★기대 바뀜(표준 Content · std128 W8 ccf1df96a — 옛 prop-hint «더블클릭» → «텍스트» 단추 title · 탑 워커 261127)
   await page.mouse.dblclick(lr.cx, lr.cy);
   await expect.poll(() => page.evaluate((id) => { const l = document.querySelector(`[id="${id}"] .annot-label`); return l.getAttribute('contenteditable') === 'true' && document.activeElement === l; }, id),
     '더블클릭으로 라벨 편집에 들어갔다').toBe(true);
@@ -296,7 +296,7 @@ test('AN12(1017t1h4) 라벨 위치 절에 「한 번 더 누르면」 힌트가 
   await selectByLabel(page, id);
   const r = await page.evaluate(() => {
     const hints = [...document.querySelectorAll('#panel-right .prop-hint')];
-    return { hasDbl: (document.querySelector('#panel-right [data-mode="text"]')?.title || '').includes('더블클릭'),   // ★기대 바뀜(표준 Content · std128 W8 ccf1df96a — 옛 prop-hint «더블클릭» → «텍스트» 단추 title · 탑 워커 261127)
+    return { hasDbl: (document.querySelector('#panel-right [data-mode="text"]')?.title || '') === 'Text: double-click the label on the canvas to edit. Enter = new line · ⌘Enter or Esc = done',   // 켬 영어 글자째(f8 가름 ② 261231 · 끔 = card-en-off-nb AN12-off)   // ★기대 바뀜(표준 Content · std128 W8 ccf1df96a — 옛 prop-hint «더블클릭» → «텍스트» 단추 title · 탑 워커 261127)
       hasOld: hints.some(h => h.textContent.includes('한 번 더 누르면')) || (document.querySelector('#panel-right [data-mode="text"]')?.title || '').includes('한 번 더 누르면'),
       /* ★1020t2c3 — 현빈 2026-10-20 「프롭힌트 없애주기」로 지운 ★회전 손잡이 힌트. */
       hasRot: hints.some(h => h.textContent.includes('손잡이를 끌어 돌립니다')) };
