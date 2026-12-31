@@ -63,9 +63,9 @@ export function showQAProperties(block) {
     // 옛 「체크리스트 (전문)」·「피드백」·「QA Ticket」 → special(영어 제목 규칙 · 선언순 = Ticket 먼저) — B16: 티켓은 template 키 오용이라 걷음 · Templates = 표준 블록 템플릿 절(_panel-frame 이 붙임)
     sections: [
       sec('special', TICKET, { title: 'Ticket' }),
-      sec('special', itemsHtml, { title: 'Checklist' }),
+      sec('special', itemsHtml && window.dstdApply?.FAMILY?.card ? `<div id="qa-checklist">${itemsHtml}</div>` : itemsHtml, { title: 'Checklist' }),   // 켬만 감싸개 id(54 다리 열쇠 qa-checklist-ro · 끔 바이트 0)
       sec('special', feedback.trim() ? `
-      <p class="prop-value-text" style="white-space:normal; word-break:break-word;">${_esc(feedback)}</p>` : '', { title: 'Feedback' }),
+      <p class="prop-value-text"${window.dstdApply?.FAMILY?.card ? ' id="qa-feedback"' : ''} style="white-space:normal; word-break:break-word;">${_esc(feedback)}</p>` : '', { title: 'Feedback' }),
       sec('position', positionSectionHTML({ prefix: 'qa', flowAlign6: compTabInScope(block), posEl: posElOf(block) }).replace('<div class="prop-row" data-float-align-row=', '<div class="prop-row" id="qa-align-row" data-float-align-row='), { headTools: positionHeadToolsHTML({ prefix: 'qa', ialId: 'qa-float-toggle', ialOn: isFloat(posElOf(block)), rotCan: false }) }),   // 234 IAL — 표준 Position 절(dev 꼴) + IAL 단추
     ],
   });
