@@ -51,7 +51,7 @@ const BG_COMP = { 'special:Background': { 'ss-bgopa-num:0-0': 'ss-bgopa-num', 's
 const MODE_COMP = { 'ss-layout-mode:0-0': 'ss-layout-mode' }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — 28·39·48 새 문서 kind 에 ss-ratio 줄 없음 → 비율 사슬 = Design 그대로(rest) */
 const FRAME_COMP = { kind: MODE_COMP, ...BG_COMP };
 const BANNER_COMP = { kind: { ...MODE_COMP, 'ss-banner-preset:0-0': 'ss-banner-preset', 'ss-banner-swap-btn:0-0': 'ss-banner-swap-btn' }, ...BG_COMP }; /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — 48 새 문서 special:Banner 절 없음 */
-const BANNER_INNER_COMP = { kind: { 'ss-layout-mode:0-0': 'ss-layout-mode' }, 'special:Banner': { 'ss-banner-inner-x-slider:0-0': ['ss-banner-inner-x-slider', 'ss-banner-inner-x-num'] }, ...BG_COMP }; /* 승격 다리 덧(lost-frame 33fa53b2 · 미카사) — x:bannerFrame 되살린 kind ss-layout-mode · Background 셋(component-bannerFrame@dev46 · preset·swap = 바깥 틀만 prop-frame.js:590·:669 = 앱 없음) */ /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — x:bannerFrame 문서 = Banner 절 하나(kind·Background 절 없음) */
+const BANNER_INNER_COMP = { kind: { 'ss-layout-mode:0-0': 'ss-layout-mode' }, 'special:Banner': { 'ss-banner-inner-x-slider:0-0': 'ss-banner-inner-x-slider', 'ss-banner-inner-x-slider:0-1': 'ss-banner-inner-x-num' }, ...BG_COMP }; /* 승격 다리 덧(lost-frame 33fa53b2 · 미카사) — x:bannerFrame 되살린 kind ss-layout-mode · Background 셋(component-bannerFrame@dev46 · preset·swap = 바깥 틀만 prop-frame.js:590·:669 = 앱 없음) */ /* 승격 다리(promo-bridge-keys 488efc8c · 미카사) — x:bannerFrame 문서 = Banner 절 하나(kind·Background 절 없음) */
 const BANNER_INNER_WHY = '배너 고르기·좌우 바꾸기는 바깥 배너 틀에서 해요';
 const BANNER_OUTER_WHY = '안쪽 X 는 배너 안쪽 틀을 고르면 바꿔요';
 /* 지디 261227 — 비율 사슬 = Dimensions 끝(📌 Pin height · 글 Hug = srv) 과 다른 일 → Component 탭 kind 절로(28·38·39·48) · 노드째 옮김(id·배선 그대로 · 산 칸)
