@@ -487,9 +487,11 @@ test('D19 글 스티커 배경 − / ⌘Z / ＋ · 아이콘·형광펜·원 = �
   const errs = await bootApp(page);
   const mk = (shape, seed) => page.evaluate(async ([shape, seed]) => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addStickerBlock({ shape }); const b = [...document.querySelectorAll('.sticker-block')].pop(); if (seed) b.dataset.bgColor = seed; window.renderStickerBlock?.(b); window.selectBlock?.(b.id); window.showStickerProperties(b); window.clearHistory?.(); return b.id; }, [shape, seed]);
   const why = {};
+  const STK_EN = { icon: "Can't remove yet — the icon would disappear", highlight: "Can't remove yet — the highlight would disappear", highlightB: "Can't remove yet — the highlight would disappear", circle: "The fill is the sticker's shape — it can't be removed yet" };   // 원 = 모양 갈래(countShape 기본 = shape · isCountNone 아님 · prop-sticker.js:163)
   for (const [shape, p] of [['icon', 'stk-icon-fill'], ['highlight', 'stk-hl-fill'], ['highlightB', 'stk-hlb-fill'], ['circle', 'stk-bg-fill']]) {
     await mk(shape);
-    why[shape] = await page.evaluate((p) => { const r = document.getElementById(p + '-remove'); return r ? [r.getAttribute('aria-disabled'), /지금은 못 지워요$/.test(r.title)] : null; }, p);
+    /* ★켬 갈래(en-kr4 9b1ef64b6 · 지디 261231): sticker 깃발 켬 = 막힌 − 까닭 영어 — 기대 = 대성 WORDS-ctab-ANSWER-ds.md(31595655) :474 61 · :475 64 · :476 63 · :477 59·73 글자째 · 끔 = 옛 한글 끝말 자 그대로 */
+    why[shape] = await page.evaluate(([p, en]) => { const r = document.getElementById(p + '-remove'); return r ? [r.getAttribute('aria-disabled'), window.dstdApply?.FAMILY?.sticker ? r.title === en : /지금은 못 지워요$/.test(r.title)] : null; }, [p, STK_EN[shape]]);
   }
   expect(why, '★아이콘·형광펜·선 형광펜·원 = − 막힘 + 사실 까닭').toEqual({ icon: ['true', true], highlight: ['true', true], highlightB: ['true', true], circle: ['true', true] });
   const id = await mk('text', '#ff0000');
