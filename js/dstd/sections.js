@@ -1523,7 +1523,7 @@ export default {
  },
  "section-component-08@main": {
   "id": "section-component-08@main",
-  "saved": "2026-12-31T03:00:00.000Z",
+  "saved": "2026-12-31T17:41:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -1547,10 +1547,25 @@ export default {
     "val": {
      "0-0": "Body"
     }
+   },
+   {
+    "mol": "mol-num",
+    "label": "short",
+    "lab": "@lbl-tag-horizontal-padding",
+    "rid": "txt-label-padx-number",
+    "note": "#txt-label-padx-number · js/props/prop-text-template.js:208-209 · 06 과 같은 줄 · 글 종류 «Label» 일 때만 보임(prop-text-wireup-type.js:67) · 값 = 앱 기본 0 · 지디·f8 270101",
+    "val": {
+     "0-0": "ico:w|0"
+    },
+    "full": true
    }
   ],
-  "ids": "Component 절 · 블럭 08 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group\n@dev30(jihye-태양 261231 · 바탕 @main · 꼬리표 text-ctag 7ef3e1d3) · C1·C2 Text style 줄",
-  "dim": {}
+  "ids": "Component 절 · 블럭 08 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · txt-kind-group\n@dev30(jihye-태양 261231 · 바탕 @main · 꼬리표 text-ctag 7ef3e1d3) · C1·C2 Text style 줄\n@dev31(대성 270101 · 바탕 @dev30) · Tag horizontal padding 줄 덧 = 06 과 같은 줄 · 글 종류 «Label» 일 때만 서는 칸(#txt-label-padx-wrap · prop-text-wireup-type.js:66-67) → 평소 흐림",
+  "dim": {
+   "08": {
+    "txt-label-padx-number": "Only when Text style is Label"
+   }
+  }
  },
  "section-component-09@main": {
   "id": "section-component-09@main",
@@ -1795,7 +1810,7 @@ export default {
  },
  "section-component-11@main": {
   "id": "section-component-11@main",
-  "saved": "2026-12-31T15:00:00.000Z",
+  "saved": "2026-12-31T17:41:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -1819,6 +1834,17 @@ export default {
     "val": {
      "0-0": "—"
     }
+   },
+   {
+    "mol": "mol-num",
+    "label": "short",
+    "lab": "@lbl-tag-horizontal-padding",
+    "rid": "txt-label-padx-number",
+    "note": "#txt-label-padx-number · js/props/prop-text-template.js:208-209 · 06 과 같은 줄 · 글 종류 «Label» 일 때만 보임(prop-text-wireup-type.js:67) · 값 = 앱 기본 0 · 지디·f8 270101",
+    "val": {
+     "0-0": "ico:w|0"
+    },
+    "full": true
    },
    {
     "kind": "sec",
@@ -1902,8 +1928,12 @@ export default {
     "note": "#bubble-show-sender · js/props/prop-text-template.js:288 · 8910 11#7 check · A · C18 앱 켬 글 «Sender name»(prop-text-template.js:290)"
    }
   ],
-  "ids": "Component 절 · 블럭 11 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · prop-text-template · sec-bubble · bubble-style-select · bubble-tail-left · bubble-show-sender · bubble-tail-shape · bubble-tail-w-number · bubble-tail-arc-number\n@dev30(jihye-태양 261231 · 바탕 @main · 꼬리표 text-ctag 7ef3e1d3) · C1·C2 Text style 줄 · C2 값 · C3 말꼬리 글 단추 · C16 Add row · C18 이름\n@dev58(jihye-태양 261231 · 그림 맞댐 ③ · 바탕 9da3f26) · Width·Curvature 숫자 칸 앞 # 아이콘",
-  "dim": {}
+  "ids": "Component 절 · 블럭 11 · text · js/props/prop-text-template.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · prop-text-template · sec-bubble · bubble-style-select · bubble-tail-left · bubble-show-sender · bubble-tail-shape · bubble-tail-w-number · bubble-tail-arc-number\n@dev30(jihye-태양 261231 · 바탕 @main · 꼬리표 text-ctag 7ef3e1d3) · C1·C2 Text style 줄 · C2 값 · C3 말꼬리 글 단추 · C16 Add row · C18 이름\n@dev58(jihye-태양 261231 · 그림 맞댐 ③ · 바탕 9da3f26) · Width·Curvature 숫자 칸 앞 # 아이콘\n@dev59(대성 270101 · 바탕 @dev58) · Tag horizontal padding 줄 덧 = 06 과 같은 줄 · 글 종류 «Label» 일 때만 서는 칸(#txt-label-padx-wrap · prop-text-wireup-type.js:66-67) → 평소 흐림",
+  "dim": {
+   "11": {
+    "txt-label-padx-number": "Only when Text style is Label"
+   }
+  }
  },
  "section-component-12@main": {
   "id": "section-component-12@main",
