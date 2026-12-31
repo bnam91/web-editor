@@ -10,12 +10,17 @@
  * 앱 손 0 · 고정 대기 0(rAF · waitForFunction 만)
  */
 const { test, expect } = require('@playwright/test');
-const { bootApp } = require('./_root-harness.js');
+const fs = require('fs');
+const path = require('path');
+const { bootApp, ROOT } = require('./_root-harness.js');
+const offOverlay = () => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]);
 
 const raf = (p, n = 2) => p.evaluate((n) => new Promise((r) => { let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 const KIND_V = ['tb-h1', 'tb-h2', 'tb-h3', 'tb-body', 'tb-caption', 'tb-bullet', 'tb-label'];
 const KIND_T = ['H1', 'H2', 'H3', 'Body', 'Cap', 'Bullet', 'Label'];
-const LG_SEL = { value: 'Tags', dis: true, title: '태그 묶음은 글 블럭 종류로 바꿀 수 없어요', label: 'Text style' };   // 8910 09 kindRow 정답(드롭다운 꼴일 때만 잼)
+/* 까닭 title = 켬(앱 기본) 영어 글자째 · 끔 옛 한글 바이트(대성 shell-title-words-ds «〃 kind» · 태양 LG_NA 켬 영어 · s0pos 고침 261231 · 결과 본 뒤 · 지디 판 · 단언 뜻 무변) */
+const LG_NA_KIND = { on: "A tag group can't change to a text block type", off: '태그 묶음은 글 블럭 종류로 바꿀 수 없어요' };
+const LG_SEL = { value: 'Tags', dis: true, title: LG_NA_KIND.on, label: 'Text style' };   // 8910 09 kindRow 정답(드롭다운 꼴일 때만 잼)
 const CASES = [   // [이름, 넣는 식, 블럭 꼴, 묶음 id, 바라는 칩 글, 드롭다운 꼴 덧 기대]
   ['라벨 묶음 · 빨', 'addLabelGroupBlock()', '.label-group-block', 'lg-kind-group', [...KIND_T, 'Tags'], LG_SEL],
   ['글 H1 · 지킴', "addTextBlock('h1')", '.text-block', 'txt-kind-group', KIND_T],
@@ -23,9 +28,9 @@ const CASES = [   // [이름, 넣는 식, 블럭 꼴, 묶음 id, 바라는 칩 �
 ];
 
 /** 섹션 비우고 글 블럭 넣기 → 직접 눌러 고름 → Component 탭(golden-0915-text-f3 open() 꼴 · 폭 = 1440) */
-async function open(page, add, cls, gid) {
+async function open(page, add, cls, gid, { off = false } = {}) {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const errs = await bootApp(page);
+  const errs = off ? await bootApp(page, { overlay: offOverlay() }) : await bootApp(page);
   await page.evaluate(async ({ add, cls }) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const sec = await window.addSection(); window.deselectAll?.(); window.selectSection(sec);
@@ -90,3 +95,13 @@ for (const [name, add, cls, gid, want, selWant] of CASES) {
     expect.soft(errs, `화면 오류 0 ${errs.join(' | ')}`).toEqual([]);
   });
 }
+
+/* 끔 양성(s0pos 261231 · 지디 판) — 깃발 다 끔(overlay · 앱 파일 손 0) = 라벨 묶음 드롭다운 까닭 title 옛 한글 바이트 그대로 · 켬 영어 0 */
+test('#344 ★라벨 묶음 · 끔 — 드롭다운 까닭 title = 옛 한글 바이트', async ({ page }) => {
+  const errs = await open(page, 'addLabelGroupBlock()', '.label-group-block', 'lg-kind-group', { off: true });
+  expect(await page.evaluate(() => Object.values(window.dstdApply.FAMILY).every((v) => v === false)), '[전제] FAMILY 다 끔').toBe(true);
+  const m = await measure(page, 'lg-kind-group');
+  expect(m.form, `[전제] 드롭다운 꼴 ${JSON.stringify(m)}`).toBe('select');
+  expect({ value: m.selTxt, dis: m.dis, title: m.title, label: m.label }, `끔 드롭다운 = 값 Tags · 통째 흐림 · 까닭 title 옛 한글 글자째 · 라벨 Text style(eacb01124 끔 덤프 꼴) ${JSON.stringify(m)}`).toEqual({ ...LG_SEL, title: LG_NA_KIND.off });
+  expect(errs).toEqual([]);
+});

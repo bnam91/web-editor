@@ -145,7 +145,7 @@ test('219 콜라보 꺼짐 = 개수 칸 disabled + 까닭 title · 체크 켜면
   console.log('219 off', JSON.stringify(off));
   expect([off.on, off.collab], '전제: 콜라보 꺼짐(체크 끔 · collab 1)').toEqual([false, '1']);
   expect(off.dis, '★꺼짐 = 개수 칸 disabled').toBe(true);
-  expect(off.title, '★까닭 title «콜라보를 켜면…»').toMatch(/^콜라보를 켜면/);
+  expect(off.title, '★까닭 title = 켬 영어 글자째(f8 가름 261231 · 끔 옛 한글 = asset-en-off-nb 219-off)').toBe('Turn on Collab to edit');
   /* 켜기 = 체크 진짜 클릭(라벨 부품 · 사람 손) */
   /* 합본 20bd636af(366 C 차례 5): Collab = special:* = Component 절 → Design 보기에선 숨김(rect 0 → 누름 점 (8,0) topbar) · 그럴 때만 Component 탭을 진짜 클릭해 연다 */
   const hidden = () => page.evaluate(() => { const t = document.getElementById('asset-collab-toggle'), l = t && (t.closest('label') || t); return !l || !l.getClientRects().length || !l.getBoundingClientRect().height; });

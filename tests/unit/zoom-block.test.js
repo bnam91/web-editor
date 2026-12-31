@@ -771,7 +771,10 @@ test('ⓐ-A4-5 A4 는 «도형»일 뿐 — 실루엣·그림자가 rect 와 «�
 
 test('ⓑ-A4-6 [자리⑤] 프로퍼티 패널에 A4 버튼이 있다 — 없으면 사람이 못 고른다', () => {
   // ★기대 바뀜(115 · 시안 20) — 모양 단추 묶음 → «모양» 드롭다운(#zm-shape) · A4 = 그 option · 골라짐 = 다른 셋과 같은 관용구(selected)
-  assert.ok(/\['a4', 'A4 \(세로\)'\]/.test(SRC.prop), '#zm-shape 에 A4 항목이 없다');
+  const A4RE = /\['a4', (?:'A4 \(세로\)'|T\('A4 \(세로\)', '[^',]+'\))\]/;   // 재는 자리(결과 본 뒤 · 지디 판): 옛 글 · T('A4 (세로)', 빈 아닌 영어) 감쌈 두 꼴만 · 한글 무변
+  assert.ok(A4RE.test(SRC.prop), '#zm-shape 에 A4 항목이 없다');
+  for (const bad of ["['a4', T('A4 (새로)', 'A4 portrait')]", "['a4', T('A4 (세로)', '')]", "['a4', U('A4 (세로)', 'A4 portrait')]"])
+    assert.equal(A4RE.test(bad), false, `반례 받음: ${bad}`);
   assert.ok(/st\.shape === v \? ' selected' : ''/.test(SRC.prop), '모양 드롭다운의 selected 분기가 없다');
   // ⛔가로형은 «안 넣는다» — 시키지 않은 것을 넣지 않았나를 같이 잰다
   assert.equal(/'a4-landscape'|'a4l'/.test(SRC.prop), false, '가로형은 지시에 없다');

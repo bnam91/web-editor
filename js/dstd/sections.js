@@ -1671,7 +1671,7 @@ export default {
  },
  "section-component-28@main": {
   "id": "section-component-28@main",
-  "saved": "2026-12-28T15:36:04.594Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -1747,7 +1747,7 @@ export default {
  },
  "section-component-29@main": {
   "id": "section-component-29@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -2269,7 +2269,7 @@ export default {
  },
  "section-component-30@main": {
   "id": "section-component-30@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -2847,7 +2847,7 @@ export default {
  },
  "section-component-32@main": {
   "id": "section-component-32@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -3665,7 +3665,7 @@ export default {
  },
  "section-component-36@main": {
   "id": "section-component-36@main",
-  "saved": "2026-12-26T22:01:14.654Z",
+  "saved": "2026-12-29T13:22:53.589Z",
   "rows": [
    {
     "kind": "sec",
@@ -3684,10 +3684,10 @@ export default {
     "mol": "mol-check",
     "label": "none",
     "val": {
-     "0-0": "Show profile"
+     "0-0": "@lbl-profile-image"
     },
     "rid": "chb-show-profile",
-    "note": "#chb-show-profile · js/props/prop-chat.js:169 · 8910 36#0 checkRow · A"
+    "note": "#chb-show-profile · js/props/prop-chat.js:169 · 8910 36#0 checkRow · A · catfix: 글 = 앱 «Profile image»(prop-chat.js:169 · 지디 261229 챗 판 (바))"
    },
    {
     "mod": "mod-item-group",
@@ -3700,11 +3700,11 @@ export default {
     "mol": "mol-btn",
     "label": "none",
     "val": {
-     "0-0": "Add msg"
+     "0-0": "+ Add message"
     },
     "end": "end-slot-fill-head",
     "rid": "chb-add-msg",
-    "note": "#chb-add-msg · js/props/prop-chat.js:173 · 8910 36#5 secAdd · R"
+    "note": "#chb-add-msg · js/props/prop-chat.js:173 · 8910 36#5 secAdd · R · catfix: 글 = 앱 «+ Add message»(prop-chat.js:173 · 지디 261229)"
    },
    {
     "mol": "mol-check",
@@ -3714,42 +3714,9 @@ export default {
     },
     "rid": "chb-show-name",
     "note": "#chb-show-name · js/props/prop-chat.js:170 · 8910 36#21 checkRow · A"
-   },
-   {
-    "kind": "sec",
-    "title": "@lbl-chat",
-    "end": false,
-    "endPart": "",
-    "ends": [
-     "end-slot-fold"
-    ],
-    "fill": {},
-    "state": "special:Chat",
-    "rid": "sec-chat",
-    "note": "8910 CTGTB4 sec «special:Chat» · 블럭 36 · js/props/prop-chat.js"
-   },
-   {
-    "mol": "mol-color",
-    "label": "short",
-    "lab": "@lbl-left-text-color",
-    "val": {
-     "0-0": "000000 100"
-    },
-    "rid": "chb-color-left-color",
-    "note": "#chb-color-left-{color · js/props/prop-chat.js:213 · 8910 36#6 colorRow · A · 그 판 앱 자리 selection · 라벨 앱 화면 글 «@lbl-left-text-color»(지디 261225 ①)"
-   },
-   {
-    "mol": "mol-color",
-    "label": "short",
-    "lab": "@lbl-right-text-color",
-    "val": {
-     "0-0": "000000 100"
-    },
-    "rid": "chb-color-right-color",
-    "note": "#chb-color-right-{color · js/props/prop-chat.js:214 · 8910 36#15 colorRow · A · 그 판 앱 자리 selection · 라벨 앱 화면 글 «@lbl-right-text-color»(지디 261225 ①)"
    }
   ],
-  "ids": "Component 절 · 블럭 36 · card · js/props/prop-chat.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · chb-show-profile · chb-prop-item · chb-add-msg · chb-show-name · sec-chat · chb-color-left-color · chb-color-right-color\n뺀 줄 = chb-align-btn(항목 덩이 안 · 덩이째 옮김) · chb-stars-toggle(항목 덩이 안 · 덩이째 옮김) · chb-text-input(항목 덩이 안 · 덩이째 옮김) · chb-profile-thumb(항목 덩이 안 · 덩이째 옮김) · chb-profile-name-input(항목 덩이 안 · 덩이째 옮김) · chb-hide-profile(항목 덩이 안 · 덩이째 옮김) · chb-stars-num(항목 덩이 안 · 덩이째 옮김) · chb-lines-hint(항목 덩이 안 · 덩이째 옮김)",
+  "ids": "Component 절 · 블럭 36 · card · js/props/prop-chat.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · chb-show-profile · chb-prop-item · chb-add-msg · chb-show-name\n뺀 줄 = chb-align-btn(항목 덩이 안 · 덩이째 옮김) · chb-stars-toggle(항목 덩이 안 · 덩이째 옮김) · chb-text-input(항목 덩이 안 · 덩이째 옮김) · chb-profile-thumb(항목 덩이 안 · 덩이째 옮김) · chb-profile-name-input(항목 덩이 안 · 덩이째 옮김) · chb-hide-profile(항목 덩이 안 · 덩이째 옮김) · chb-stars-num(항목 덩이 안 · 덩이째 옮김) · chb-lines-hint(항목 덩이 안 · 덩이째 옮김) · chb-color-left-color(Design selection 절로 옮김(지디 261229 ⑨⑩⑪)) · chb-color-right-color(Design selection 절로 옮김(지디 261229 ⑨⑩⑪))",
   "dropped": [
    {
     "rid": "chb-align-btn",
@@ -3798,12 +3765,24 @@ export default {
     "id": "chb-lines-hint",
     "st": "A",
     "why": "항목 덩이 안 · 덩이째 옮김"
+   },
+   {
+    "rid": "chb-color-left-color",
+    "id": "chb-color-left-{color",
+    "st": "A",
+    "why": "Design selection 절로 옮김(지디 261229 ⑨⑩⑪)"
+   },
+   {
+    "rid": "chb-color-right-color",
+    "id": "chb-color-right-{color",
+    "st": "A",
+    "why": "Design selection 절로 옮김(지디 261229 ⑨⑩⑪)"
    }
   ]
  },
  "section-component-37@main": {
   "id": "section-component-37@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-29T15:55:12.241Z",
   "rows": [
    {
     "kind": "sec",
@@ -3886,9 +3865,9 @@ export default {
    {
     "mol": "mol-seg3",
     "label": "short",
-    "lab": "Nest valign",
+    "lab": "@lbl-column-vertical-align",
     "rid": "grd-nest-valign-group",
-    "note": "#grd-nest-valign-group · js/props/prop-grid.js:1646 · 8910 37#4 alignBtn · A · 그 판 앱 자리 content"
+    "note": "#grd-nest-valign-group · js/props/prop-grid.js:1646 · 8910 37#4 alignBtn · A · 그 판 앱 자리 content · 라벨 앱 화면 글 «Column vertical align»(지디 261225 ①)"
    },
    {
     "sub": true,
@@ -4775,6 +4754,124 @@ export default {
   ],
   "ids": "Component 절 · 블럭 39 · frame · js/props/prop-frame-buzz.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-buzz · ss-layout-mode · bzf-n-minus · bzf-layout · bzf-spread-number · bzf-overlap · sec-type · bzf-style · sec-card · bzf-bg · bzf-scale-number · bzf-width-number · sec-motion · bzf-reroll · bzf-seed · bzf-offset-number · bzf-gap-number · bzf-angle-number · bzf-range-number · bzf-dir · bzf-depth · sec-profile · bzf-pf-on · bzf-pf-img · bzf-pf-emoji · bzf-pf-side · bzf-pfsize-slider · bzf-pfgap-slider · bzf-pf-overlay · ss-ratio"
  },
+ "section-component-40@main": {
+  "id": "section-component-40@main",
+  "saved": "2026-12-29T15:59:54.628Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 40 · js/props/prop-coupon.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-preset",
+    "rid": "cpn-preset",
+    "note": "#prop-align-btn · js/props/_coin-look.js:56 · 8910 40#0 kindRow · A · catfix: 칩 다섯 → 고르개 + 끝 칸 ↺ 다시 입힘 #cpn-preset-reapply(CTGTB4 40#0 · 지디 261230 G1 판 ①) · 라벨 앱 화면 글 «Preset»(지디 261225 ①)",
+    "end": "end-slot-reset"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "content",
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 40 · js/props/prop-coupon.js"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "Click text on the canvas to open its field."
+    },
+    "rid": "cpn-slot-hint",
+    "note": "#prop-hint · js/props/prop-coupon.js:192 · 8910 40#11 readout · A · catfix: 안내 한 덩이(#cpn-slot-hint · 스텁 자리 없음 글도 이 안 · 40#11·#12)"
+   },
+   {
+    "mod": "mod-item-group",
+    "label": "none",
+    "state": 3,
+    "rid": "cpn-slot-list",
+    "note": "#data-cpn-on · js/props/prop-coupon.js:273 · 8910 40#1 itemGroup · N · catfix: 칸 다섯 줄 + 열린 칸 몸 한 덩이(#cpn-slot-list) · 열린 칸 = 누른 줄 바로 아래(지디 261230 G1 판 ③)"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-coupon",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "special:Coupon",
+    "rid": "sec-coupon",
+    "note": "8910 CTGTB4 sec «special:Coupon» · 블럭 40 · js/props/prop-coupon.js"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-stub-color",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "cpn-stub-color",
+    "note": "#cpn-stub-{color · js/props/_section-spec.js:139 · 8910 40#3 colorRow · A · 라벨 앱 화면 글 «Stub color»(지디 261225 ①)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 40 · card · js/props/prop-coupon.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · prop-align-btn · sec-content · prop-hint · data-cpn-on · sec-coupon · cpn-stub-color\n뺀 줄 = cpn-slot-text(항목 덩이 안 · 덩이째 옮김) · prop-value-text(항목 덩이 안 · 덩이째 옮김) · prop-hint-2(안내 한 덩이(#cpn-slot-hint) 안 · 자리 없을 때만 보이는 글) · cpn-slot-size-slider(항목 덩이 안 · 덩이째 옮김) · cpn-slot-weight(항목 덩이 안 · 덩이째 옮김) · cpn-slotcol-color(항목 덩이 안 · 덩이째 옮김)",
+  "dropped": [
+   {
+    "rid": "cpn-slot-text",
+    "id": "cpn-slot-text",
+    "st": "A",
+    "why": "항목 덩이 안 · 덩이째 옮김"
+   },
+   {
+    "rid": "prop-value-text",
+    "id": "prop-value-text",
+    "st": "A",
+    "why": "항목 덩이 안 · 덩이째 옮김"
+   },
+   {
+    "rid": "prop-hint-2",
+    "id": "prop-hint",
+    "st": "A",
+    "why": "안내 한 덩이(#cpn-slot-hint) 안 · 자리 없을 때만 보이는 글"
+   },
+   {
+    "rid": "cpn-slot-size-slider",
+    "id": "cpn-slot-size-slider",
+    "st": "A",
+    "why": "항목 덩이 안 · 덩이째 옮김"
+   },
+   {
+    "rid": "cpn-slot-weight",
+    "id": "cpn-slot-weight",
+    "st": "A",
+    "why": "항목 덩이 안 · 덩이째 옮김"
+   },
+   {
+    "rid": "cpn-slotcol-color",
+    "id": "cpn-slotcol-{color",
+    "st": "A",
+    "why": "항목 덩이 안 · 덩이째 옮김"
+   }
+  ]
+ },
  "section-component-41@main": {
   "id": "section-component-41@main",
   "saved": "2026-12-28T08:38:13.667Z",
@@ -5043,7 +5140,7 @@ export default {
  },
  "section-component-43@main": {
   "id": "section-component-43@main",
-  "saved": "2026-12-28T15:24:35.167Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -5091,6 +5188,16 @@ export default {
     },
     "rid": "cmp-rfont-size-number",
     "note": "#cmp-rfont-size-number · js/props/prop-comparison.js:301 · 8910 43#8 slotNumber · A · 그 판 앱 자리 content(끝) · 라벨 앱 화면 글 «Content text size»(지디 261225 ①)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "short",
+    "lab": "@lbl-row-height",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "cmp-rowh-num",
+    "note": "#cmp-rowh-num · js/props/prop-comparison.js:218 · 행 = 부품 → Design Layout 에서 옮김(지디 261229 ⑩ · 13590) · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    },
    {
     "mol": "mol-select",
@@ -5199,6 +5306,16 @@ export default {
     "note": "#cmp-scale-num · js/props/prop-comparison.js:230 · 8910 43#14 slotNumber · A · 라벨 앱 화면 글 «Highlight scale»(지디 261225 ①)"
    },
    {
+    "mol": "mol-num",
+    "label": "short",
+    "lab": "@lbl-overlap",
+    "val": {
+     "0-0": "0"
+    },
+    "rid": "cmp-ovl-num",
+    "note": "#cmp-ovl-num · js/props/prop-comparison.js:218 · 칼럼 겹침 = 부품 → Design Layout 에서 옮김(지디 261229 ⑩ · 13590) · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
+   },
+   {
     "kind": "sec",
     "title": "@lbl-fill",
     "end": false,
@@ -5222,7 +5339,7 @@ export default {
     "note": "#cmp-imgbg-color · #cmp-imgbg-color-clear(형제 aux · prop-comparison.js:190) · js/props/prop-comparison.js:190 · 다리 card.js fill.comp(덩이 통째) · D · 8910 표에 없음 · 잃음 0(지디 261226 ④⑤)"
    }
   ],
-  "ids": "Component 절 · 블럭 43 · card · js/props/prop-comparison.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · cmp-col-add · prop-cell-card · cmp-img-pick-btn · cmp-rfont-size-number · cmp-img-fit-group · cmp-img-scale-num · sec-column-colors · cmp-c0 · sec-cell · cmp-cell-section · cmp-cell-cap · sec-featured · cmp-feat-group · cmp-scale-num · line-host · sec-d-special-fill · cmp-imgbg-color\n뺀 줄 = cmp-row-type(항목 덩이 안 · 덩이째 옮김) · cmp-row-h(항목 덩이 안 · 덩이째 옮김) · cmp-row-del(항목 덩이 안 · 덩이째 옮김) · cmp-row-img(항목 덩이 안 · 덩이째 옮김) · cmp-row-add(항목 덩이 안 · 덩이째 옮김) · cmp-row-fit(항목 덩이 안 · 덩이째 옮김) · cmp-c0-2(항목 덩이 안 · 덩이째 옮김) · cmp-hd-color-clear(항목 덩이 안 · 덩이째 옮김) · cmp-c0-3(항목 덩이 안 · 덩이째 옮김) · cmp-c0-4(항목 덩이 안 · 덩이째 옮김) · cmp-c0-5(항목 덩이 안 · 덩이째 옮김) · cmp-c1(항목 덩이 안 · 덩이째 옮김) · cmp-c1-2(항목 덩이 안 · 덩이째 옮김) · cmp-c1-3(항목 덩이 안 · 덩이째 옮김) · cmp-c1-4(항목 덩이 안 · 덩이째 옮김)",
+  "ids": "Component 절 · 블럭 43 · card · js/props/prop-comparison.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · cmp-col-add · prop-cell-card · cmp-img-pick-btn · cmp-rfont-size-number · cmp-img-fit-group · cmp-img-scale-num · sec-column-colors · cmp-c0 · sec-cell · cmp-cell-section · cmp-cell-cap · sec-featured · cmp-feat-group · cmp-scale-num · line-host · cmp-rowh-num · cmp-ovl-num · sec-d-special-fill · cmp-imgbg-color\n뺀 줄 = cmp-row-type(항목 덩이 안 · 덩이째 옮김) · cmp-row-h(항목 덩이 안 · 덩이째 옮김) · cmp-row-del(항목 덩이 안 · 덩이째 옮김) · cmp-row-img(항목 덩이 안 · 덩이째 옮김) · cmp-row-add(항목 덩이 안 · 덩이째 옮김) · cmp-row-fit(항목 덩이 안 · 덩이째 옮김) · cmp-c0-2(항목 덩이 안 · 덩이째 옮김) · cmp-hd-color-clear(항목 덩이 안 · 덩이째 옮김) · cmp-c0-3(항목 덩이 안 · 덩이째 옮김) · cmp-c0-4(항목 덩이 안 · 덩이째 옮김) · cmp-c0-5(항목 덩이 안 · 덩이째 옮김) · cmp-c1(항목 덩이 안 · 덩이째 옮김) · cmp-c1-2(항목 덩이 안 · 덩이째 옮김) · cmp-c1-3(항목 덩이 안 · 덩이째 옮김) · cmp-c1-4(항목 덩이 안 · 덩이째 옮김)",
   "dropped": [
    {
     "rid": "cmp-row-type",
@@ -5721,7 +5838,7 @@ export default {
  },
  "section-component-47@main": {
   "id": "section-component-47@main",
-  "saved": "2026-12-26T06:27:19.737Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -5863,7 +5980,7 @@ export default {
  },
  "section-component-48@main": {
   "id": "section-component-48@main",
-  "saved": "2026-12-28T15:36:04.594Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -5977,6 +6094,94 @@ export default {
   ],
   "ids": "Component 절 · 블럭 48 · frame · js/props/prop-frame.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-banner · ss-layout-mode · ss-banner-swap-btn · ss-banner-inner-x-slider · sec-type · ss-banner-preset · sec-fill · ss-bgopa-num · ss-bg-size · ss-bg-pos-btn · ss-ratio"
  },
+ "section-component-49@main": {
+  "id": "section-component-49@main",
+  "saved": "2026-12-29T15:55:12.241Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 49 · js/props/prop-infocard.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-variant",
+    "rid": "ifc-variant",
+    "note": "#ifc-variant · js/props/prop-infocard.js:58 · 8910 49#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "content",
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 49 · js/props/prop-infocard.js"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-label",
+    "rid": "ifc-field-label",
+    "note": "#ifc-field · js/props/prop-infocard.js:63 · 8910 49#1 textField · A · catfix: 49#1 textField ×n = 칸마다 한 줄 · 첫 칸 · prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"label\"]"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-value",
+    "rid": "ifc-field-value",
+    "note": "#ifc-field-value · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"value\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-unit",
+    "rid": "ifc-field-unit",
+    "note": "#ifc-field-unit · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"unit\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-footnote",
+    "rid": "ifc-field-caption",
+    "note": "#ifc-field-caption · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"caption\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 49 · card · js/props/prop-infocard.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · ifc-variant · sec-content · ifc-field · ifc-field-value · ifc-field-unit · ifc-field-caption\n뺀 줄 = ifc-accent-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)) · ifc-text-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)) · ifc-sub-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②))",
+  "dropped": [
+   {
+    "rid": "ifc-accent-color",
+    "id": "ifc-accent-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   },
+   {
+    "rid": "ifc-text-color",
+    "id": "ifc-text-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   },
+   {
+    "rid": "ifc-sub-color",
+    "id": "ifc-sub-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   }
+  ]
+ },
  "section-component-50@main": {
   "id": "section-component-50@main",
   "saved": "2026-12-28T08:38:13.667Z",
@@ -6003,6 +6208,284 @@ export default {
    }
   ],
   "ids": "Component 절 · 블럭 50 · card · js/props/prop-innercard.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-content · icd-line-input"
+ },
+ "section-component-51@main": {
+  "id": "section-component-51@main",
+  "saved": "2026-12-29T15:55:12.241Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 51 · js/props/prop-infocard.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-variant",
+    "rid": "ifc-variant",
+    "note": "#ifc-variant · js/props/prop-infocard.js:58 · 8910 51#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "content",
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 51 · js/props/prop-infocard.js"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-label",
+    "rid": "ifc-field-label",
+    "note": "#ifc-field · js/props/prop-infocard.js:63 · 8910 51#1 textField · A · catfix: 49#1 textField ×n = 칸마다 한 줄 · 첫 칸 · prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"label\"]"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-original-price",
+    "rid": "ifc-field-originalprice",
+    "note": "#ifc-field-originalprice · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"originalPrice\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-sale-price",
+    "rid": "ifc-field-price",
+    "note": "#ifc-field-price · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"price\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-currency",
+    "rid": "ifc-field-currency",
+    "note": "#ifc-field-currency · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"currency\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-discount",
+    "rid": "ifc-field-discountpct",
+    "note": "#ifc-field-discountpct · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"discountPct\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-badges",
+    "rid": "ifc-field-extrastext",
+    "note": "#ifc-field-extrastext · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"extrasText\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 51 · card · js/props/prop-infocard.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · ifc-variant · sec-content · ifc-field · ifc-field-originalprice · ifc-field-price · ifc-field-currency · ifc-field-discountpct · ifc-field-extrastext\n뺀 줄 = ifc-accent-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)) · ifc-text-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)) · ifc-sub-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②))",
+  "dropped": [
+   {
+    "rid": "ifc-accent-color",
+    "id": "ifc-accent-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   },
+   {
+    "rid": "ifc-text-color",
+    "id": "ifc-text-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   },
+   {
+    "rid": "ifc-sub-color",
+    "id": "ifc-sub-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   }
+  ]
+ },
+ "section-component-52@main": {
+  "id": "section-component-52@main",
+  "saved": "2026-12-29T15:55:12.241Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 52 · js/props/prop-infocard.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-variant",
+    "rid": "ifc-variant",
+    "note": "#ifc-variant · js/props/prop-infocard.js:58 · 8910 52#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "content",
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 52 · js/props/prop-infocard.js"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-rating",
+    "rid": "ifc-field-stars",
+    "note": "#ifc-field · js/props/prop-infocard.js:63 · 8910 52#1 textField · A · catfix: 49#1 textField ×n = 칸마다 한 줄 · 첫 칸 · prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"stars\"]"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-author",
+    "rid": "ifc-field-author",
+    "note": "#ifc-field-author · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"author\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-area",
+    "label": "short",
+    "lab": "@lbl-body",
+    "rid": "ifc-field-body",
+    "note": "#ifc-field-body · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"body\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-date",
+    "rid": "ifc-field-date",
+    "note": "#ifc-field-date · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"date\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 52 · card · js/props/prop-infocard.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · ifc-variant · sec-content · ifc-field · ifc-field-author · ifc-field-body · ifc-field-date\n뺀 줄 = ifc-accent-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)) · ifc-text-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)) · ifc-sub-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②))",
+  "dropped": [
+   {
+    "rid": "ifc-accent-color",
+    "id": "ifc-accent-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   },
+   {
+    "rid": "ifc-text-color",
+    "id": "ifc-text-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   },
+   {
+    "rid": "ifc-sub-color",
+    "id": "ifc-sub-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   }
+  ]
+ },
+ "section-component-53@main": {
+  "id": "section-component-53@main",
+  "saved": "2026-12-29T15:55:12.241Z",
+  "rows": [
+   {
+    "kind": "sec",
+    "title": "@lbl-type",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "kind",
+    "rid": "sec-type",
+    "note": "8910 CTGTB4 sec «kind» · 블럭 53 · js/props/prop-infocard.js"
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-variant",
+    "rid": "ifc-variant",
+    "note": "#ifc-variant · js/props/prop-infocard.js:58 · 8910 53#0 kindRow · A"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-content",
+    "end": false,
+    "endPart": "",
+    "ends": [
+     "end-slot-fold"
+    ],
+    "fill": {},
+    "state": "content",
+    "rid": "sec-content",
+    "note": "8910 CTGTB4 sec «content» · 블럭 53 · js/props/prop-infocard.js"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-label",
+    "rid": "ifc-field-label",
+    "note": "#ifc-field · js/props/prop-infocard.js:63 · 8910 53#1 textField · A · catfix: 49#1 textField ×n = 칸마다 한 줄 · 첫 칸 · prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"label\"]"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-value",
+    "rid": "ifc-field-value",
+    "note": "#ifc-field-value · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"value\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-unit",
+    "rid": "ifc-field-unit",
+    "note": "#ifc-field-unit · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"unit\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   },
+   {
+    "mol": "mol-text",
+    "label": "short",
+    "lab": "@lbl-footnote",
+    "rid": "ifc-field-caption",
+    "note": "#ifc-field-caption · js/props/prop-infocard.js:21 _FIELDS · id 없음 → 다리 .ifc-field[data-key=\"caption\"] · D · 8910 표에 없음 · 잃음 0(49#1 textField ×n 을 칸마다 나눔 · 지디 261230)"
+   }
+  ],
+  "ids": "Component 절 · 블럭 53 · card · js/props/prop-infocard.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · ifc-variant · sec-content · ifc-field · ifc-field-value · ifc-field-unit · ifc-field-caption\n뺀 줄 = ifc-accent-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)) · ifc-text-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)) · ifc-sub-color(Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②))",
+  "dropped": [
+   {
+    "rid": "ifc-accent-color",
+    "id": "ifc-accent-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   },
+   {
+    "rid": "ifc-text-color",
+    "id": "ifc-text-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   },
+   {
+    "rid": "ifc-sub-color",
+    "id": "ifc-sub-{color",
+    "st": "A",
+    "why": "Design selection 절(현빈 판정 1 261223 · 지디 261230 G1 판 ②)"
+   }
+  ]
  },
  "section-component-54@main": {
   "id": "section-component-54@main",
@@ -6053,7 +6536,7 @@ export default {
  },
  "section-component-55@main": {
   "id": "section-component-55@main",
-  "saved": "2026-12-28T08:38:13.667Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -6964,7 +7447,7 @@ export default {
    {
     "mol": "mol-num",
     "label": "short",
-    "lab": "무늬번호",
+    "lab": "@lbl-pattern",
     "val": {
      "0-0": "0"
     },
@@ -6981,7 +7464,7 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "앞면 색",
+    "lab": "@lbl-face-color",
     "val": {
      "0-0": "000000 100"
     },
@@ -6991,7 +7474,7 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "옆면 색",
+    "lab": "@lbl-side-color",
     "val": {
      "0-0": "000000 100"
     },
@@ -7001,7 +7484,7 @@ export default {
    {
     "mol": "mol-text",
     "label": "short",
-    "lab": "각인",
+    "lab": "@lbl-engraving",
     "rid": "stk-coin-glyph",
     "note": "#stk-coin-glyph · js/props/_coin-look.js:66 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
@@ -7226,28 +7709,28 @@ export default {
    {
     "mol": "mol-seg4",
     "label": "short",
-    "lab": "종류",
+    "lab": "@lbl-type",
     "rid": "stk-arrow-kind",
     "note": "#stk-arrow-kind · js/props/prop-sticker-arrow.js:61 · straight·curve·elbow·hand · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-seg3",
     "label": "short",
-    "lab": "머리",
+    "lab": "@lbl-head",
     "rid": "stk-arrow-head",
     "note": "#stk-arrow-head · js/props/prop-sticker-arrow.js:64 · end·both·none · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-seg2",
     "label": "short",
-    "lab": "머리 꼴",
+    "lab": "@lbl-head-shape",
     "rid": "stk-arrow-tip",
     "note": "#stk-arrow-tip · js/props/prop-sticker-arrow.js:67 · fill·open · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
    {
     "mol": "mol-slider",
     "label": "short",
-    "lab": "휨",
+    "lab": "@lbl-bend",
     "rid": "stk-arrow-bend",
     "note": "#stk-arrow-bend · js/props/prop-sticker-arrow.js:70~71(+ #stk-arrow-bend-num) · curve 만 · D · 8910 표에 없음 · 잃음 0(U403 D4 · 문서 짝 없음 · 앱 6ffa1c85c 실측)"
    },
@@ -7295,7 +7778,7 @@ export default {
  },
  "section-component-67@main": {
   "id": "section-component-67@main",
-  "saved": "2026-12-26T23:43:18.580Z",
+  "saved": "2026-12-29T13:17:01.641Z",
   "rows": [
    {
     "kind": "sec",
@@ -7316,43 +7799,21 @@ export default {
     "lab": "@lbl-style",
     "rid": "grad-style",
     "note": "#grad-style · js/props/prop-gradient.js:75 · 8910 67#0 kindRow · A"
-   },
-   {
-    "mol": "mol-hint",
-    "label": "none",
-    "val": {
-     "0-0": "@lbl-ratio"
-    },
-    "end": "end-slot-chain",
-    "rid": "grad-ratio",
-    "note": "#grad-ratio · js/props/prop-gradient.js:423 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
-   },
-   {
-    "kind": "sec",
-    "title": "@lbl-gradient",
-    "end": false,
-    "endPart": "",
-    "ends": [
-     "end-slot-fold"
-    ],
-    "fill": {},
-    "state": "special:Gradient",
-    "rid": "sec-gradient",
-    "note": "8910 CTGTB4 sec «special:Gradient» · 블럭 67 · js/props/prop-gradient.js"
-   },
-   {
-    "mol": "mol-select",
-    "label": "short",
-    "lab": "@lbl-direction",
-    "rid": "grad-direction",
-    "note": "#grad-direction · js/props/prop-gradient.js:82 · 8910 67#1 dropdown · A · 그 판 앱 자리 kind"
    }
   ],
-  "ids": "Component 절 · 블럭 67 · asset · js/props/prop-gradient.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grad-style · sec-gradient · grad-direction · grad-ratio"
+  "ids": "Component 절 · 블럭 67 · asset · js/props/prop-gradient.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · grad-style\n뺀 줄 = grad-direction(Design fill 절로 옮김(지디 261229 ⑨⑩⑪))",
+  "dropped": [
+   {
+    "rid": "grad-direction",
+    "id": "grad-direction",
+    "st": "A",
+    "why": "Design fill 절로 옮김(지디 261229 ⑨⑩⑪)"
+   }
+  ]
  },
  "section-component-68@main": {
   "id": "section-component-68@main",
-  "saved": "2026-12-26T18:45:05.931Z",
+  "saved": "2026-12-29T15:55:12.241Z",
   "rows": [
    {
     "kind": "sec",
@@ -7407,10 +7868,10 @@ export default {
     "mol": "mol-hint",
     "label": "none",
     "val": {
-     "0-0": "Img drop"
+     "0-0": "Drop image here"
     },
     "rid": "zm-img-drop",
-    "note": "#zm-img-drop · js/props/prop-zoom.js:125 · 8910 68#2 exception · K · keepOld(옛 몸 그대로)"
+    "note": "#zm-img-drop · js/props/prop-zoom.js:125 · 8910 68#2 exception · K · keepOld(옛 몸 그대로) · catfix: 글 = CTGTB4 68#2(지디 261230)"
    },
    {
     "kind": "sec",
@@ -7429,11 +7890,10 @@ export default {
     "mol": "mol-btn",
     "label": "none",
     "val": {
-     "0-0": "Ab reset"
+     "0-0": "Reset handles"
     },
-    "end": "end-slot-reset",
     "rid": "zm-ab-reset",
-    "note": "#zm-ab-reset · js/props/prop-zoom.js:252 · 8910 68#3 rowReset · R · 그 판 앱 자리 special:Handles"
+    "note": "#zm-ab-reset · js/props/prop-zoom.js:252 · 8910 68#3 rowReset · R · 그 판 앱 자리 special:Handles · catfix: 글 단추 그대로(끝 칸 0) · 글 = CTGTB4 68#3(지디 261230)"
    }
   ],
   "ids": "Component 절 · 블럭 68 · frame · js/props/prop-zoom.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · zm-shape · sec-content · zm-img-btn · zm-img-drop · sec-zoom · zm-ab-reset · zm-tx-on"
@@ -7500,7 +7960,7 @@ export default {
  },
  "section-component-70@main": {
   "id": "section-component-70@main",
-  "saved": "2026-12-26T04:57:54.089Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -7529,7 +7989,7 @@ export default {
  },
  "section-component-71@main": {
   "id": "section-component-71@main",
-  "saved": "2026-12-26T04:57:54.089Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -7693,7 +8153,7 @@ export default {
  },
  "section-component-74@main": {
   "id": "section-component-74@main",
-  "saved": "2026-12-26T04:57:54.089Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -7884,7 +8344,7 @@ export default {
  },
  "section-component-ng@main": {
   "id": "section-component-ng@main",
-  "saved": "2026-12-28T15:36:04.594Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -8192,7 +8652,7 @@ export default {
  },
  "section-component-ngc@main": {
   "id": "section-component-ngc@main",
-  "saved": "2026-12-28T15:36:04.594Z",
+  "saved": "2026-12-29T13:54:30.011Z",
   "rows": [
    {
     "kind": "sec",
@@ -8348,6 +8808,18 @@ export default {
     "note": "not 32·38·41·50·57·58·68(지디 261227 B34 A1 (가) · 그 앱엔 효과 목록 없음 = 막힌 ＋ 머리뿐 fxAddOffHTML · 그림자는 shadow-preset 줄)"
    },
    {
+    "mol": "mol-fxrow",
+    "label": "none",
+    "val": {
+     "0-1": "@lbl-zoom-effect"
+    },
+    "rid": "zm-fx-zoom",
+    "only": [
+     "68"
+    ],
+    "note": "#zm-fx-zoom 덩이째(⚙ 접기 + 몸 Spread·Color·Max opacity·Curve · 접기가 몸을 여닫아 줄로 안 뗌) · js/props/prop-zoom.js(지디 261230 G1)"
+   },
+   {
     "mol": "mol-seg1",
     "label": "none",
     "val": {
@@ -8402,7 +8874,7 @@ export default {
     ]
    }
   ],
-  "ids": "8910 Effects v1.13 꼴(#15 · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Effects» · 끝=end-slot-fold@main(머리 ＋ 없음 = effects_v1.5 뒤)\n모듈 mod-effects@main · 라벨 없음\n프리셋(판정 4 (가) · 261223) = mod-effects Drop shadow 카드 «@lbl-preset» 줄(mol-seg1 · rid shadow-preset) None·Soft·Strong · 값 표 X·Y·블러·퍼짐·불투명도 = None 없음 · Soft 0·20·60·0·25% · Strong 0·30·80·0·55%(모달·목업·줌) · 이너카드 Soft 0·4·16·0·8% Strong 0·8·32·0·18% · 인증서 Soft 0·6·18·0·18% Strong 0·14·32·0·32%\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · effects\nonly 줄(U403 D3 · 지디 판 1 · 블럭 하나 칸) = crt-fx-target · crt-fx-tf · crt-fx-rot · crt-fx-tilt[41] · mdl-fx-deco · mdl-deco-tail · mdl-deco-tape[38]"
+  "ids": "8910 Effects v1.13 꼴(#15 · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Effects» · 끝=end-slot-fold@main(머리 ＋ 없음 = effects_v1.5 뒤)\n모듈 mod-effects@main · 라벨 없음\n프리셋(판정 4 (가) · 261223) = mod-effects Drop shadow 카드 «@lbl-preset» 줄(mol-seg1 · rid shadow-preset) None·Soft·Strong · 값 표 X·Y·블러·퍼짐·불투명도 = None 없음 · Soft 0·20·60·0·25% · Strong 0·30·80·0·55%(모달·목업·줌) · 이너카드 Soft 0·4·16·0·8% Strong 0·8·32·0·18% · 인증서 Soft 0·6·18·0·18% Strong 0·14·32·0·32%\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · effects\nonly 줄(U403 D3 · 지디 판 1 · 블럭 하나 칸) = crt-fx-target · crt-fx-tf · crt-fx-rot · crt-fx-tilt[41] · mdl-fx-deco · mdl-deco-tail · mdl-deco-tape[38]\n261230(지디 G1) zm-fx-zoom[68]"
  },
  "section-export@main": {
   "id": "section-export@main",
@@ -8538,7 +9010,7 @@ export default {
     "lab": "@lbl-color",
     "rid": "color",
     "end": "end-slot-eye",
-    "note": "끝 칸 end-slot-eye = 칠 겹 켬/끔(지디 판 3 · 261227 · R1-010 · 30 블럭 01~19 21 28 32 38 43 47 48 69 70 71 74 같은 꼴) · 앱 − (fill-remove) 걷음 — «채움 없애기» = 눈 끔",
+    "note": "끝 칸 end-slot-eye = 칠 겹 켬/끔(지디 판 3 · 261227 · R1-010 · 30 블럭 01~19 21 28 32 38 43 47 48 69 70 71 74 같은 꼴) · 앱 − (fill-remove) 걷음 — «채움 없애기» = 눈 끔 · 36 도 − 걷음(지디 261229 챗 판 (마) · 두 말풍선 색 = 늘 있는 칠)",
     "not": [
      "01",
      "02",
@@ -8635,6 +9107,16 @@ export default {
      "x:showAnnotationProperties",
      "69m",
      "x:showTableCellProperties"
+    ]
+   },
+   {
+    "mol": "mol-select",
+    "label": "short",
+    "lab": "@lbl-direction",
+    "rid": "grad-direction",
+    "note": "#grad-direction · js/props/prop-gradient.js:82 · Component 에서 옮김(지디 261229 ⑩)",
+    "only": [
+     "67"
     ]
    },
    {
@@ -9129,7 +9611,7 @@ export default {
     ]
    }
   ],
-  "ids": "절 «Fill» · 끝=end-slot-checker@main,end-slot-fold@main\n설명 · 출처 = 현빈 파일럿 Fill 꼴(8910 fill 끝 판과 다를 수 있음) · 결정 = 절 = 토글식 · 머리 끝 Darken checker + 접기 · 줄 = 라벨 중립 분자 + 라벨(파일럿) · 앱과 다른 점 = 앱 Fill 은 색 줄이 칠 겹마다(눈·−) · 빈칸 = 겹 더하기 ＋ · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «Color»\n분자 mol-cvar@main(색 변수 칩 · 원자 ctrl-color-var-chips) · 라벨 없음 · 261223\n분자 mol-fill@main(pat-b-4 꼴 · 짧은 라벨 + 색 칸 «3B82F6 80» + 끝 end-slot-eye) · 라벨 «Text»·«Background» · 판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 · 이 두 줄은 Fill 이 블럭 칠이 아닌 블럭(표·태그·그래프·표 칸)만 그림 · 보통 블럭은 기본 color 줄만\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · color · color-text · color-bg · cvar\n261227 u403-d2 · 지디 판 3 = color 줄 끝 end-slot-eye(− 걷음) · 새 줄 grad-stops(mod-gradient · color 뒤) · part-color(mol-color · color-bg 뒤 · 부위 색) · bg-effects(mol-select · cvar 뒤)\nonly 줄(규약 a43662b) = card-grad-dir·card-grad-op·card-grad-stop [31] · bg-img [38]\n줄 이름(rid) = head · color · grad-stops · card-grad-dir · card-grad-op · card-grad-stop · color-text · color-bg · part-color · bg-img · cvar · bg-effects"
+  "ids": "절 «Fill» · 끝=end-slot-checker@main,end-slot-fold@main\n설명 · 출처 = 현빈 파일럿 Fill 꼴(8910 fill 끝 판과 다를 수 있음) · 결정 = 절 = 토글식 · 머리 끝 Darken checker + 접기 · 줄 = 라벨 중립 분자 + 라벨(파일럿) · 앱과 다른 점 = 앱 Fill 은 색 줄이 칠 겹마다(눈·−) · 빈칸 = 겹 더하기 ＋ · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «Color»\n분자 mol-cvar@main(색 변수 칩 · 원자 ctrl-color-var-chips) · 라벨 없음 · 261223\n분자 mol-fill@main(pat-b-4 꼴 · 짧은 라벨 + 색 칸 «3B82F6 80» + 끝 end-slot-eye) · 라벨 «Text»·«Background» · 판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 · 이 두 줄은 Fill 이 블럭 칠이 아닌 블럭(표·태그·그래프·표 칸)만 그림 · 보통 블럭은 기본 color 줄만\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · color · color-text · color-bg · cvar\n261227 u403-d2 · 지디 판 3 = color 줄 끝 end-slot-eye(− 걷음) · 새 줄 grad-stops(mod-gradient · color 뒤) · part-color(mol-color · color-bg 뒤 · 부위 색) · bg-effects(mol-select · cvar 뒤)\nonly 줄(규약 a43662b) = card-grad-dir·card-grad-op·card-grad-stop [31] · bg-img [38]\n줄 이름(rid) = head · color · grad-stops · card-grad-dir · card-grad-op · card-grad-stop · color-text · color-bg · part-color · bg-img · cvar · bg-effects\n261229 ⑩(지디) 옮겨 온 줄 = grad-direction[67]"
  },
  "section-gif@main": {
   "id": "section-gif@main",
@@ -9232,7 +9714,11 @@ export default {
      "37",
      "41",
      "43",
+     "49",
      "50",
+     "51",
+     "52",
+     "53",
      "55",
      "x:showTableCellProperties",
      "62",
@@ -9245,6 +9731,19 @@ export default {
      "x:showAnnotationProperties"
     ],
     "note": "not 29·37·55(지디 261227 (나) · 344 inline 이 이김 — dimensions-w 줄) · 옛 ⓔ6 «0-1 Fixed/Fill» 거둠"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "short",
+    "lab": "@lbl-ratio",
+    "val": {
+     "0-0": "16:9 · 259px high"
+    },
+    "rid": "cpn-ratio-note",
+    "only": [
+     "40"
+    ],
+    "note": "#cpn-ratio-note(켬에서 앱이 id 붙임) · js/props/prop-coupon.js 비율 보기 줄 · 조작 0(지디 261230 G1)"
    },
    {
     "mol": "mol-num",
@@ -9267,6 +9766,19 @@ export default {
      "61",
      "73",
      "x:showAnnotationProperties"
+    ]
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "@lbl-ratio"
+    },
+    "end": "end-slot-chain",
+    "rid": "grad-ratio",
+    "note": "#grad-ratio · js/props/prop-gradient.js:423 · Component 에서 옮김(지디 261229 ⑩)",
+    "only": [
+     "67"
     ]
    },
    {
@@ -9294,6 +9806,7 @@ export default {
    {
     "mod": "mod-indiv-pad",
     "label": "top",
+    "lab": "Padding",
     "rid": "indiv-pad",
     "not": [
      "14",
@@ -9308,6 +9821,7 @@ export default {
      "25",
      "26",
      "27",
+     "40",
      "41",
      "42",
      "47",
@@ -9364,11 +9878,16 @@ export default {
      "36",
      "38",
      "39",
+     "40",
      "43",
      "46",
      "47",
      "48",
+     "49",
      "50",
+     "51",
+     "52",
+     "53",
      "57",
      "58",
      "59",
@@ -9448,8 +9967,13 @@ export default {
      "33",
      "35",
      "38",
+     "40",
      "43",
+     "49",
      "50",
+     "51",
+     "52",
+     "53",
      "57",
      "58",
      "67",
@@ -9520,10 +10044,15 @@ export default {
      "35",
      "36",
      "38",
+     "40",
      "41",
      "43",
      "47",
+     "49",
      "50",
+     "51",
+     "52",
+     "53",
      "57",
      "58",
      "67",
@@ -9908,30 +10437,6 @@ export default {
    {
     "mol": "mol-num",
     "label": "top",
-    "lab": "@lbl-overlap",
-    "val": {
-     "0-0": "0"
-    },
-    "rid": "cmp-ovl-num",
-    "only": [
-     "43"
-    ]
-   },
-   {
-    "mol": "mol-num",
-    "label": "top",
-    "lab": "@lbl-row-height",
-    "val": {
-     "0-0": "0"
-    },
-    "rid": "cmp-rowh-num",
-    "only": [
-     "43"
-    ]
-   },
-   {
-    "mol": "mol-num",
-    "label": "top",
     "lab": "@lbl-all-sizes",
     "val": {
      "0-0": "0"
@@ -10002,7 +10507,7 @@ export default {
     ]
    }
   ],
-  "ids": "8910 Layout v1.45 꼴(#15 · 261222)\n설명 · 출처 = 8910 layout_v1.45 · 결정 = 절 = 토글식(끝 접기) · 머리 끝 Slide mode · 줄 = 라벨 중립 분자 + 라벨(파일럿 · 현빈 261222 ⓐ) · 앱과 다른 점 = 앱은 Exclude padding·Clip content 를 한 함수(layoutPadExcludeClipHTML)로 그림 · 빈칸 = 없음 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Layout» · 끝=end-slot-slide@main,end-slot-fold@main\n분자 mol-wh@main(W·H + 사슬) · 줄 위 라벨 «@lbl-dimensions» · 끝=end-slot-pin@main(높이 고정 📌 · 261223)\n모듈 mod-indiv-pad@main · 줄 위 라벨\n분자 mol-pad2@main(숫자 둘 · Column gap·Row gap · 끝 없음) · 줄 위 라벨 «@lbl-column-gap|@lbl-row-gap» · 값 ico:gap|8 · ico:gap-y|8 · 짧은 라벨 = 한 줄 «@lbl-gap» + 2칸(Typography line-height 줄 같은 꼴) · 한 값 블럭 = 둘째 칸 흐림(판정 3 (가) 반영 중 · 시험 전 · 261223)\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-exclude-padding\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-clip-content|on\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · dimensions · indiv-pad · gap · exclude-padding · clip-content\nonly 규약(지디 판 1 · 261227 · asm.js 머리말) — 블럭 하나 칸(R1X (다-블) · g 판정 c · CTGTB4 Design Layout/Size 그 절) = 줄에 only:[블럭] · 그 블럭에서만 그림·기대 · 줄 rid = 앱 첫 id(다리 열쇠) · 표준 줄 뒤에 블럭 차례(09·29/37/55·31·32·34·35·36·41·42·43·44·46·47)\ngrid-picker = 공용 (다)(R1-091·157 · 31·37·82·ng) · mol-gpick · dimensions 뒤(chart.js GRID_PLACE 자리) · only[31,37,82,ng](남 블럭 빈 칸 0)\n라벨 사전에 없는 글 셋(Segment wave · Card width · Cell size) = 글 그대로 · labels.json 은 L1 몫\ndimensions 끝 📌 = 높이 고정(지디 판 2 · 문서 따름):\n  R1-016(01~08·10~12 글 Hug contents #{p}-ratio) = 같은 일(높이 고정 ↔ 내용 맞춤 · 켬/끔 거꾸로) → 📌 자리에 다리(aria-pressed 뒤집음) · 09 lg-ratio·28·39·48 ss-ratio = 비율 잠금 = 다른 일 → 그 사슬은 Component 로(걷지 말 것)\n  R1-033(14~19·31·47·62·63·65·66·67·69·69m asset/cvb/bn2 -ratio 비율 사슬) = 비율 잠금 = 다른 일 → 사슬은 Component 로(걷지 말 것) · 📌 자리는 흐림\n  R1-158(38 모달 mdl-w/h → dimensions 0-0/0-1 다리 · mdl-ratio 비율 사슬 = 다른 일 → Component · 모드 둘 mdl-wm·mdl-hm = 블럭 하나 칸 → Component)"
+  "ids": "8910 Layout v1.45 꼴(#15 · 261222)\n설명 · 출처 = 8910 layout_v1.45 · 결정 = 절 = 토글식(끝 접기) · 머리 끝 Slide mode · 줄 = 라벨 중립 분자 + 라벨(파일럿 · 현빈 261222 ⓐ) · 앱과 다른 점 = 앱은 Exclude padding·Clip content 를 한 함수(layoutPadExcludeClipHTML)로 그림 · 빈칸 = 없음 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Layout» · 끝=end-slot-slide@main,end-slot-fold@main\n분자 mol-wh@main(W·H + 사슬) · 줄 위 라벨 «@lbl-dimensions» · 끝=end-slot-pin@main(높이 고정 📌 · 261223)\n모듈 mod-indiv-pad@main · 줄 위 라벨\n분자 mol-pad2@main(숫자 둘 · Column gap·Row gap · 끝 없음) · 줄 위 라벨 «@lbl-column-gap|@lbl-row-gap» · 값 ico:gap|8 · ico:gap-y|8 · 짧은 라벨 = 한 줄 «@lbl-gap» + 2칸(Typography line-height 줄 같은 꼴) · 한 값 블럭 = 둘째 칸 흐림(판정 3 (가) 반영 중 · 시험 전 · 261223)\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-exclude-padding\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-clip-content|on\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · dimensions · indiv-pad · gap · exclude-padding · clip-content\nonly 규약(지디 판 1 · 261227 · asm.js 머리말) — 블럭 하나 칸(R1X (다-블) · g 판정 c · CTGTB4 Design Layout/Size 그 절) = 줄에 only:[블럭] · 그 블럭에서만 그림·기대 · 줄 rid = 앱 첫 id(다리 열쇠) · 표준 줄 뒤에 블럭 차례(09·29/37/55·31·32·34·35·36·41·42·43·44·46·47)\ngrid-picker = 공용 (다)(R1-091·157 · 31·37·82·ng) · mol-gpick · dimensions 뒤(chart.js GRID_PLACE 자리) · only[31,37,82,ng](남 블럭 빈 칸 0)\n라벨 사전에 없는 글 셋(Segment wave · Card width · Cell size) = 글 그대로 · labels.json 은 L1 몫\ndimensions 끝 📌 = 높이 고정(지디 판 2 · 문서 따름):\n  R1-016(01~08·10~12 글 Hug contents #{p}-ratio) = 같은 일(높이 고정 ↔ 내용 맞춤 · 켬/끔 거꾸로) → 📌 자리에 다리(aria-pressed 뒤집음) · 09 lg-ratio·28·39·48 ss-ratio = 비율 잠금 = 다른 일 → 그 사슬은 Component 로(걷지 말 것)\n  R1-033(14~19·31·47·62·63·65·66·67·69·69m asset/cvb/bn2 -ratio 비율 사슬) = 비율 잠금 = 다른 일 → 사슬은 Component 로(걷지 말 것) · 📌 자리는 흐림\n  R1-158(38 모달 mdl-w/h → dimensions 0-0/0-1 다리 · mdl-ratio 비율 사슬 = 다른 일 → Component · 모드 둘 mdl-wm·mdl-hm = 블럭 하나 칸 → Component)\n261229 ⑩(지디) 옮겨 온 줄 = grad-ratio[67] · 나간 줄 = cmp-ovl-num · cmp-rowh-num[43 → Component]\n261230(지디 G1 · 옛 패널 6) 40 = dimensions + cpn-ratio-note · 49·51·52·53 = indiv-pad 만"
  },
  "section-layoutguide@main": {
   "id": "section-layoutguide@main",
@@ -10283,7 +10788,6 @@ export default {
     "rid": "accent",
     "only": [
      "32",
-     "35",
      "49",
      "51",
      "52",
@@ -10300,8 +10804,6 @@ export default {
     "rid": "text-color",
     "only": [
      "32",
-     "35",
-     "36",
      "49",
      "51",
      "52",
@@ -10311,18 +10813,81 @@ export default {
    {
     "mol": "mol-color",
     "label": "short",
-    "lab": "@lbl-secondary",
+    "lab": "@lbl-subtext",
     "val": {
      "0-0": "94A3B8 100"
     },
     "rid": "secondary",
     "only": [
-     "35",
-     "36",
      "49",
      "51",
      "52",
      "53"
+    ]
+   },
+   {
+    "mol": "mol-color",
+    "label": "top",
+    "lab": "@lbl-badge-text-color",
+    "val": {
+     "0-0": "FFFFFF 100"
+    },
+    "rid": "stb-num-color",
+    "only": [
+     "35"
+    ],
+    "note": "#stb-num-color · js/props/prop-step.js:183 «배지 글자» · 옛 이름 되살림(Accent·Text color·2nd 이던 것 · 지디 261229) · 이름표 위 = 짧은 자리(약 60px)에 Description color(78px) 안 들어감 → 글 줄임 0"
+   },
+   {
+    "mol": "mol-color",
+    "label": "top",
+    "lab": "@lbl-title-color",
+    "val": {
+     "0-0": "222222 100"
+    },
+    "rid": "stb-title-color",
+    "only": [
+     "35"
+    ],
+    "note": "#stb-title-color · js/props/prop-step.js:184 «제목 색» · 옛 이름 되살림(Accent·Text color·2nd 이던 것 · 지디 261229) · 이름표 위 = 짧은 자리(약 60px)에 Description color(78px) 안 들어감 → 글 줄임 0"
+   },
+   {
+    "mol": "mol-color",
+    "label": "top",
+    "lab": "@lbl-description-color",
+    "val": {
+     "0-0": "555555 100"
+    },
+    "rid": "stb-desc-color",
+    "only": [
+     "35"
+    ],
+    "note": "#stb-desc-color · js/props/prop-step.js:185 «설명 색» · 옛 이름 되살림(Accent·Text color·2nd 이던 것 · 지디 261229) · 이름표 위 = 짧은 자리(약 60px)에 Description color(78px) 안 들어감 → 글 줄임 0"
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-left-text-color",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "chb-color-left-color",
+    "note": "#chb-color-left-{color · js/props/prop-chat.js:213 · Component 에서 옮김(지디 261229 ⑨ · 현빈 판정 1 261223)",
+    "only": [
+     "36"
+    ]
+   },
+   {
+    "mol": "mol-color",
+    "label": "short",
+    "lab": "@lbl-right-text-color",
+    "val": {
+     "0-0": "000000 100"
+    },
+    "rid": "chb-color-right-color",
+    "note": "#chb-color-right-{color · js/props/prop-chat.js:214 · Component 에서 옮김(지디 261229 ⑨ · 현빈 판정 1 261223)",
+    "only": [
+     "36"
     ]
    },
    {
@@ -10382,7 +10947,7 @@ export default {
     ]
    }
   ],
-  "ids": "8910 Selection Colors v1.5 꼴(차례 ③ · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n절 «Selection Colors» · 끝=end-slot-fold@main\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «@lbl-accent» · 값 3B82F6 100\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «@lbl-text-color» · 값 111111 100\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «@lbl-secondary» · 값 94A3B8 100\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · accent · text-color · secondary\nonly 줄(지디 판 · 섹션 글 종류 넷 = 앱 text-selection-colors.js typeOrder) = sec-txt-heading · sec-txt-body · sec-txt-caption · sec-txt-label[70 71 74] · 위 셋은 그 밖 selection 블럭만"
+  "ids": "8910 Selection Colors v1.5 꼴(차례 ③ · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n절 «Selection Colors» · 끝=end-slot-fold@main\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «@lbl-accent» · 값 3B82F6 100\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «@lbl-text-color» · 값 111111 100\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «@lbl-secondary» · 값 94A3B8 100\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · accent · text-color · secondary\nonly 줄(지디 판 · 섹션 글 종류 넷 = 앱 text-selection-colors.js typeOrder) = sec-txt-heading · sec-txt-body · sec-txt-caption · sec-txt-label[70 71 74] · 위 셋은 그 밖 selection 블럭만\n261229 ⑨⑩⑪(지디) 옮겨 온 줄 = chb-color-left-color[36] · chb-color-right-color[36]\n261230(지디 G1) secondary 이름표 «2nd» → Subtext"
  },
  "section-stroke@main": {
   "id": "section-stroke@main",
@@ -10583,7 +11148,71 @@ export default {
      "0-0": "Regular 400",
      "0-1": "36"
     },
-    "rid": "weight-size"
+    "rid": "weight-size",
+    "not": [
+     "36",
+     "35",
+     "49",
+     "53",
+     "68",
+     "72"
+    ],
+    "note": "not 35(지디 261229 · 크기만 받음 → title-size 줄) · not 72(크기만 받음 → msp-font-size 줄) · not 49·53(number-size 줄)·68(msp-font-size 줄)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-font-size",
+    "val": {
+     "0-0": "32"
+    },
+    "rid": "chb-typo-size-number",
+    "only": [
+     "36"
+    ],
+    "note": "#chb-typo-size-number · js/props/prop-chat.js:197 · 챗은 글 크기 하나만 읽음(chat-block.js:87) → 굵기 칸 없는 제 줄 + 옛 패널 이름표 «Font size»(지디 261229)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-title-size",
+    "val": {
+     "0-0": "26"
+    },
+    "rid": "title-size",
+    "only": [
+     "35",
+     "43"
+    ],
+    "note": "옛 이름표 되살림(지디 261229 · 36 Font size 꼴) · 35 stb-title-size-number(prop-step.js:167 «제목») · 43 cmp-tfont-size-number(prop-comparison.js:223 «Title size») · 43 은 칸 고르면 weight-size 줄이 서므로 그 줄 남김"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-font-size",
+    "val": {
+     "0-0": "32"
+    },
+    "rid": "msp-font-size",
+    "only": [
+     "68",
+     "72"
+    ],
+    "note": "#msp-font-size + #msp-font-size-apply · js/props/prop-multisel.js:743-747 · 옛 이름표 «폰트 크기 · 텍스트 N개» → 표준 글 «Font size» · 수는 title 로(지디 261229) · 68 = zm-typo-size-number(지디 261230)"
+   },
+   {
+    "mol": "mol-num",
+    "label": "top",
+    "lab": "@lbl-number-size",
+    "val": {
+     "0-0": "96"
+    },
+    "rid": "number-size",
+    "only": [
+     "49",
+     "53"
+    ],
+    "note": "#ifc-typo-size-number · js/props/prop-infocard.js 숫자 글자 크기(지디 261230 G1)"
    },
    {
     "mod": "mod-text-style",
@@ -10700,6 +11329,6 @@ export default {
     ]
    }
   ],
-  "ids": "8910 Typography v1.16 꼴(차례 ③ · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Typography» · 끝=end-slot-lorem@main · end-slot-style-code@main · end-slot-fold@main(머리 끝 셋 · 261223)\n분자 mol-font@main(폰트 고르기 한 줄) · 라벨 없음\n분자 mol-select-size@main(고르기 + 크기 칸) · 라벨 없음 · 값 Regular 400·36\n모듈 mod-text-style@main · 라벨 없음 · 상태 []\n분자 mol-pad2@main(숫자 둘 + 개별 패딩) · 줄 위 라벨 «@lbl-line-height|@lbl-letter-spacing» · 값 ico:lh|1.6 · ico:ls|0(앞 아이콘) · 짧은 라벨 = 한 줄 «@lbl-spacing» + 2칸(pat-b-22 · 261223) · 끝=없음\n분자 mol-talign@main(글 정렬 · 원자 ctrl-text-align) · 줄 위 라벨 «@lbl-text-alignment»\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · font · weight-size · text-style · line-height · text-alignment\nonly 줄(U403 D3 · 지디 판 1 · 블럭 하나 칸) = stk-label-size · stk-label-weight · stk-label-color[73]\nA4 ④(지디) = 머리 더미·# 는 endOnly — 뺀 블럭 09 12 30 31 32 35 36 38 43 46 47 49 53 59 60 68 72 73 x:showAnnotationProperties x:showTableCellProperties(더미·번호 배선이 없는 블럭 · 34 = Typography 절 없음 · 안 가름)"
+  "ids": "8910 Typography v1.16 꼴(차례 ③ · 261222)\n설명 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Typography» · 끝=end-slot-lorem@main · end-slot-style-code@main · end-slot-fold@main(머리 끝 셋 · 261223)\n분자 mol-font@main(폰트 고르기 한 줄) · 라벨 없음\n분자 mol-select-size@main(고르기 + 크기 칸) · 라벨 없음 · 값 Regular 400·36\n모듈 mod-text-style@main · 라벨 없음 · 상태 []\n분자 mol-pad2@main(숫자 둘 + 개별 패딩) · 줄 위 라벨 «@lbl-line-height|@lbl-letter-spacing» · 값 ico:lh|1.6 · ico:ls|0(앞 아이콘) · 짧은 라벨 = 한 줄 «@lbl-spacing» + 2칸(pat-b-22 · 261223) · 끝=없음\n분자 mol-talign@main(글 정렬 · 원자 ctrl-text-align) · 줄 위 라벨 «@lbl-text-alignment»\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · font · weight-size · text-style · line-height · text-alignment\nonly 줄(U403 D3 · 지디 판 1 · 블럭 하나 칸) = stk-label-size · stk-label-weight · stk-label-color[73]\nA4 ④(지디) = 머리 더미·# 는 endOnly — 뺀 블럭 09 12 30 31 32 35 36 38 43 46 47 49 53 59 60 68 72 73 x:showAnnotationProperties x:showTableCellProperties(더미·번호 배선이 없는 블럭 · 34 = Typography 절 없음 · 안 가름)\n261229(지디) weight-size not 36 · chb-typo-size-number[36] = 이름표 있는 글 크기 한 칸\n261230(지디 G1) number-size[49 53] · msp-font-size += 68 · weight-size not += 49 53 68"
  }
 };

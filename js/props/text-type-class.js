@@ -34,12 +34,12 @@ export const TEXT_TYPE_CLASSES = ['tb-h1', 'tb-h2', 'tb-h3', 'tb-body', 'tb-capt
  * ⛔`lower-roman` 등은 ★안 넣었다 — 현빈이 ★열거하지 않았다. 「등」을 ★내 손으로 넓히지 않는다.
  * ⇒ 이 명부를 ★읽는 자 둘(패널 템플릿 · 배선)이 ★같은 하나를 본다. ⛔두 벌로 베끼지 마라. */
 export const BULLET_LIST_STYLES = [
-  { v: 'disc',        label: '•',  title: '점(기본)' },
-  { v: 'circle',      label: '○',  title: '빈 원' },
-  { v: 'square',      label: '▪',  title: '사각' },
-  { v: 'decimal',     label: '1.', title: '숫자' },
-  { v: 'lower-alpha', label: 'a.', title: '알파벳 소문자' },
-  { v: 'upper-alpha', label: 'A.', title: '알파벳 대문자' },
+  { v: 'disc',        label: '•',  title: '점(기본)', en: 'Disc (default)' },
+  { v: 'circle',      label: '○',  title: '빈 원', en: 'Circle' },
+  { v: 'square',      label: '▪',  title: '사각', en: 'Square' },
+  { v: 'decimal',     label: '1.', title: '숫자', en: 'Numbers' },
+  { v: 'lower-alpha', label: 'a.', title: '알파벳 소문자', en: 'Lowercase letters' },
+  { v: 'upper-alpha', label: 'A.', title: '알파벳 대문자', en: 'Uppercase letters' },
 ];
 /** 명부 밖 값은 여기서 죽는다 — 패널·배선·검사가 같은 문을 쓴다. */
 export const BULLET_LIST_STYLE_VALUES = BULLET_LIST_STYLES.map(s => s.v);

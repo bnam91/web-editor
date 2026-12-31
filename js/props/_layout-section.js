@@ -29,6 +29,9 @@ export const LAY_CHAIN_WHY = '비율 사슬 — 켜면 W 를 바꿀 때 H 가 �
 export const LAY_AUTO_WHY = 'Height follows content (Hug) — ratio lock unavailable';   // P13(f4 ⑧ 제안)   // 모드 낱말만 영어(현빈 261125 17:36 · FigCraft Hug)
 /** 너비 = 줄 폭(100% · 꽉참) 블럭의 사슬 막힘 까닭(지디 261125 ⒜) — 소비자는 chain.blocked 에 이 말(또는 제 까닭)을 준다 */
 export const LAY_FULLW_WHY = '너비가 줄 폭에 맞춰져 있어 비율을 묶을 수 없어요';
+/* 사슬 글 영어 = 깃발 켬만 · 상수(한글)는 견줌 열쇠로 그대로(:88 dis = 이 글과 다름) · 쓸 때(그릴 때·누를 때)만 옮김(대성 ans-common-words 0fe56568 · 끔 = 옛 바이트) · shortcut: 묶음별 아닌 아무 깃발 켬 · 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로(0.9.17 STD6-KOFIX-FAMILY-FLAG) */
+const _LAY_EN = { [LAY_CHAIN_WHY]: 'Lock aspect ratio — W and H change together', [LAY_FULLW_WHY]: "Width fills the row, so the ratio can't be locked" };
+const _layTr = (s) => (Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean) && _LAY_EN[s]) || s;
 /* 사슬 단추 상태 — 막힘(까닭 있음)이면 aria-disabled + 까닭 툴팁 · 켬 표시 끔(저장 키는 안 건드린다) */
 const _layChainState = (on, why) => ({ pressed: !!on && !why, title: why || LAY_CHAIN_WHY });
 
@@ -89,7 +92,7 @@ export function layoutSizeRowHTML({ prefix, w, h, one, chain, mode, end, std, di
   return `
       <div class="ui-layout" data-part="layout"${_layStdMark(std)}>
         <div class="ui-s2-main prop-row">${w ? (inl ? _layInline(_layCell(dims ? 'Dimensions' : 'Width', 'layout-w', WI, dims ? { ...w, aria: 'Width' } : w), mode.w) : _layCell(dims ? 'Dimensions' : 'Width', 'layout-w', WI, dims ? { ...w, aria: 'Width' } : w)) : _layEmpty}${h ? _layCell(dims ? '' : 'Height', 'layout-h', HI, dims ? { ...h, aria: 'Height' } : h) : (inl ? '' : _layEmpty)}
-          ${end ? _layOwnChain(end.id, end.on, end.title, end.icon) : `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${prefix}-ratio" data-part="end-slot" aria-pressed="${on}"${dis ? ' aria-disabled="true"' : ''} aria-label="${why}" title="${why}">${LAY_CHAIN_ICON}</button>`}
+          ${end ? _layOwnChain(end.id, end.on, end.title, end.icon) : `<button type="button" class="prop-chain-btn${on ? ' active' : ''}" id="${prefix}-ratio" data-part="end-slot" aria-pressed="${on}"${dis ? ' aria-disabled="true"' : ''} aria-label="${_layTr(why)}" title="${_layTr(why)}">${LAY_CHAIN_ICON}</button>`}
         </div>${mode && ((mode.w && !inl) || mode.h) ? `
         <div class="ui-s2-main prop-row" data-part="layout-mode">${_layModeCell('너비', inl ? null : mode.w)}${_layModeCell('높이', mode.h)}${_LAY_SPACER}</div>` : ''}
       </div>`;
@@ -251,7 +254,7 @@ export function wireLayoutSection({ w, h, chain = null, commit } = {}) {
     const why = blockedWhy(), st = _layChainState(on, why);
     btn.setAttribute('aria-pressed', String(st.pressed)); btn.classList.toggle('active', st.pressed);
     if (why) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
-    btn.title = st.title; btn.setAttribute('aria-label', st.title);
+    btn.title = _layTr(st.title); btn.setAttribute('aria-label', _layTr(st.title));
   }
   btn?.addEventListener('click', () => {
     if (btn.getAttribute('aria-disabled') === 'true') return;

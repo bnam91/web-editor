@@ -90,7 +90,7 @@ test('4 그림 든 에셋 Image 줄 hex 칸 = readonly + aria-disabled + title(�
   await page.evaluate((png) => { window.pushHistory('자리'); window.setAssetImageFromSrc(document.getElementById('qa34aB'), png); window.pushHistory('그림'); }, PNG);
   await realClickBlock(page, 'asset-block'); await panelStill(page);
   await rpTabFor(page, '#asset-img-hex', 'design'); await panelStill(page);
-  const WHY = '그림 칠은 색 값이 없어요';
+  const WHY = 'Image fills have no color value';   // 켬 영어 글자째(f8 가름 261231) · 끔 옛 «그림 칠은 색 값이 없어요» = asset-en-off-nb 4-off
   const r = await page.evaluate(() => { const h = document.getElementById('asset-img-hex'); return h && { v: h.value, ro: h.readOnly, aria: h.getAttribute('aria-disabled'), t: h.title, wT: h.closest('.prop-color-field')?.title }; });
   expect(r, '#asset-img-hex 없음').toBeTruthy();
   expect([r.v, r.ro, r.aria, r.t, r.wT], '칸 값 · readonly · aria-disabled · 칸 title · 감싸개 title').toEqual(['Image', true, 'true', WHY, WHY]);

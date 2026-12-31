@@ -431,6 +431,18 @@ const msub = (a, b) => { const c = {}; for (const x of a) c[x] = (c[x] || 0) + 1
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const seq = (a, b) => eq([...a].sort(), [...b].sort());   // 칸 id 집합 비교(차례는 idOrder 가 따로)
 
+/* ★머리 빨 ⑤ 지디 (ㄴ) 261231 · f8 조건 ⓐ~ⓔ — 켬 Layout = «표준 절 문서로 그려짐» 잼(바이트 굳힘 0): ⓑ 절 data-std-doc 값 전부 === doc(하나 이상) ⓒ 절 data-rid 중 «only 있는 줄» 집합 = 카탈로그 doc 의 only∋블럭 줄 집합(앱 js/dstd/sections.js 에서 읽음 · 더도 덜도 빨) · '' = 맞음 */
+let _SECS = null;
+function stdWhy(n, r, doc) {
+  if (!_SECS) { const t = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'js', 'dstd', 'sections.js'), 'utf8'); _SECS = JSON.parse(t.slice(t.indexOf('export default') + 'export default'.length).replace(/;\s*$/, '')); }
+  const D = _SECS[doc]; if (!D) return `문서 ${doc} 없음`;
+  const docs = [...r.matchAll(/\sdata-std-doc="([^"]*)"/g)].map((m) => m[1]);
+  if (!docs.length || docs.some((x) => x !== doc)) return `data-std-doc ${JSON.stringify(docs)} ≠ ${doc}`;
+  const onlyAny = new Set(D.rows.filter((x) => Array.isArray(x.only)).map((x) => x.rid));
+  const want = [...new Set(D.rows.filter((x) => Array.isArray(x.only) && x.only.includes(n)).map((x) => x.rid))].sort();
+  const got = [...new Set([...r.matchAll(/\sdata-rid="([^"]+)"/g)].map((m) => m[1]).filter((x) => onlyAny.has(x)))].sort();
+  return eq(got, want) ? '' : `only 줄 ${JSON.stringify(got)} ≠ 문서 only∋${n} ${JSON.stringify(want)}`;
+}
 /** 블럭 하나 판정 → 문제 글 목록([] = 허용 안에서만 바뀜) */
 function judgeOne(n, b, r, A = ALLOW) {
   if (b === r) return [];
@@ -449,7 +461,7 @@ function judgeOne(n, b, r, A = ALLOW) {
   if (!hadOrd && ord !== e.dataOrder) P.push(`${n}: 절 머리 data-order ${JSON.stringify(ord)} ≠ 허용 ${JSON.stringify(e.dataOrder)}`);
   if ((e.slot ? 1 : 0) !== (r.includes('data-slot="align6"') && !b.includes('data-slot="align6"') ? 1 : 0)) P.push(`${n}: align6 슬롯 ${e.slot ? '있어야' : '없어야'}`);
   if (e.idOrder && !eq(ri, e.idOrder)) P.push(`${n}: 칸 차례 ${JSON.stringify(ri)} ≠ 허용 ${JSON.stringify(e.idOrder)}`);
-  if (e.rest === 'same' && norm(b) !== norm(r)) P.push(`${n}: 표지·공백 뺀 바이트가 바탕과 다름(허용은 «같음»)`);
+  if (e.rest === 'same' && norm(b) !== norm(r)) { const w = e.std ? stdWhy(n, r, e.std) : '-'; if (w) P.push(`${n}: 표지·공백 뺀 바이트가 바탕과 다름(허용은 «같음»)` + (e.std ? ` · 표준 절 잼 틀림: ${w}` : '')); }   // ★지디 (ㄴ) — e.std(켬 on 조각만) = 표준 절로 그려짐 둘 다 맞을 때만 이 줄 건넘
   if (e.rest === 'snap' && norm(r) !== e.snap) P.push(`${n}: 표지·공백 뺀 바이트 ≠ 박은 스냅샷(rest snap · #198)`);   // ★기대 바뀜(#198 · 위 ALLOW['31'] 주석) — 그 밖 바이트 «같음» 대신 새 바이트 통째 못 박음
   if (e.layoutGone && r !== '') P.push(`${n}: Layout 절이 사라져야 하는데 있음`);
   return P;
@@ -916,9 +928,23 @@ function judgeSec(sec, n, b, r, A = SEC_ALLOW) {
 }
 /* ★줄마다 조각(지디 261217 · f5 · 머지 겹침 0 — 옛 «끝에 LOST_ALLOW[n] = [...] 한 줄 대입»을 줄마다 같은 자리에 덧대 merge 가 늘 부딪쳤다)
    새 줄 = tests/dom/_c7-allow.d/<차례 두 자리>-<번호>-<블럭>.js 파일 하나(차례 = 들어온 순 · 같은 블럭 목록 안 차례를 지킴): module.exports = { lost: { '<블럭>': [[옛 id, 까닭], …] } } · 파일 이름 순으로 그 블럭 목록 «뒤에» 덧 · 이 파일 손 0 */
-const _fsA = require('fs'), _pathA = require('path'), _DA = _pathA.join(__dirname, '_c7-allow.d');
+const _fsA = require('fs'), _pathA = require('path'), _DA = _pathA.join(__dirname, '_c7-allow.d'); const ON_ROWS = [];
 for (const f of (_fsA.existsSync(_DA) ? _fsA.readdirSync(_DA).filter((x) => x.endsWith('.js')).sort() : [])) {
-  const { lost = {} } = require(_pathA.join(_DA, f));
+  const { lost = {}, on = {} } = require(_pathA.join(_DA, f));
   for (const [n, rows] of Object.entries(lost)) LOST_ALLOW[n] = [...(LOST_ALLOW[n] || []), ...rows];
+  for (const [n, o] of Object.entries(on)) ON_ROWS.push([n, o]);
 }
-module.exports = { ALLOW, LOST_ALLOW, judgeOne, judgeAll, lostBad, SEC_ALLOW, judgeSec };
+/* ★머리 빨 ⑤(탑 261231 · 지디 조건 «줄마다 의도된 동작 근거») — 조각 on: { '<블럭>': { added: [[칸 id, 근거]…], labelsRemoved: [[라벨, 근거]…], std: [표준 문서 id, 근거] } } = dstd 깃발 켬 L6 에서만 그 블럭 ALLOW 에 덧(끔 = ALLOW 그대로) · 근거 빈 줄 = 안 넣음 · 판정은 그대로 «꼭 그 집합» */
+function _onAllow() {
+  const A = JSON.parse(JSON.stringify(ALLOW));
+  for (const [n, o] of ON_ROWS) {
+    const e = A[n]; if (!e) continue;
+    const ok = (rows = []) => rows.filter(([x, why]) => x && String(why || '').trim()).map(([x]) => x);
+    e.added = [...e.added, ...ok(o.added)];
+    e.labelsRemoved = [...e.labelsRemoved, ...ok(o.labelsRemoved)].sort();
+    if (o.std && o.std[0] && String(o.std[1] || '').trim()) e.std = o.std[0];   // 지디 (ㄴ) — 근거 있는 표준 문서 이름만
+  }
+  return A;
+}
+const ON_ALLOW = _onAllow();
+module.exports = { ALLOW, ON_ALLOW, LOST_ALLOW, judgeOne, judgeAll, lostBad, SEC_ALLOW, judgeSec };

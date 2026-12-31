@@ -3,7 +3,7 @@
  * 55 듀오 = 옛 저장본 .duo-block(읽을 때 .grid-block 으로 승격) — 새로 넣은 듀오는 29 항목을 탄다(DOM 으로 못 가름) */
 const ROT = { 'rotation:0-0': '이 블럭은 회전이 없어요', 'rotation:0-1': '이 블럭은 회전이 없어요', 'rotation:0-2': '이 블럭은 회전이 없어요', 'rotation:0-3': '이 블럭은 회전이 없어요' };
 const ROT_NOTE = '현빈 261223 확정(추천대로) ⑩ 회전 없는 블럭 회전 줄 = dim(까닭)';
-const NO = '이 블럭은 이 칸을 받지 않아요';
+const NO = 'Not available for this block';   /* rp f3 · 지디 판 (a) · 대성 낱말 0fe56568 12줄(misc 39c8e1b65 와 같은 글) · 다리 = 켬 패널만 → 끔 바이트 0 */
 const GAP_MISS = { 'gap:0-0': '열이 하나면 열 간격이 없어요', 'gap:0-1': '줄이 하나면 줄 간격이 없어요' };
 const SIDES_NOTE = '판정 8 (가) 반영 중 · 시험 전 · 이 블럭 Stroke 는 면별 굵기 덩이({p}-stroke-sides · sidesSlotHTML)를 안 그림(strokeSectionHTML 에 sides 안 넘김) → skip 할 덩이 없음 · stroke-sides 줄 = stroke 몸 통째';
 const FILL2 = '판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 · Fill 이 글자색인 블럭 = 라벨 색 줄 «Text»(color-text · mol-fill) · 기본 color 줄 dim';
@@ -54,7 +54,7 @@ const gridExc = {
 const ONLY = (w) => `${w} 고를 때만 있어요`;
 const gridComp = {
   content: {
-    'grd-nest-hint': '{p}-nest-hint', 'grd-nest-valign-group': '{p}-nest-valign-group',
+    'grd-nest-hint': '{p}-nest-hint', 'grd-nest-valign-group:0-0': '{p}-nest-valign-group',
     'grd-line-add-kind:0-0': '{p}-line-add-kind', 'grd-line-dup-btn': '{p}-line-dup-btn', 'grd-cell-add-icon-btn:0-0': '{p}-cell-add-icon-btn', 'grd-line-summary:0-0': '{p}-line-summary',
     'grd-line-kind:0-0': '{p}-line-kind', 'grd-line-gap-h:0-0': '{p}-line-gap-h', 'grd-line-align:0-0': '{p}-line-align', 'grd-line-reset:0-0': '{p}-line-reset',
     'grd-divider-h:0-0': '{p}-divider-h', 'grd-divider-w-slider:0-0': ['{p}-divider-w-slider', '{p}-divider-w'], 'grd-divider-color:0-0': '{p}-divider-hex',
@@ -76,7 +76,7 @@ const gridCompExc = {
   'special:Layout': { stateWhy: { 'grd-child-gap-number': '칸 안에 자식 블럭이 있을 때만(prop-grid.js:2907 kids 0 이면 빈 줄)' } },
   'special:Appearance': { stateWhy: { 'grd-img-clip-toggle': '그림 줄이 있을 때만(prop-grid.js:2017 anyHit.line 없으면 빈 줄)' } },
   content: {
-    stateWhy: { 'grd-rowh-toggle:0-0': '행이 둘 이상이면 있어요', 'grd-rowh-toggle:end': '행이 둘 이상이면 있어요', 'grd-nest-hint': ONLY('중첩 칸 안 줄을'), 'grd-nest-valign-group': ONLY('중첩 칸 안 줄을'), 'grd-line-add-kind:0-0': ONLY('칸을'), 'grd-line-dup-btn': ONLY('줄을'), 'grd-cell-add-icon-btn:0-0': ONLY('빈 칸을'), 'grd-line-summary:0-0': ONLY('줄을'),
+    stateWhy: { 'grd-rowh-toggle:0-0': '행이 둘 이상이면 있어요', 'grd-rowh-toggle:end': '행이 둘 이상이면 있어요', 'grd-nest-hint': ONLY('중첩 칸 안 줄을'), 'grd-nest-valign-group:0-0': ONLY('중첩 칸 안 줄을'), 'grd-line-add-kind:0-0': ONLY('칸을'), 'grd-line-dup-btn': ONLY('줄을'), 'grd-cell-add-icon-btn:0-0': ONLY('빈 칸을'), 'grd-line-summary:0-0': ONLY('줄을'),
       'grd-line-kind:0-0': ONLY('줄을'), 'grd-line-gap-h:0-0': ONLY('여백 줄을'), 'grd-line-align:0-0': ONLY('정렬되는 줄을'), 'grd-line-reset:0-0': ONLY('줄을'),
       'grd-divider-h:0-0': ONLY('구분선 줄을'), 'grd-divider-w-slider:0-0': ONLY('구분선 줄을'), 'grd-divider-color:0-0': ONLY('구분선 줄을'), 'grd-badge-color:0-0': ONLY('글 줄을'), 'grd-badge-radius-slider:0-0': '알약 색이 있을 때만 있어요',
       'grd-img-pick-btn:0-0': ONLY('그림 줄을'), 'grd-img-width-pct:0-0': ONLY('그림 줄을'), 'grd-img-height:0-0': ONLY('그림 줄을'), 'grd-img-radius:0-0': ONLY('그림 줄을') },

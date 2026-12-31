@@ -355,14 +355,28 @@ const TEXT_ALIGN_KEPT = [
   ['js/props/prop-sticker.js', ['Align left', 'Align center', 'Align right']],   // ★기대 바뀜(s0pos 741b78aa1 SP · 스티커 낱말 영어 · 지디 15:1x · 단언 수 같음)
 ];
 
+/* title = 옛 title="<이름>" 또는 켬 삼항 title="${window.dstdApply?.FAMILY?.card ? '<빈 아닌 영어>' : '<이름>'}" 둘만(결과 본 뒤 재는 자리 고침 · 지디 판 · 이름 무변) */
+const hasTitle = (src, nm) => src.includes(`title="${nm}"`) ||
+  new RegExp(String.raw`title="\$\{window\.dstdApply\?\.FAMILY\?\.(?:card|asset) \? '[^']+' : '` + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + String.raw`'\}"`).test(src);
+
 test('C4 ★텍스트정렬 이름은 «안 건드렸다»', () => {
   assert.ok(TEXT_ALIGN_KEPT.length > 0, '검사 목록이 비었다 — 그러면 이 검사는 0바퀴로 스스로 통과한다');
+  /* 반례 — 옛·삼항 바른 글은 잡고 · 빈 영어 / 한글 한 자 다름 / ${ } 닫힘 빠짐은 안 잡는다 */
+  assert.ok(hasTitle('<button title="좌측 정렬">', '좌측 정렬'), '★자가 죽었다 — 옛 꼴');
+  assert.ok(hasTitle(`<button title="\${window.dstdApply?.FAMILY?.card ? 'Left' : '좌측 정렬'}">`, '좌측 정렬'), '★자가 죽었다 — 켬 삼항');
+  assert.ok(!hasTitle(`<button title="\${window.dstdApply?.FAMILY?.card ? '' : '좌측 정렬'}">`, '좌측 정렬'), '★자가 넓다 — 빈 영어');
+  assert.ok(!hasTitle(`<button title="\${window.dstdApply?.FAMILY?.card ? 'Left' : '좌측 정럴'}">`, '좌측 정렬'), '★자가 넓다 — 한글이 달라도 받는다');
+  assert.ok(!hasTitle(`<button title="\${window.dstdApply?.FAMILY?.card ? 'Left' : '좌측 정렬'">`, '좌측 정렬'), '★자가 넓다 — 닫힘 빠짐');
+  /* 깃발 이름 = card·asset 둘만 열거(f8 판 261231 · 와일드 0) — asset 켬 삼항 받음 · 다른 이름·asset 끔 갈래 한 자 다름 = 안 잡음 */
+  assert.ok(hasTitle(`<button title="\${window.dstdApply?.FAMILY?.asset ? 'Left' : '좌측 정렬'}">`, '좌측 정렬'), '★자가 죽었다 — asset 켬 삼항');
+  assert.ok(!hasTitle(`<button title="\${window.dstdApply?.FAMILY?.foo ? 'Left' : '좌측 정렬'}">`, '좌측 정렬'), '★자가 넓다 — card·asset 밖 깃발 이름');
+  assert.ok(!hasTitle(`<button title="\${window.dstdApply?.FAMILY?.asset ? 'Left' : '좌측 정럴'}">`, '좌측 정렬'), '★자가 넓다 — asset 끔 갈래 한글 한 자 다름');
   let checked = 0;
   for (const [f, names] of TEXT_ALIGN_KEPT) {
     const src = SRC.get(f);
     assert.ok(src, `${f} 를 못 읽었다 — 입력이 죽었다`);
     for (const nm of names) {
-      assert.ok(src.includes(`title="${nm}"`),
+      assert.ok(hasTitle(src, nm),
         `${f}: 텍스트정렬 title="${nm}" 가 사라졌다. 이번 작업은 «객체»정렬만 건드린다 — 텍스트정렬은 그대로 둬라.`);
       checked++;
     }

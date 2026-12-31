@@ -16,7 +16,8 @@ import { positionSectionHTML } from './_position-section.js';   // A9 — 텍스
 import { wireNumberScrub } from './_helpers.js';   // H 칸 라벨 끌기(«빈 값 = 자동» 칸이라 부품 배선 대신 옛 bindAutoNum + 끌기)
 import { buildTypographySectionHtml } from './_typo-section.js';   // 표준 Typography(B7 · 0.9.14) — 줄마다 한 벌(step/graph «부위마다» 선례)
 import { wireFontPicker } from './_font-picker.js';   // 표준 글꼴 위젯(텍스트·모달·인용구와 같은 벌)
-const BN2_CHAIN_WHY = '높이 칸은 비우면 내용에 맞춰요(Hug) — 비율을 묶을 수 없어요';   // 모드 낱말만 영어(LAY_AUTO_WHY 와 같은 꼴 · 지디 판정 261125)
+const _fr = (en, ko) => (window.dstdApply?.FAMILY?.frame ? en : ko);   // 우측패널 프레임 몫 영어(켬 = 영어 · 끔 = 옛 한글 그대로 · 부를 때마다 고름 · 미카사 261230 · 표 rp-frame-en-table-mikasa · 낱말 대성 9180b141)
+const BN2_CHAIN_WHY = () => _fr("Leave height empty to fit content (Hug) — ratio can't be locked", '높이 칸은 비우면 내용에 맞춰요(Hug) — 비율을 묶을 수 없어요');   // 모드 낱말만 영어(LAY_AUTO_WHY 와 같은 꼴 · 지디 판정 261125)
 
 // ⑧ 줄 선택 상태 — 배너 안 «어느 줄»을 보고 있는지. 블록별로 기억한다(패널 재생성에도 유지).
 //   activeIdx = null 이면 «전체 보기»(옛 동작: 모든 줄을 한꺼번에 펼침).
@@ -56,12 +57,12 @@ function _bn2RefreshHint(block) {
   const iX = parseInt(block.dataset.imgX) || 0;
   const iW = parseInt(block.dataset.imgW) || 0;
   if (over && over.overflow) {
-    out.textContent = `내용이 넘칩니다 (${over.need}px 필요)`;
+    out.textContent = _fr(`Content overflows (needs ${over.need}px)`, `내용이 넘칩니다 (${over.need}px 필요)`);
     row.style.display = '';
     let b = row.querySelector('#bn2-fit-h');
     if (!b) {
       b = document.createElement('button');
-      b.className = 'prop-btn'; b.id = 'bn2-fit-h'; b.textContent = '맞추기';
+      b.className = 'prop-btn'; b.id = 'bn2-fit-h'; b.textContent = _fr('Fit', '맞추기');
       row.appendChild(b);
     }
     /* ⚠️핸들러가 «만들 때의» need 를 들고 있으면, 글자를 줄인 뒤 누를 때 옛 높이가 박힌다.
@@ -80,7 +81,7 @@ function _bn2RefreshHint(block) {
     //   겹치면 시각적으로 똑같이 틀어진다. 실측에서 이 가드 때문에 경고가 안 떴다.
     // ★«구간» 겹침으로 판정한다 — tX+tW > iX 만 보면 「이미지가 항상 오른쪽」을 가정하는 것이라
     //   swap 으로 좌우가 뒤집힌 뒤엔 «항상 참»이 돼 정상 배치에도 경고가 상주한다(QA BUG-3).
-    out.textContent = '텍스트가 이미지와 겹칩니다';
+    out.textContent = _fr('Text overlaps the image', '텍스트가 이미지와 겹칩니다');
     row.style.display = '';
     row.querySelector('#bn2-fit-h')?.remove();
   } else {
@@ -118,7 +119,7 @@ export function showBanner02Properties(block, activeIdxArg) {
   const _bn2CanFullBleed = _bn2IsFullBleed || effectiveSectionPadX(block) > 0;
   const variants = window.BANNER02_VARIANTS || { frame_8: {}, wide_4x1: {} };
   const variantOpts = Object.keys(variants).map(k =>
-    `<option value="${k}"${d.variant === k ? ' selected' : ''}>${variants[k].label || k}</option>`
+    `<option value="${k}"${d.variant === k ? ' selected' : ''}>${_fr({ frame_8: 'Horizontal banner', wide_4x1: 'Wide 4:1' }[k], variants[k].label) || variants[k].label || k}</option>`
   ).join('');
 
   // 가변 텍스트 lines
@@ -132,7 +133,7 @@ export function showBanner02Properties(block, activeIdxArg) {
     //     우측이 사실상 유일한 복구 수단이 되는 순간이 있다(⑸의 min-height 와 한 쌍).
     const _isEmpty = !String(line.text || '').trim();
     const _open = _isEmpty || discSecOpen(block, `bn2-line-${idx}`);
-    const _preview = _isEmpty ? '(빈 줄)' : String(line.text).replace(/\s+/g, ' ').slice(0, 24);
+    const _preview = _isEmpty ? _fr('(empty line)', '(빈 줄)') : String(line.text).replace(/\s+/g, ' ').slice(0, 24);
     return `
     <div data-line-row="${idx}" data-sec-item>
       <!-- ★줄 머리 한 줄에 «역할 · 번호 · 미리보기 · 삭제» 를 모은다.
@@ -147,18 +148,18 @@ export function showBanner02Properties(block, activeIdxArg) {
         </select>
         <span style="color:var(--ui-text-muted);">#${idx + 1}</span>
         <span style="color:var(--ui-text-muted);">${_escAttr(_preview)}</span>`, _open).replace('role="button"', `role="button" aria-expanded="${_open}"`)}
-        <button type="button" class="prop-icon-btn" data-line-remove="${idx}" title="삭제" aria-label="삭제"
+        <button type="button" class="prop-icon-btn" data-line-remove="${idx}" title="${_fr('Remove', '삭제')}" aria-label="${_fr('Remove', '삭제')}"
                 onclick="event.stopPropagation()"
                 style="flex:0 0 auto;${lines.length <= 1 ? 'opacity:0.4;pointer-events:none;' : ''}">−</button>
       </div>
       <div data-line-editor="${idx}" style="display:${_open ? 'block' : 'none'};">
       <div class="prop-row">
-        <span class="prop-label">여백위</span>
+        <span class="prop-label">${_fr('Top spacing', '여백위')}</span>
         <input type="number" class="prop-number" data-line-gap="${idx}" min="0" max="400" value="${line.gapTop}">
       </div>
 
       <div class="prop-color-row">
-        <span class="prop-label">글자색</span>
+        <span class="prop-label">${_fr('Text color', '글자색')}</span>
         ${colorFieldHTML({ idPrefix: 'bn2-line-' + idx + '-col', hex: line.color || '#000000' })}
       </div>
       </div>
@@ -186,14 +187,14 @@ export function showBanner02Properties(block, activeIdxArg) {
           return lines.map((l, i) => {
             const nm = SHORT[l.kind] || KIND_LABELS[l.kind] || l.kind;
             const lbl = dup[l.kind] > 1 ? `${nm} ${i + 1}` : nm;
-            return `<button class="prop-align-btn${activeIdx === i ? ' active' : ''}" data-line-chip="${i}" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="${(l.text || '').replace(/"/g, '&quot;').slice(0, 40) || '(빈 줄)'}">${lbl}</button>`;
+            return `<button class="prop-align-btn${activeIdx === i ? ' active' : ''}" data-line-chip="${i}" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="${(l.text || '').replace(/"/g, '&quot;').slice(0, 40) || _fr('(empty line)', '(빈 줄)')}">${lbl}</button>`;
           }).join('');
         })()}
-        <button class="prop-align-btn${activeIdx === null ? ' active' : ''}" data-line-chip="all" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="모든 줄을 한꺼번에 펼칩니다">전체</button>
+        <button class="prop-align-btn${activeIdx === null ? ' active' : ''}" data-line-chip="all" style="flex:0 1 auto;min-width:0;font-size:11px;padding:2px 8px;white-space:nowrap;" title="${_fr('Expand all lines', '모든 줄을 한꺼번에 펼칩니다')}">${_fr('All', '전체')}</button>
       </div>` : '';
 
   const linesHTML = chipStrip + lines.map((l, i) => (activeIdx === null || activeIdx === i) ? lineRow(l, i) : '').join('') + `
-      <button class="prop-btn" id="bn2-line-add" data-own="content" style="width:100%;">+ 텍스트 줄 추가</button>`;   /* data-own: 줄 «추가» 단추 — 바로 앞 형제(줄 칸)에 글 색 칸이 들어 있어 게이트 색짝 어림이 line+color=Stroke 로 끈다 */
+      <button class="prop-btn" id="bn2-line-add" data-own="content" style="width:100%;">${_fr('+ Add text line', '+ 텍스트 줄 추가')}</button>`;   /* data-own: 줄 «추가» 단추 — 바로 앞 형제(줄 칸)에 글 색 칸이 들어 있어 게이트 색짝 어림이 line+color=Stroke 로 끈다 */
 
   /* right-panel-unify U5 — 옛 절(Variant · 좌우 바꾸기 · Size · Background · Text Lines · 줄 카드 · Image · Text Align)을 정본 절로.
      좌우 바꾸기 = 배치 구조 → Layout(Text Align 과 같은 절) · 패딩 제외 → Padding · 반경 → Appearance · 배경색 → Fill · 줄(칩·카드·추가)과 이미지 → Content. */
@@ -210,15 +211,15 @@ export function showBanner02Properties(block, activeIdxArg) {
     }),
     sections: [
       sec('kind', `
-      <div class="prop-row"><span class="prop-label">변형</span><select class="prop-select" id="bn2-variant">${variantOpts}</select></div>`),
+      <div class="prop-row"><span class="prop-label">${_fr('Variant', '변형')}</span><select class="prop-select" id="bn2-variant">${variantOpts}</select></div>`),
       sec('content', `${linesHTML}
       <div class="prop-row" style="gap:4px;">
-        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? '이미지 교체' : '이미지 추가'}</button>
-        ${d.imgSrc ? '<button class="prop-btn prop-btn-danger" id="bn2-img-clear" style="flex:1;">제거</button>' : ''}
+        <button class="prop-btn" id="bn2-img-upload" style="flex:1;">${d.imgSrc ? _fr('Replace image', '이미지 교체') : _fr('Add image', '이미지 추가')}</button>
+        ${d.imgSrc ? `<button class="prop-btn prop-btn-danger" id="bn2-img-clear" style="flex:1;">${_fr('Remove', '제거')}</button>` : ''}
       </div>
       <div class="prop-align-group" id="bn2-fit-group" style="display:flex;gap:4px;margin-top:4px;">
-        <button class="prop-align-btn${(d.imgFit || 'cover') === 'cover' ? ' active' : ''}" data-fit="cover" style="flex:1;font-size:11px;">꽉 채우기</button>
-        <button class="prop-align-btn${d.imgFit === 'contain' ? ' active' : ''}" data-fit="contain" style="flex:1;font-size:11px;">원본 비율</button>
+        <button class="prop-align-btn${(d.imgFit || 'cover') === 'cover' ? ' active' : ''}" data-fit="cover" style="flex:1;font-size:11px;">${_fr('Cover', '꽉 채우기')}</button>
+        <button class="prop-align-btn${d.imgFit === 'contain' ? ' active' : ''}" data-fit="contain" style="flex:1;font-size:11px;">${_fr('Contain', '원본 비율')}</button>
       </div>`),
       /* ★표준 Typography(B7) — 열린 줄(칩 scope · 위 lineRow 와 같은 규칙)마다 부품 한 벌 · 접두 bn2-line-<n>-typo.
          줄 크기 칸은 옛 표식 data-line-size-num 을 그대로 단다(옛 spec·배선이 그것으로 찾는다) · 저장 키 fontFamily/fontWeight/size/letterSpacing 무변.
@@ -233,13 +234,13 @@ export function showBanner02Properties(block, activeIdxArg) {
       <span class="prop-field-label">Text alignment</span>   <!-- ★C8 A(layout_v1.29 · 현빈 13077 · 12601 R8 «글 정렬 = Typography») — Layout 에서 옮김 · id·data-align·배선 무변 -->
       <div class="prop-align-group" id="bn2-align-group">
         ${/* std128 W8 — 손짠 svg 단추 → 공용 alignBtn(text · _helpers.js:344) · data-align 값 그대로 */
-          [['left', '왼쪽 정렬'], ['center', '가운데 정렬'], ['right', '오른쪽 정렬']].map(([k, lab]) => alignBtn('text', k, { label: lab, title: lab, active: (d.align || 'left') === k, attrs: { 'data-align': k } })).join('')}
+          [['left', _fr('Align left', '왼쪽 정렬')], ['center', _fr('Align center', '가운데 정렬')], ['right', _fr('Align right', '오른쪽 정렬')]].map(([k, lab]) => alignBtn('text', k, { label: lab, title: lab, active: (d.align || 'left') === k, attrs: { 'data-align': k } })).join('')}
       </div>`, _fd),
       sec('position', `
-      <span class="prop-field-label" title="글 상자 자리(배너 안) — 비우면 프리셋 기본값">Text</span>${positionSectionHTML({ prefix: 'bn2', posEl: null, xy: false, liveXY: { xId: 'bn2-tx', yId: 'bn2-ty', x: d.textXTuned === '1' ? (parseInt(d.textX) || 0) : '', y: d.textYTuned === '1' ? (parseInt(d.textY) || 0) : '' } })}`),   // A9 — 텍스트 X/Y = liveXY 부품(id·키 무변)
+      <span class="prop-field-label" title="${_fr('Text box position in the banner — leave empty for the preset default', '글 상자 자리(배너 안) — 비우면 프리셋 기본값')}">Text</span>${positionSectionHTML({ prefix: 'bn2', posEl: null, xy: false, liveXY: { xId: 'bn2-tx', yId: 'bn2-ty', x: d.textXTuned === '1' ? (parseInt(d.textX) || 0) : '', y: d.textYTuned === '1' ? (parseInt(d.textY) || 0) : '' } })}`),   // A9 — 텍스트 X/Y = liveXY 부품(id·키 무변)
       sec('size', `
       ${/* ★표준 Layout L2(현빈 261124 L-4 · 시안 #mkp-layoutstd) — W/H 줄(숫자 칸 id·범위·dataset.bannerW/bannerH 무변) · H «비우면 자동» = 배선에서 placeholder·data-empty="auto"(아래 _bn2HAuto) · 사슬 막힘(H 가 비우면 자동) */
-        layoutSizeRowHTML({ prefix: 'bn2', chain: { on: false, blocked: BN2_CHAIN_WHY },
+        layoutSizeRowHTML({ prefix: 'bn2', chain: { on: false, blocked: BN2_CHAIN_WHY() },
           w: { id: 'bn2-w', value: parseInt(d.bannerW) || 780, min: 100, max: 1600 },
           h: { id: 'bn2-h', value: d.autoHeight === 'false' ? (parseInt(d.bannerH) || 260) : '', min: 40, max: 1200 } })}
       ${/* A9(지디 261128 · g4#15) — 손짠 «텍스트 X · 폭 · Y» 줄 걷음 · 폭 = 표준 한 칸 · X/Y = Position 절 · id·키 textW/textWTuned 무변 · placeholder = 배선(_bn2Preset) */
@@ -248,7 +249,7 @@ export function showBanner02Properties(block, activeIdxArg) {
         <span class="prop-hint" id="bn2-hint"></span>
       </div>`),
       sec('special', `
-      <div class="prop-row"><button class="prop-btn" id="bn2-swap" style="width:100%;">↔ 이미지·텍스트 좌우 바꾸기</button></div>`, { title: 'Banner' }),   // 탭 이사(지디 갈림 판정 · f4 5d4171189): 좌우 바꾸기 = 블럭만의 손잡이 → Component special:Banner · 단추 꼴·id·배선 그대로(Layout 절 = 이 줄뿐이라 비면 안 그림)
+      <div class="prop-row"><button class="prop-btn" id="bn2-swap" style="width:100%;">${_fr('↔ Swap image and text', '↔ 이미지·텍스트 좌우 바꾸기')}</button></div>`, { title: 'Banner' }),   // 탭 이사(지디 갈림 판정 · f4 5d4171189): 좌우 바꾸기 = 블럭만의 손잡이 → Component special:Banner · 단추 꼴·id·배선 그대로(Layout 절 = 이 줄뿐이라 비면 안 그림)
       sec('padding', _bn2CanFullBleed ? layoutPadExcludeClipHTML({ exclude: { id: 'bn2-fullbleed-toggle', checked: _bn2IsFullBleed } }) : ''),   // C8 A(13320) — 공용 체크 줄
       sec('appearance', `
       ${appearanceSectionHTML({ prefix: 'bn2', std366: _f6, op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'bn2-radius-num', corners: readCorners(block.dataset, 'radius', block.dataset.radius), value: parseInt(d.radius) || 0, max: 60 } })}   <!-- ★표준 Appearance A2(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·dataset.radius·범위 무변 -->`, { ..._fd, headTools: appearanceHeadToolsHTML({ prefix: 'bn2' }) }),
@@ -304,7 +305,7 @@ export function showBanner02Properties(block, activeIdxArg) {
   /* H «빈 값 = 자동»(옛 그대로 · 배선 = 아래 bindAutoNum) — 부품 칸엔 placeholder 가 없어 여기서 단다(가드: 비지 않은 placeholder = 빈 값 커밋 · N9 선언 data-empty="auto") + 라벨 끌기 */
   const _bn2HAuto = propPanel.querySelector('#bn2-h');
   if (_bn2HAuto) {
-    _bn2HAuto.placeholder = String(parseInt(d.bannerH) || 260); _bn2HAuto.dataset.empty = 'auto'; _bn2HAuto.title = '비우면 내용에 맞춰 자동';
+    _bn2HAuto.placeholder = String(parseInt(d.bannerH) || 260); _bn2HAuto.dataset.empty = 'auto'; _bn2HAuto.title = _fr('Leave empty to fit content', '비우면 내용에 맞춰 자동');
     wireNumberScrub(document.getElementById('bn2-h-scrub'), _bn2HAuto, { min: 40, max: 1200 });
   }
 
@@ -340,7 +341,7 @@ export function showBanner02Properties(block, activeIdxArg) {
   /* A9 — 부품 칸엔 placeholder·범위가 없어 여기서 단다(H 칸 _bn2HAuto 와 같은 길) · 폭 칸 = 라벨 끌기 · rpqa g4#34 title 첫머리 = 흐린 까닭(g3#7 «Fill — » 꼴) */
   [['bn2-tx', 'textX', 0, 1600], ['bn2-ty', 'textY', 0, 1200], ['bn2-tw', 'textW', 20, 1600]].forEach(([id, k, min, max]) => {
     const el = propPanel.querySelector('#' + id); if (!el) return;
-    Object.assign(el, { placeholder: String(parseInt(d[k]) || 0), title: '프리셋 기본값 — 흐린 숫자 = 아직 안 고친 값 · 넣으면 고정 · 비우면 다시 프리셋', min: String(min), max: String(max) }); el.dataset.empty = 'auto';
+    Object.assign(el, { placeholder: String(parseInt(d[k]) || 0), title: _fr("Preset default — a dimmed number hasn't been changed · enter a value to set it · clear it to go back to the preset", '프리셋 기본값 — 흐린 숫자 = 아직 안 고친 값 · 넣으면 고정 · 비우면 다시 프리셋'), min: String(min), max: String(max) }); el.dataset.empty = 'auto';
   });
   wireNumberScrub(document.getElementById('bn2-tw-scrub'), propPanel.querySelector('#bn2-tw'), { min: 20, max: 1600 });
   bindAutoNum('bn2-tx', 'textX',   'textXTuned', '1', 'textX');

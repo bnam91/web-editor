@@ -39,6 +39,7 @@ const cornersRedraw = (w, a) => globalThis.cornerRadii?.cornersRedraw(w, a) ?? t
 import { appearanceHeadToolsHTML } from './_appearance-section.js';   // 표준 Appearance A4(머리 눈)
 import { layoutSizeRowHTML, layoutGapSlotHTML, layoutPadSlotHTML, layoutPadExcludeClipHTML, layoutAlignHTML, layoutSlotNumberHTML, wireLayoutSection, LAY_AUTO_WHY, LAY_SIZING } from './_layout-section.js';   // 표준 Layout L2~L4
 import { wireNumberScrub, isFieldOff, setFieldOff, setCtlOff } from './_helpers.js';   // 너비 칸 라벨 끌기(«빈 값 = 자동» 칸이라 확정 길은 옛 그대로)
+const _fc = (en, ko) => (window.dstdApply?.FAMILY?.chart ? en : ko);   // 차트 켬 영어(대성 WORDS-ctab-ANSWER 1e3be3c5 ㉯ · 지디 판) — 켬만 · 끔 = 옛 한글 그대로(바이트 0) · 깃발은 그릴 때 읽음(실릴 때 한 번 읽기 0)
 
 /* ══ 줄(line) 선택 — 「지금 우측 패널이 보고 있는 줄」 ═══════════════════════
  * ★블록별로 «주소»(r,c,li)를 기억한다. prop-banner02.js 의 _bn2ActiveLine 선례(어휘까지 빌린다).
@@ -1488,7 +1489,7 @@ const _GRD_ADD_IMG_OPTS = `
           <option value="circle">Circle image</option>`;
 const _grdAddKindSelectHtml = (kinds = _GRD_KINDS, extra = '') => `
         <select class="prop-select" id="grd-line-add-kind" style="flex:1 1 96px;min-width:0;width:auto;"
-                title="고른 종류로 새 줄을 만든다 (단축키 T=텍스트 · G=여백 · K=아이콘)">
+                title="${_fc('Add a row of the chosen type (shortcuts: T = text · G = gap · K = icon)', '고른 종류로 새 줄을 만든다 (단축키 T=텍스트 · G=여백 · K=아이콘)')}">
           <option value="">Add row</option>
           ${_grdKindOptsHtml(kinds, null)}${extra}
         </select>`;
@@ -1665,16 +1666,17 @@ function _grdNestHintHtml(nestHit) {
       <div class="prop-section-title">줄 (중첩 칸 안)</div>
       <div class="prop-hint">이 줄입니다 — 중첩 칸 «안»의 ${_grdEsc(kind)} 줄</div>${/* ★1109t1A 게이트(지디) — 「아직 고치는 건…다음 판」·「주소 r,c…」 두 줄은 사용자에게 개발자 말·약속이라 지웠다(불필요한 프롭힌트) */ ''}
       <div class="prop-row" style="align-items:center;gap:6px;flex-wrap:wrap;">${nestHit.np.includes('/') ? '' : /* ★1109t1A2 깊이 1만 · 중첩 종류는 _GRD_KINDS 에 없다(E12/E13) · 사진/원은 우클릭(이미지 추가/원형 이미지 추가)과 같은 이름 · 만드는 꼴은 grdNewLineSpec('photo'|'circle') 한 곳 */
-          _grdAddKindSelectHtml(_GRD_KINDS, _GRD_ADD_IMG_OPTS) + _GRD_DUP_DEL_BTNS}
-        <button id="grd-nest-outer-btn" class="prop-btn-sm" title="이 칸을 품은 바깥 줄을 고릅니다 (Esc 와 같음)">Select parent row</button>
+          _grdAddKindSelectHtml(_GRD_KINDS, _GRD_ADD_IMG_OPTS) + _GRD_DUP_DEL_BTNS()}
+        <button id="grd-nest-outer-btn" class="prop-btn-sm" title="${_fc('Select the outer row that holds this cell (same as Esc)', '이 칸을 품은 바깥 줄을 고릅니다 (Esc 와 같음)')}">Select parent row</button>
       </div>
     </div>`;
 }
 const _grdEsc = (v) => String(v).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 /* [줄 복사]·[줄 삭제] — 바깥 줄바와 «두 칸 안» 줄(_grdNestHintHtml)이 같은 단추·같은 배선(_grdWireLineBar)을 쓴다. ⛔두 벌로 적지 마라. */
-const _GRD_DUP_DEL_BTNS = `        <button id="grd-line-dup-btn" class="prop-btn-sm"
-                title="이 줄을 그대로 한 벌 더 만들어 «바로 아래»에 넣습니다 (⌘Z 로 복원)">Duplicate row</button>
+// 함수 = 그릴 때마다 깃발 읽음(읽어 들일 때 한 번이면 켬 영어 안 섬) · 글 바이트 무변
+const _GRD_DUP_DEL_BTNS = () => `        <button id="grd-line-dup-btn" class="prop-btn-sm"
+                title="${_fc('Duplicate this row right below (⌘Z to undo)', '이 줄을 그대로 한 벌 더 만들어 «바로 아래»에 넣습니다 (⌘Z 로 복원)')}">Duplicate row</button>
         <button type="button" id="grd-line-del-btn" class="prop-icon-btn"
                 title="Remove" aria-label="Remove row">−</button>
 `;
@@ -1740,7 +1742,7 @@ ${_grdAddKindSelectHtml(H.kinds, H.kind === 'grid' ? _GRD_ADD_IMG_OPTS : '')}${H
       </div>
       <div class="prop-row" style="align-items:center;gap:6px;flex-wrap:wrap;">
 ${_grdAddKindSelectHtml(H.kinds, H.kind === 'grid' ? _GRD_ADD_IMG_OPTS : '')}
-${_GRD_DUP_DEL_BTNS}      </div>
+${_GRD_DUP_DEL_BTNS()}      </div>
     </div>`;
 }
 
@@ -1928,7 +1930,7 @@ function _grdImageSectionHtml(anyHit, block, host = null, coreOnly = false) {
       </div>
       <div class="prop-row">
         <span class="prop-label" title="원 «안» 가운데에 들어갑니다. 넘치면 원 모양으로 잘립니다 · 여러 줄 가능(t5-12)">Text</span>
-        <textarea class="prop-input" id="grd-img-ctext" rows="2" placeholder="원 안에 넣을 글자" style="flex:1 1 0;min-width:0;font-size:11px;min-height:36px;resize:vertical;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:4px 8px;"></textarea>
+        <textarea class="prop-input" id="grd-img-ctext" rows="2" placeholder="${_fc('Text inside the circle', '원 안에 넣을 글자')}" style="flex:1 1 0;min-width:0;font-size:11px;min-height:36px;resize:vertical;background:#1a1a1a;color:#e5e5e5;border:1px solid #333;border-radius:4px;padding:4px 8px;"></textarea>
       </div>
       <div class="prop-row" style="align-items:center;gap:6px;">
         <select class="prop-select" id="grd-circle-kid-add" style="flex:1 1 0;min-width:0;width:auto;" aria-label="Add to circle"
@@ -2822,7 +2824,7 @@ function _ratioRowHtml(cols, c29 = false) {
 function _flattenRowHtml(rows, cols) {
   if (!rows || rows.length < 2) return '';
   return `
-        <button class="prop-btn" id="grd-flatten-cols" style="width:100%;margin-top:6px;" title="${rows.length}행을 열 ${cols.length}개의 «줄 묶음» 으로 접는다 — 그러면 칼럼마다 높이를 따로 준다 (⌘Z 복원)">Flatten columns</button>`;
+        <button class="prop-btn" id="grd-flatten-cols" style="width:100%;margin-top:6px;" title="${_fc(`Fold ${rows.length} rows into ${cols.length} column stacks, so each column can set its own heights (⌘Z to undo)`, `${rows.length}행을 열 ${cols.length}개의 «줄 묶음» 으로 접는다 — 그러면 칼럼마다 높이를 따로 준다 (⌘Z 복원)`)}">Flatten columns</button>`;
 }
 
 /* ★343(현빈 11612·11762 · 지디 판정 261205) — 접이식 머리 = 세 칸 한 줄 [이름 · 지금 값 · 엔드슬롯 접기 토글](옛 꺾쇠 머리 걷음)
@@ -2873,7 +2875,7 @@ function _rowHeightHtml(rows, block) {
       </div>`).join('');
   return `
       <div data-scope="block row">
-${_grdFoldHeadHtml('grd-rowh-toggle', 'Row height', `${rows.length}행`, open)}
+${_grdFoldHeadHtml('grd-rowh-toggle', 'Row height', _fc(`${rows.length} rows`, `${rows.length}행`), open)}
       <div id="grd-rowh-body" style="display:${open ? 'block' : 'none'};">
       <div class="prop-row" style="align-items:flex-start;">
         <span class="prop-label" style="padding-top:4px;">Row height</span>
@@ -2908,7 +2910,7 @@ function _childGapRowHtml(block) {
   const v = window.gridChildGap?.(block) ?? 24;
   const lo = window.GRID_CHILD_GAP_MIN ?? 0, hi = window.GRID_CHILD_GAP_MAX ?? 80, st = window.GRID_CHILD_GAP_STEP ?? 2;
   return `
-      <div data-scope="block" title="격자와 아래 블럭 사이·블럭끼리 간격(px)">${layoutSlotNumberHTML({ id: 'grd-child-gap-number', label: '블럭 간격', value: v, min: lo, max: hi, step: st })}</div>`;   // 표준 Layout L4 블럭 슬롯 숫자(슬라이더 걷음 · id·키·범위·step 무변)
+      <div data-scope="block" title="${_fc('Gap between the grid and the blocks below, and between those blocks (px)', '격자와 아래 블럭 사이·블럭끼리 간격(px)')}">${layoutSlotNumberHTML({ id: 'grd-child-gap-number', label: '블럭 간격', value: v, min: lo, max: hi, step: st })}</div>`;   // 표준 Layout L4 블럭 슬롯 숫자(슬라이더 걷음 · id·키·범위·step 무변)
 }
 
 /* ── G19 「＋ 블럭 넣기 ▾」 — 그리드 «밑»에 블럭을 쌓는다(블럭 선택 + T/G/K 는 지금처럼 «뒤 형제»: insert-anchor G3).
@@ -3026,7 +3028,7 @@ function _grdOutlineSectionHtml(block) {
       edgeSelectHTML({ prefix: 'grd-outline', edges: GRID_OUTLINE_SIDES, on: GRID_OUTLINE_SIDES.filter(sd => o.on[sd]), groupId: 'grd-outline-group', label: '',
         btnAttrs: (k) => (GRID_OUTLINE_SIDES.includes(k) ? `data-outline-side="${k}"` : k === 'all' ? `data-outline-all="1"` : k === 'none' ? `data-outline-all="0"` : '') })}${/* 294 GRID-OUTLINE-WIDTH-KEY-01 · 같은 줄에 잇는다(꺼진 판 패널 HTML 바이트 무변 · bt2-safety T6) — 켠 변이 있을 때만 굵기·색(표준 Stroke 부품 · 새 CSS 0 · 위치 = 안쪽 고정: 블럭 border + border-box) */
       GRID_OUTLINE_SIDES.some(sd => o.on[sd]) ? '\n      ' + strokeSectionHTML({ prefix: 'grd-outline-stroke', width: o.width, maxWidth: GRID_BORDER_W_MAX, align: 'inside', canAlign: false,
-        alignWhy: '위치 — 외곽선은 블럭 안쪽에 긋습니다', colorHtml: window.colorFieldHTML({ idPrefix: 'grd-outline-color', ids: { color: 'grd-outline-color' }, hex: swatchHex(o.color, '#d0d0d0'), alpha: false, gradientCss: o.color, label: '외곽선 색' }) }) : ''}
+        alignWhy: _fc('Position: the outline is drawn inside the block', '위치 — 외곽선은 블럭 안쪽에 긋습니다'), colorHtml: window.colorFieldHTML({ idPrefix: 'grd-outline-color', ids: { color: 'grd-outline-color' }, hex: swatchHex(o.color, '#d0d0d0'), alpha: false, gradientCss: o.color, label: '외곽선 색' }) }) : ''}
     </div>`;
 }
 
@@ -3205,7 +3207,7 @@ function _grdRuleAxisHtml(ax, ru) {
   const chips = ru.on.map((v, i) => `<button type="button" class="prop-btn-sm${v ? ' active' : ''}"
               data-rule-ax="${ax}" data-rule-i="${i}" style="min-width:24px;padding:1px 5px;"
               aria-pressed="${v ? 'true' : 'false'}"
-              title="${ax === 'col' ? `${i + 1}·${i + 2}번째 열 사이` : `${i + 1}·${i + 2}번째 행 사이`}의 줄을 켜고 끕니다">${i + 1}</button>`).join('');
+              title="${_fc(ax === 'col' ? `Turn the line between columns ${i + 1} and ${i + 2} on or off` : `Turn the line between rows ${i + 1} and ${i + 2} on or off`, `${ax === 'col' ? `${i + 1}·${i + 2}번째 열 사이` : `${i + 1}·${i + 2}번째 행 사이`}의 줄을 켜고 끕니다`)}">${i + 1}</button>`).join('');
   return `
         <div class="prop-row" style="gap:4px;flex-wrap:wrap;">
           <span class="prop-label" style="flex:0 0 auto;" title="${_GRD_RULE_AX_NAME[ax]}">${_GRD_RULE_AX_LABEL[ax]}</span>
@@ -3214,16 +3216,16 @@ function _grdRuleAxisHtml(ax, ru) {
           ${chips}
         </div>
         <div class="prop-row">
-          <span class="prop-label" title="줄의 굵기(px). 간격보다 굵으면 그대로 넘칩니다">Line weight / Inset</span>
-          <input type="number" class="prop-number" id="${id('w')}" min="1" max="${GRID_RULE_W_MAX}" placeholder="1" value="${ru.width}" title="굵기(px)">
-          <input type="number" class="prop-number" id="${id('inset')}" min="0" max="${GRID_RULE_INSET_MAX}" placeholder="0" value="${ru.inset || ''}" title="양끝 들여쓰기(px). 0 = 칸 전체">
+          <span class="prop-label" title="${_fc('Line weight (px). Overflows if thicker than the gap', '줄의 굵기(px). 간격보다 굵으면 그대로 넘칩니다')}">Line weight / Inset</span>
+          <input type="number" class="prop-number" id="${id('w')}" min="1" max="${GRID_RULE_W_MAX}" placeholder="1" value="${ru.width}" title="${_fc('Weight (px)', '굵기(px)')}">
+          <input type="number" class="prop-number" id="${id('inset')}" min="0" max="${GRID_RULE_INSET_MAX}" placeholder="0" value="${ru.inset || ''}" title="${_fc('Inset at both ends (px). 0 = full cell', '양끝 들여쓰기(px). 0 = 칸 전체')}">
         </div>
         <div class="prop-row">
-          <span class="prop-label" title="${ru.inset > 0 ? '들여쓰기가 0 일 때만 «통짜»가 뜻을 가집니다(둘은 반대말입니다)' : '통짜 = 반대 축 간격까지 가로질러 한 줄로 이어집니다'}">Span</span>
+          <span class="prop-label" title="${ru.inset > 0 ? _fc('Span only works when the inset is 0', '들여쓰기가 0 일 때만 «통짜»가 뜻을 가집니다(둘은 반대말입니다)') : _fc('Span: one continuous line across the gaps', '통짜 = 반대 축 간격까지 가로질러 한 줄로 이어집니다')}">Span</span>
           <select class="prop-select" id="${id('span')}"${ru.inset > 0 ? ' disabled' : ''}>${_grdOptsHtml(_GRD_RULE_SPAN_OPTS, ru.span)}</select>
         </div>
         <div class="prop-row" style="margin-bottom:0;">
-          <span class="prop-label" title="줄 색. 비우면 기본 ${GRID_RULE_DEFAULT_COLOR}">Line color</span>
+          <span class="prop-label" title="${_fc(`Line color. Empty = default ${GRID_RULE_DEFAULT_COLOR}`, `줄 색. 비우면 기본 ${GRID_RULE_DEFAULT_COLOR}`)}">Line color</span>
           ${window.colorFieldHTML({ idPrefix: id('color'), ids: { color: id('color'), hex: id('hex') }, hex, alpha: false, empty: !hasColor, gradientCss: hasColor ? ru.color : '', placeholder: 'Default', label: `${_GRD_RULE_AX_NAME[ax]} · Line color` })}
         </div>`;
 }
@@ -3923,7 +3925,7 @@ ${_grdKindSelectHtml(line, H.kinds)}
           <input type="number" class="prop-number" id="grd-line-gap-h" aria-label="Spacer height" min="${GAP_MIN}" max="${GAP_MAX}" placeholder="${GRID_GAP_LINE_H}" value="${gridNumOr(line.height, '')}">
         </div>` : ''}
         ${isDivider ? `<div class="prop-row">
-          <span class="prop-label" title="구분선의 굵기(px). 비우면 기본 ${GRID_DIVIDER_H_MIN}">Weight</span>
+          <span class="prop-label" title="${_fc(`Divider weight (px). Empty = default ${GRID_DIVIDER_H_MIN}`, `구분선의 굵기(px). 비우면 기본 ${GRID_DIVIDER_H_MIN}`)}">Weight</span>
           <input type="number" class="prop-number" id="grd-divider-h" aria-label="Divider weight" min="${GRID_DIVIDER_H_MIN}" max="${GRID_DIVIDER_H_MAX}" placeholder="${GRID_DIVIDER_H_MIN}" value="${Number(line.height) || ''}">
         </div>
         <div class="prop-row">
@@ -3937,7 +3939,7 @@ ${_grdKindSelectHtml(line, H.kinds)}
         </div>` : ''}
         ${canAlign ? `<div class="prop-row">
           <span class="prop-label" title="이 «줄»만 정렬한다(기본 = 열을 따른다). 열 정렬 단추는 그 열 전체다">Alignment</span>
-          <select class="prop-select" id="grd-line-align" aria-label="Row alignment" title="${imgFull ? '그림 폭이 100%라 정렬이 안 보인다 — 줄일 데가 없어서다. Image 의 「폭(%)」를 줄이거나 캔버스에서 코너를 끌면 움직인다.' : '이 줄의 가로 정렬(기본 = 칸을 따른다)'}">${_grdOptsHtml(_GRD_CELL_ALIGNS, line.align)}</select>
+          <select class="prop-select" id="grd-line-align" aria-label="Row alignment" title="${imgFull ? _fc('The image is 100% wide, so alignment has no visible effect. Reduce Width in Image, or drag a corner on the canvas', '그림 폭이 100%라 정렬이 안 보인다 — 줄일 데가 없어서다. Image 의 「폭(%)」를 줄이거나 캔버스에서 코너를 끌면 움직인다.') : _fc('Horizontal alignment of this row (default: follows the cell)', '이 줄의 가로 정렬(기본 = 칸을 따른다)')}">${_grdOptsHtml(_GRD_CELL_ALIGNS, line.align)}</select>
         </div>` : ''}
         ${isText ? `<div class="prop-row">
           <span class="prop-label" title="배경을 주면 이 줄이 «알약»(둥근 인라인 배지)이 된다. 비우면 꺼진다.">Pill fill</span>
@@ -4508,6 +4510,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
     }
     window.pushHistory?.();
     _applyRatioInput(raw);
+    window.pushHistory?.();   // GRID-RATIO-HISTORY-LAZY-01 — 뒤 끝도 찍음(우측 패널 push-after 규약 · js/CLAUDE.md 히스토리 규약) · 앞 찍음만이면 꼭대기와 같아 버려지고 넣은 값은 ⌘Z 때에야 쌓였다 · 앞은 그대로(앞 편집이 안 찍었을 때 두 단계 합침 막음)
     window.scheduleAutoSave?.();
   });
   ratioReset?.addEventListener('click', () => {
@@ -4516,6 +4519,7 @@ ${/* 342(현빈 12478 · 11612 · 12108 «패널 안 힌트 0») — 「줄이�
     const equal = Array(cur.length).fill(1).join(':');
     window.pushHistory?.();                     // ★변경 «전»에(위와 같은 이유)
     _applyRatioInput(equal);
+    window.pushHistory?.();   // GRID-RATIO-HISTORY-LAZY-01 — 위와 같은 까닭(뒤 끝)
     window.scheduleAutoSave?.();
   });
 

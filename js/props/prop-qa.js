@@ -25,6 +25,7 @@ function _items(block) {
 }
 
 const _VERDICT_LABEL = { none: '미정', pass: 'PASS', fail: 'FAIL', revise: 'REVISE' };
+const _verdictLabel = (v) => (v === 'none' && window.dstdApply?.FAMILY?.card ? 'Undecided' : _VERDICT_LABEL[v]);   /* 켬만 영어(탑-b 표 c4a80dc7) */
 
 export function showQAProperties(block) {
   const ticket = block.dataset.ticket || '';
@@ -44,10 +45,10 @@ export function showQAProperties(block) {
   const TICKET = `
       <div class="prop-row"><span class="prop-label">티켓</span><span class="prop-value-text">${_esc(ticket) || '—'}</span></div>
       <div class="prop-row" style="align-items:flex-start;">
-        <span class="prop-label" style="padding-top:2px;">제목</span>
+        <span class="prop-label" style="padding-top:2px;">${window.dstdApply?.FAMILY?.card ? 'Title' : '제목'}</span>
         <span class="prop-value-text" style="white-space:normal; word-break:break-word;">${_esc(title) || '—'}</span>
       </div>
-      <div class="prop-row" title="체크·피드백 입력은 캔버스에서 직접(여기는 전문 확인용) · admin QA 전용 · 내보내기(PNG/Figma/HTML)에서 자동 제외"><span class="prop-label">판정</span><span class="prop-value-text">${_esc(_VERDICT_LABEL[verdict])}</span></div>`;
+      <div class="prop-row" title="${window.dstdApply?.FAMILY?.card ? 'Enter checks and feedback on the canvas (this is a read-only view) · admin QA only · excluded from PNG/Figma/HTML export' : '체크·피드백 입력은 캔버스에서 직접(여기는 전문 확인용) · admin QA 전용 · 내보내기(PNG/Figma/HTML)에서 자동 제외'}"><span class="prop-label">${window.dstdApply?.FAMILY?.card ? 'Verdict' : '판정'}</span><span class="prop-value-text">${_esc(_verdictLabel(verdict))}</span></div>`;
 
   renderPanel(block, {
     header: blockHeaderHTML({

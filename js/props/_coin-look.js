@@ -45,6 +45,7 @@ function norm(v) {
 }
 
 export function coinLookHTML(idp, value) {
+  const _en = !!window.dstdApply?.FAMILY?.sticker;   // ㉯ 켬 영어(각인 칸 글 · 대성 WORDS 5c8b7d02) · 끔 = 한글 바이트 그대로
   const v = norm(value);
   const custom = v.metal === 'custom';
   const on = (c) => (c ? ' active' : '');
@@ -63,7 +64,7 @@ export function coinLookHTML(idp, value) {
         ${colorFieldHTML({ idPrefix: `${idp}-side`, hex: v.side, alpha: 100 })}
       </div>
       <div class="prop-row"><span class="prop-label">각인</span>
-        <input type="text" class="prop-input" id="${idp}-glyph" value="${escHtml(v.glyph)}" placeholder="직접 입력 (1~${n}자)" aria-label="각인 글자 직접 입력" title="각인 글자 직접 입력 (1~${n}자) · 비우면 각인 없음">
+        <input type="text" class="prop-input" id="${idp}-glyph" value="${escHtml(v.glyph)}" placeholder="${_en ? `Type your own (1–${n} characters)` : `직접 입력 (1~${n}자)`}" aria-label="${_en ? 'Custom engraved text' : '각인 글자 직접 입력'}" title="${_en ? `Custom engraved text (1–${n} characters) · empty = none` : `각인 글자 직접 입력 (1~${n}자) · 비우면 각인 없음`}">
       </div>
       <div class="prop-row"><span class="prop-label">기호</span>${/* 공용 S17(g2#13) — 라벨 되살림: 공용 칩 줄(라벨 + 칩 다섯 이하 = 한 줄 · editor-props.css)이 버팀 */ ''}
         <div class="prop-align-group" id="${idp}-glyphs">
@@ -77,6 +78,9 @@ export function coinLookHTML(idp, value) {
 
 export function wireCoinLook(panel, idp, { get, set, commit }) {
   const $ = (id) => panel.querySelector('#' + id);
+  /* 빈 줄(rp f7 · 62) — 앞·옆면 색 안 덩이를 재질 따라 끌 때 그 덩이를 품은 표준 줄(.prop-std [data-rid])도 같이 hidden · 표준 패널 없으면(깃발 끔) closest 없음 = 손 0 */
+  const syncCustom = (on) => [`${idp}-face-row`, `${idp}-side-row`].forEach((id) => { const r = $(id); if (!r) return; r.style.display = on ? 'flex' : 'none'; const s = r.closest('.prop-std [data-rid]'); if (s) s.hidden = !on; });
+  if ($(`${idp}-face-row`)?.closest('.prop-std [data-rid]')) syncCustom(norm(get()).metal === 'custom');   // 그린 직후 한 번(표준 줄 있을 때만)
   const cur = () => norm(get());
 
   /* ── 재질 ── */
@@ -102,7 +106,7 @@ export function wireCoinLook(panel, idp, { get, set, commit }) {
       }
       set(patch);
       metalBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      [`${idp}-face-row`, `${idp}-side-row`].forEach((id) => { const r = $(id); if (r) r.style.display = metal === 'custom' ? 'flex' : 'none'; });
+      syncCustom(metal === 'custom');
       commit('코인 재질');
     });
   });

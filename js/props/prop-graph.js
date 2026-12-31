@@ -16,6 +16,7 @@ import '../graph-radial.js';   // 프로토 Z6-B — 「방사형」 유형의 �
 import { FX_SHADOW_DEFAULTS, FX_SHADOW_RANGES } from '../effects-shadow.js';   // 1017t1f4 — 그림자 x/y/blur 값·범위의 임자(⛔새 수 0 — 그 쪽을 그대로 읽는다)
 import { fxAddOffHTML } from '../effects-registry.js';   // 224 — 붙일 효과 없음 = 비활성 «효과 추가…» 머리
 import { effectRowHTML } from './_effects-section.js';   // 표준 Effects 줄(0.9.14 224)
+const _fc = (en, ko) => (window.dstdApply?.FAMILY?.chart ? en : ko);   // 차트 켬 영어(대성 WORDS-ctab-ANSWER 1e3be3c5 ㉯ · 지디 판) — 켬만 · 끔 = 옛 한글 그대로(바이트 0) · 깃발은 그릴 때 읽음(실릴 때 한 번 읽기 0)
 /* 표준 Typography 크기칸 하나(챗 선례 prop-chat.js) — 부위 이름은 칸 위 field-label. 숫자칸 id = <p>-size-number(부품 계약 _typo-section.js:216) */
 const _typoSize = (p, label, size, sizeMin, sizeMax) => `
       <span class="prop-field-label">${label}</span>${buildTypographySectionHtml({
@@ -251,7 +252,7 @@ function segListHTML(item, i) {
             <div class="grb-data-item grb-seg-item" data-item="${i}" data-seg="${j}">
               <input type="text" class="grb-data-label-input" value="${escHtml(sg && sg.label)}" placeholder="Segment label">
               <input type="number" class="grb-data-val-input" value="${Number(sg && sg.value) || 0}" min="0" max="9999">
-              <button type="button" class="prop-icon-btn grb-data-del-btn" data-item="${i}" data-seg="${j}" title="삭제" aria-label="삭제">−</button>
+              <button type="button" class="prop-icon-btn grb-data-del-btn" data-item="${i}" data-seg="${j}" title="${_fc('Remove', '삭제')}" aria-label="${_fc('Remove', '삭제')}">−</button>
               ${itemColorFieldHTML(sg || {}, j, { solidOnly: true, idPrefix: 'grb-seg-color-' + i + '-' + j, title: 'Segment color (empty = bar color, lighter toward the top)' })}
             </div>`).join('')}
             <button class="prop-btn-full grb-seg-add" data-item="${i}" title="Split this item into proportional segments (stacked from the bottom)">+ Add segment</button>
@@ -519,7 +520,7 @@ ${_rd ? '' : `      <div class="prop-row">
             <input type="text" class="grb-data-label-input" value="${escHtml(item.label)}" placeholder="Label">
             ${_rd ? '' : `<input type="number" class="grb-data-val-input" value="${_segOn && _segsOf(item).length ? _segSum(item.segments) : escHtml(item.value)}" min="0" max="9999"${_segOn && _segsOf(item).length ? ' readonly title="Sum of segment values"' : ''}>`}
             ${chartType === 'bar-pair' ? `<input type="number" class="grb-data-val-input grb-data-val2-input" value="${escHtml(item.value2 ?? 0)}" min="0" max="9999" title="Series B value">` : ''}
-            <button type="button" class="prop-icon-btn grb-data-del-btn" data-index="${i}" title="삭제" aria-label="삭제">−</button>
+            <button type="button" class="prop-icon-btn grb-data-del-btn" data-index="${i}" title="${_fc('Remove', '삭제')}" aria-label="${_fc('Remove', '삭제')}">−</button>
             ${_isPie ? `<button class="grb-data-icon-btn ${_sliceSel === i ? 'active' : ''}" data-slice-index="${i}" title="${_sliceSel === i ? 'Deselect slice' : 'Select this slice (per-slice settings)'}">${ITEM_SLICE_ICON}</button>` : ''}
             ${_shapeOn ? `<button class="grb-data-icon-btn ${item.shape ? 'active' : ''}" data-shape-index="${i}" title="${item.shape ? 'Clear this item\'s shape (use the block shape)' : 'Load SVG for this item only'}">${ITEM_SHAPE_ICON}</button>` : ''}
             ${(chartType === 'bar-v' || chartType === 'bar-h') ? itemColorFieldHTML(item, i) : (_isPie ? itemColorFieldHTML(item, i, { solidOnly: true }) : '')}
@@ -810,6 +811,7 @@ ${pieTagTypoRowsHTML(block)}
     window.grbVLabelPick?.(block, null);   // ★1017t1f5 — 같은 까닭(값 라벨 고르기도 색인이 다른 항목을 가리키지 않게)
     window.renderGraph(block);
     showGraphProperties(block);
+    window.pushHistory();   // GRAPH-ITEM-HISTORY-MERGE-01 — 지움 = 이력 한 칸(마디 ＋/✕ :844 꼴)
   });
 
   // 1013t1C4 — 항목 줄의 조각 버튼: 그 조각을 고르거나(꺼져 있으면) 푼다(켜져 있으면). 캔버스 표식을 쓰고 패널을 다시 연다.
@@ -889,6 +891,7 @@ ${pieTagTypoRowsHTML(block)}
     window.grbVLabelPick?.(block, null);   // ★1017t1f5 — 위 삭제와 같은 까닭
     window.renderGraph(block);
     showGraphProperties(block);
+    window.pushHistory();   // GRAPH-ITEM-HISTORY-MERGE-01 — 더함 = 이력 한 칸(마디 ＋/✕ :844 꼴)
   });
 
   /* 표준 Layout 배선(부품) — input = 범위 안이면 바로 · change = 잘라 + 이력 한 번 · 빈 칸 = 옛 값 되돌림 · 라벨 끌기 · 칸 없으면(차트 종류) 아무 일 없음 */

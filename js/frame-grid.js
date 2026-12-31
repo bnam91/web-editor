@@ -565,8 +565,8 @@ export const isGridBbgWrap = (el) => !!(el && el.dataset && el.dataset.gridBbg =
 export function frameGridBlockBgBlocked(host) {
   const p = host && host.parentElement;
   if (!p || isGridBbgWrap(p)) return '';
-  if (p.dataset.gfWrap !== undefined) return '옛 그리드에서 바꾼 «밑 블럭 감싼 틀» 안이라 블럭 배경을 켤 수 없어요';
-  if (host.style.position === 'absolute' || p.dataset.freeLayout === 'true') return '자유 배치 프레임 안 그리드는 블럭 배경을 켤 수 없어요';
+  if (p.dataset.gfWrap !== undefined) return window.dstdApply?.FAMILY?.frame ? "Can't add a block background inside a frame converted from an old grid" : '옛 그리드에서 바꾼 «밑 블럭 감싼 틀» 안이라 블럭 배경을 켤 수 없어요';
+  if (host.style.position === 'absolute' || p.dataset.freeLayout === 'true') return window.dstdApply?.FAMILY?.frame ? "Can't add a block background to a grid inside a freeform frame" : '자유 배치 프레임 안 그리드는 블럭 배경을 켤 수 없어요';
   return '';
 }
 /* 좌우 Padding = 풀블리드(칸 폭 옛과 같음) — 섹션 안쪽에 바로 놓였을 때만(프레임·칸 안이면 부모 자름에 잘림 → 안 함)

@@ -71,8 +71,11 @@ function pairRowArgs(src, id) {
     else if (src[i] === ')') { depth--; if (depth === 0) break; }
   }
   assert.ok(depth === 0, `_pairRow 인자 괄호가 안 닫힌다: ${id}`);
-  return src.slice(from + 1, i).split(',').map(s => s.trim());
+  return splitTop(src.slice(from + 1, i)).map(s => s.trim()).map(lab0);
 }
+/* 재는 자리(결과 본 뒤 · 지디 판): 쪼개기 = 괄호 깊이 따라(T( 안 쉼표 안 쪼갬) · 라벨 두 꼴만 — 옛 '한글' · T('한글', '빈 아닌 영어') 감쌈 → 그 한글 하나로 접음(한글 단언 무변) · 그 밖 꼴은 안 접음 */
+const lab0 = (a) => { const m = /^T\(('[^',]*'), '[^',]+'\)$/.exec(a); return m ? m[1] : a; };
+function splitTop(s) { const out = []; let d = 0, from = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && d === 0) { out.push(s.slice(from, i)); from = i + 1; } } out.push(s.slice(from)); return out; }
 
 /** `bindPair('zm-xxx', …)` 의 인자 목록. 없으면 null. */
 function bindPairArgs(src, id) {
@@ -94,6 +97,9 @@ test('T1 ★벌림 슬라이더 하한 = «정확히» 0 — 음수를 «만들�
   assert.ok(row, '벌림 슬라이더가 패널에서 사라졌다 — 아래는 잴 것이 없다');
   assert.equal(row.length, 6, `_pairRow(id,label,value,min,max,step) 여섯 인자가 아니다: ${row.join(' | ')}`);
   assert.equal(row[1], "'벌림'", `벌림 행을 잘못 짚었다: ${row.join(' | ')}`);
+  // 반례(재는 자리 넓힘 막이): 다른 한글·괄호 밖 꼴은 안 접힌다
+  for (const bad of ["T('벌린', 'Spread')", "T('벌림', '')", "U('벌림', 'Spread')", "T('벌림', 'Spread') + 'x'"])
+    assert.notEqual(pairRowArgs(`_pairRow('zm-spread', ${bad}, x, 0, 800, 1)`, 'zm-spread')[1], "'벌림'", `반례 접힘: ${bad}`);
 
   // ⑴ 슬라이더·숫자 상자의 min (한 인자가 둘 다 먹인다 — _pairRow 를 보라)
   assert.equal(row[3], '0', `벌림 하한이 ${row[3]} 다 — 현빈: 「음수 안 되게 양(陽) 간만」`);

@@ -9,7 +9,7 @@
  * 실행: npx playwright test --config=tests/dom/playwright.dom.config.js --workers=1 --retries=0 --reporter=line tests/dom/c7-layout-rpqa.dom.spec.js */
 const { test, expect } = require('@playwright/test');   const { installDimField } = require('./_dim-field.js'); test.beforeEach(async ({ page }) => { await installDimField(page); });   // S1 ④ 흐림 읽기 한 벌(지디 조건 ③ · 줄 번호 안 밀게 한 줄)
 const { NN, scenes, base, lostIds, openBlock } = require('./_c7-scene.js');
-const { judgeAll, lostBad, ALLOW } = require('./_c7-allow.js');
+const { judgeAll, lostBad, ALLOW, ON_ALLOW } = require('./_c7-allow.js');
 
 /* 지디 261223 판 ⓒ — dstd 깃발 켬(장면 R 에 data-std-doc)이면 바탕 대조 줄을 fixtures/dstd-layout-allow.json 줄(블럭·칸id·차꼴·근거)로만 더 허용 · 끔이면 옛 판정 그대로 */
 const DSTD_ALLOW = require('./fixtures/dstd-layout-allow.json').rows.filter((x) => x && x.블럭 && x.칸id && x.차꼴 && x.근거);
@@ -72,7 +72,7 @@ test('[판정] 바탕 대조 — 단계마다 expect.soft(빨강 하나가 뒤 �
   const B = base(), skip = ['12', ...ASSET, ...SHAPE, '69'];
   /* ★기대 바뀜(②시험 · 지디 판정 12-12 · C7-BASE-DIFF-0914) — 「바탕과 바이트 같음」 → 「허용 변화 목록(_c7-allow.js: 블럭 × 칸 id × 커밋 sha·현빈 번호) 밖 바뀜 0」
    *  (C8 A 정렬 이사 13077 · f6 켬 13590 · Grid picker 13671 …로 18 블럭 Layout 이 일부러 바뀜 · 스냅샷 c7-base.json 손 0 · 블럭·절 통째 허용 0) */
-  const d = dstdKeep(judgeAll(R, B, NN, skip), R);   /* 지디 261223 판 ⓒ — 켬 = 허용 파일 줄 밖 0 · 끔 = 옛 판정 */
+  const d = dstdKeep(judgeAll(R, B, NN, skip, dstdOn(R) ? ON_ALLOW : ALLOW), R);   /* 머리 빨 ⑤ — 켬 = _c7-allow.d 조각 on 줄 덧(근거 있는 줄만) */   /* 지디 261223 판 ⓒ — 켬 = 허용 파일 줄 밖 0 · 끔 = 옛 판정 */
   console.log('L6', d.length ? d.join(' | ') : '0');
   expect.soft(d, '★그 밖 블럭 Layout = 바탕 + 허용 변화 목록(블럭×칸 id×갈래)뿐').toEqual([]);
   const lost = lostIds(R, B, NN);
