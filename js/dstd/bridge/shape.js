@@ -41,7 +41,8 @@ const shapeExc = (fill, gap, gap1) => ({
   typography: SKIP,
 });
 /* Component 절(카탈로그 section-component-NN@main · 머리 줄 state = 앱 data-sec-state) — 다리 = 앱 id(노드째) · 덮개 = 문서 줄 rid */
-const OFFSET = { 'special:Offset Path': { 'shape-offset-d:0-0': 'shape-offset-d', 'shape-offset-join:0-0': 'shape-offset-join', 'shape-offset-apply:0-0': 'shape-offset-apply' } };
+/* 승격(promo-bridge-keys 488efc8c · 지디 261231) — 새 시안 22·25·26·27@dev40 = Join 제 줄 걷음 · Distance 줄(mol-num-select) 둘째 칸 */
+const OFFSET = { 'special:Offset Path': { 'shape-offset-d:0-0': 'shape-offset-d', 'shape-offset-d:0-1': 'shape-offset-join', 'shape-offset-apply:0-0': 'shape-offset-apply' } };
 const SHAPE_COMP = {
   rectangle: { doc: '22', sec: OFFSET },
   polygon: { doc: '26', sec: OFFSET },   /* U403-406(지디 261227) — 26 Component 문서 = Offset path 한 절 · 22·25·27 과 같은 꼴(compDoc 기계 셈에서 빠짐 발견) */
@@ -95,10 +96,9 @@ export default {
         fill: { skip: [...TXT_COL_SKIP, 'cvar'], drop: ['brg-fill-remove'], notes: [NO_TXT_COL('45 다리(prop-bridge.js)'), NO_CVAR('45'), 'U403 blk — 칠 − (brg-fill-remove) drop · 카탈로그 fill color 줄 note «앱 − 걷음 — 채움 없애기 = 눈 끔»(text.js FILL_EXC 꼴)'] } } },
     { sel: '.radial-block', p: 'rdl', compDoc: 'section-component-46@main',
       sec: {
-        kind: { 'rdl-shape:0-0': 'rdl-shape', ...RDL_RADIAL },   /* Radial 열쇠도 둠 = 문서 sec-radial state 가 kind 인 동안(지금 카탈로그) 옛 그림 그대로 · state special:Radial 로 바뀌면 이 몫 줄 없음 = 안 읽힘 */
-        'special:Radial': RDL_RADIAL,   /* U403 blk(지디 261227 판 · CTGTB4 46 Type·special:Radial 따로) — 앱에 없는 Radial 절 = applyComp compBody 덧 머리(상태 D)가 짓고 kind 절 칸을 패널 전체에서 찾아 옮김 · 문서 sec-radial state = special:Radial 때부터 */
-        content: { 'rdl-item-which:0-0': 'rdl-item-which', 'rdl-item-label:0-0': 'rdl-item-label', 'rdl-item-deg:0-0': 'rdl-item-deg', 'rdl-item-dx:0-0': 'rdl-item-dx', 'rdl-item-dy:0-0': 'rdl-item-dy', 'rdl-item-reset:0-0': 'rdl-item-reset',
-          'rdl-item-samples:0-0': 'rdl-item-samples', 'rdl-item-svg:0-0': 'rdl-item-svg', 'rdl-item-svg-apply:0-0': 'rdl-item-svg-apply', 'rdl-item-svg-msg:0-0': 'rdl-item-svg-msg' },
+        kind: { 'rdl-shape:0-0': 'rdl-shape', ...RDL_RADIAL },   /* 승격(promo-bridge-keys 488efc8c) — 새 시안 46@dev41 = Radial 줄 넷이 Type(kind) 띠 · 옛 'special:Radial' 몫 걷음(그 절이 문서에 없음 = 안 읽히던 열쇠) */
+        content: { 'rdl-item-which:0-0': 'rdl-item-which', 'rdl-item-label:0-0': 'rdl-item-label', 'rdl-item-deg:0-0': 'rdl-item-deg', 'rdl-item-dx:0-0': 'rdl-item-dx', 'rdl-item-dx:0-1': 'rdl-item-dy', 'rdl-item-reset:0-0': 'rdl-item-reset',
+          'rdl-item-samples:0-0': 'rdl-item-samples', 'rdl-item-svg:0-0': 'rdl-item-svg', 'rdl-item-svg-apply:0-0': ['rdl-item-svg-apply', 'rdl-item-svg-msg'] },   /* 승격 — dy = Gap 줄(mol-num2) 둘째 칸 · svg-msg 줄 걷음(46@dev40 46-17) → 거부 글 status 칸은 Apply 칸에 같이(배선 id 그대로 · 잃음 0) */
         /* U403 blk — 단추 고르개(mol-seg3·seg2·seg4) = 칸마다 단추 하나(배선 = id 로 · prop-radial.js:357 wireType) · 차례 = _CENTER_OPTS·_LABEL_OPTS(prop-radial.js:39-40) */
         'special:Center': { 'rdl-center-none:0-0': 'rdl-center-none', 'rdl-center-none:0-1': 'rdl-center-image', 'rdl-center-none:0-2': 'rdl-center-text', 'rdl-center-number:0-0': 'rdl-center-number', 'rdl-centerdx-number:0-0': 'rdl-centerdx-number',
           'rdl-centerclip-circle:0-0': 'rdl-centerclip-circle', 'rdl-centerclip-circle:0-1': 'rdl-centerclip-none', 'rdl-center-samples:0-0': 'rdl-center-samples' },
