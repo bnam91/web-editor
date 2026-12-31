@@ -15,7 +15,7 @@ const offOverlay = () => new Map([['/js/dstd/apply.js', fs.readFileSync(path.joi
 const allOff = (page) => page.evaluate(() => Object.values(window.dstdApply?.FAMILY || { x: 1 }).every((v) => v === false));
 async function scene(page, add, opts) {
   await page.setViewportSize({ width: 1700, height: 1100 });
-  const errs = opts ? await bootApp(page, opts) : await bootApp(page);
+  const errs = await bootApp(page, opts);   // opts 없음 = undefined = 하네스 옛 길 그대로 · 부름 글 하나(203 래칫)
   await page.evaluate(async (add) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove());
     const sec = await window.addSection(); window.deselectAll?.(); window.selectSection?.(sec);
