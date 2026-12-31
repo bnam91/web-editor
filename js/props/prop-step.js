@@ -165,7 +165,8 @@ export function showStepProperties(block, activeIdxArg) {
       sec('padding', layoutPadSlotHTML({ lId: 'stb-padl-number', rId: 'stb-padr-number', l: stepPadL, r: stepPadR, max: 300,
         chainId: 'stb-ph-chain', chainOn: stepPadL === stepPadR, chainWhy: (window.dstdApply?.FAMILY?.card ? 'Link left and right' : '좌우 잠금/풂') })),   // 옛 머리 사슬 stb-ph-chain 은 슬롯 끝 칸으로(id 무변)
       /* 표준 Typography — 부위마다 정본 한 벌(크기칸만 · 챗 선례). 접두 stb-title/stb-desc ⇒ 숫자칸 id(stb-*-size-number) 옛 그대로 · 저장 키 titleSize/descSize 그대로 · 옛 슬라이더 걷음 */
-      sec('typography', [['stb-title', '제목', titleSize, 12, 80]].map(([p, label, size, sizeMin, sizeMax]) => `   /* ★C7 13320·13073 T1 — 둘째 글 크기(설명 stb-desc-size-number) = Component Content 끝(위 sec content · 공용 크기 칸 그대로 · 키 descSize 무변) */
+      // ★C7 13320·13073 T1 — 둘째 글 크기(설명 stb-desc-size-number) = Component Content 끝(위 sec content · 공용 크기 칸 그대로 · 키 descSize 무변) (주석 = 템플릿 밖 · 안에 두면 패널 글로 그려짐)
+      sec('typography', [['stb-title', '제목', titleSize, 12, 80]].map(([p, label, size, sizeMin, sizeMax]) => `
       <span class="prop-field-label">${label}</span>${buildTypographySectionHtml({
         p, bare: true, size, sizeMin, sizeMax,
         showFont: false, showWeight: false, showStyleGroup: false,
