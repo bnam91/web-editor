@@ -5713,7 +5713,7 @@ export default {
  },
  "section-component-35@main": {
   "id": "section-component-35@main",
-  "saved": "2026-12-31T02:09:13.000Z",
+  "saved": "2026-12-31T22:30:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -5851,17 +5851,17 @@ export default {
    },
    {
     "mol": "mol-num-select",
-    "label": "short",
+    "label": "top",
     "lab": "@lbl-start",
     "val": {
      "0-0": "1",
      "0-1": "1, 2, 3"
     },
     "rid": "stb-start-number",
-    "note": "2차 덧: Start 숫자 + 형식 고르기 한 줄(prop-step.js:189-198 · 끔 1 · «1, 2, 3»)"
+    "note": "2차 덧: Start 숫자 + 형식 고르기 한 줄(prop-step.js:189-198 · 끔 1 · «1, 2, 3») · 이름 줄 위(short → top) = 칸 3*3 · 고르개 52 px 에서 «1, 2, 3» 잘리던 것(지디 261231)"
    }
   ],
-  "ids": "Component 절 · 블럭 35 · card · js/props/prop-step.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · stb-style · sec-step · stb-orient · stb-align-group · stb-start-number · stb-badge-fmt-select · sec-content · stb-step-chips · stb-add-step · stb-title-input · sec-colors · stb-desc-size-number\n뺀 줄 = stb-num-color-color(앱 prop-step.js:181-184 — 번호·제목·설명 색 = Selection Colors 한 집(card.js 35 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227)) · stb-title-color-color(앱 prop-step.js:181-184 — 번호·제목·설명 색 = Selection Colors 한 집(card.js 35 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227)) · stb-desc-color-color(앱 prop-step.js:181-184 — 번호·제목·설명 색 = Selection Colors 한 집(card.js 35 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227))",
+  "ids": "Component 절 · 블럭 35 · card · js/props/prop-step.js\n출처 = PLAN-ctab-import-261225 부록(8910 CTGTB4 component_v2.6-target) · 생성 tools/mk-component-main.mjs · 줄 rid = 앱 첫 id · 라벨 글 = id 에서 기계로(검수 대기)\n줄 이름(rid) = sec-type · stb-style · sec-step · stb-orient · stb-align-group · stb-start-number · stb-badge-fmt-select · sec-content · stb-step-chips · stb-add-step · stb-title-input · sec-colors · stb-desc-size-number\n뺀 줄 = stb-num-color-color(앱 prop-step.js:181-184 — 번호·제목·설명 색 = Selection Colors 한 집(card.js 35 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227)) · stb-title-color-color(앱 prop-step.js:181-184 — 번호·제목·설명 색 = Selection Colors 한 집(card.js 35 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227)) · stb-desc-color-color(앱 prop-step.js:181-184 — 번호·제목·설명 색 = Selection Colors 한 집(card.js 35 selection 다리) · Component 줄이면 두 집(U403 블럭 파 card · 지디 261227))\n261231 @dev49 = @dev48 + Badge Start 줄 이름 위로(고르개 넓힘) · 다른 줄 무변",
   "dropped": [
    {
     "rid": "stb-num-color-color",
@@ -9307,7 +9307,7 @@ export default {
  },
  "section-component-54@main": {
   "id": "section-component-54@main",
-  "saved": "2026-12-31T02:09:13.000Z",
+  "saved": "2026-12-31T22:30:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -9349,9 +9349,49 @@ export default {
     "rid": "qa-verdict-ro",
     "note": "(id 없음 · 읽기 전용 .prop-value-text «Verdict») · js/props/prop-qa.js:50 · 조작 0 · D · 8910 표에 없음 · 잃음 0(U403 D4h 지디 ⓔ 261227 · props int 0454a8d20)",
     "lab": "@lbl-verdict"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-checklist",
+    "end": false,
+    "endPart": "",
+    "ends": [],
+    "fill": {},
+    "state": "special:Checklist",
+    "rid": "sec-d-special-checklist",
+    "note": "앱 켬 Component 절 special:Checklist · 블럭 54 · 되살림(지디 261231 · 대성 권)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "—"
+    },
+    "rid": "qa-checklist-ro",
+    "note": "읽기 전용 값 글 · js/props/prop-qa.js:37-43·66 #qa-checklist · 항목 줄 묶음(☐/☑ 글 · 덧말) · 항목 0 이면 앱이 절째 안 그림 · 조작 0 · 앱 켬 까닭 글(Ticket 셋째 줄 title · prop-qa.js:52) «Enter checks and feedback on the canvas (this is a read-only view) · admin QA only · excluded from PNG/Figma/HTML export»"
+   },
+   {
+    "kind": "sec",
+    "title": "@lbl-feedback",
+    "end": false,
+    "endPart": "",
+    "ends": [],
+    "fill": {},
+    "state": "special:Feedback",
+    "rid": "sec-d-special-feedback",
+    "note": "앱 켬 Component 절 special:Feedback · 블럭 54 · 되살림(지디 261231 · 대성 권)"
+   },
+   {
+    "mol": "mol-hint",
+    "label": "none",
+    "val": {
+     "0-0": "—"
+    },
+    "rid": "qa-feedback-ro",
+    "note": "읽기 전용 값 글 · js/props/prop-qa.js:67-68 #qa-feedback · 글 한 덩이 · 비면 앱이 절째 안 그림 · 조작 0 · 앱 켬 까닭 글(Ticket 셋째 줄 title · prop-qa.js:52) «Enter checks and feedback on the canvas (this is a read-only view) · admin QA only · excluded from PNG/Figma/HTML export»"
    }
   ],
-  "ids": "Component 절 · 블럭 54 · card · js/props/prop-qa.js · ★새 문서(상태 D 만 · QA 블럭 Ticket 읽기 전용 절(지디 ⓔ Q5 · 검사 예외 아님))\n출처 = U403 D4h 지디 ⓔ app:component/special Ticket · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-special-ticket · qa-ticket-ro · qa-title-ro · qa-verdict-ro",
+  "ids": "Component 절 · 블럭 54 · card · js/props/prop-qa.js · ★새 문서(상태 D 만 · QA 블럭 Ticket 읽기 전용 절(지디 ⓔ Q5 · 검사 예외 아님))\n출처 = U403 D4h 지디 ⓔ app:component/special Ticket · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-special-ticket · qa-ticket-ro · qa-title-ro · qa-verdict-ro\n261231 @dev47 = @dev46 + Checklist·Feedback 읽기 전용 두 절 되살림 · Ticket 절 무변",
   "dim": {}
  },
  "section-component-55@main": {
@@ -13046,7 +13086,7 @@ export default {
  },
  "section-fill@main": {
   "id": "section-fill@main",
-  "saved": "2026-12-31T22:00:00.000Z",
+  "saved": "2026-12-31T22:30:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -13237,11 +13277,6 @@ export default {
        "end-slot-fill-add"
       ],
       "addTitle": "Add block fill"
-     },
-     "60": {
-      "ends": [
-       "end-slot-fill-add"
-      ]
      },
      "68": {
       "ends": [
@@ -13541,7 +13576,7 @@ export default {
      },
      "60": {
       "val": {
-       "0-0": "none"
+       "0-0": "FFFFFF 0"
       }
      },
      "x:showAnnotationProperties": {
@@ -15108,7 +15143,7 @@ export default {
     }
    }
   ],
-  "ids": "절 «Fill» · 끝=end-slot-checker@main,end-slot-fold@main\n설명 · 출처 = 현빈 파일럿 Fill 꼴(8910 fill 끝 판과 다를 수 있음) · 결정 = 절 = 토글식 · 머리 끝 Darken checker + 접기 · 줄 = 라벨 중립 분자 + 라벨(파일럿) · 앱과 다른 점 = 앱 Fill 은 색 줄이 칠 겹마다(눈·−) · 빈칸 = 겹 더하기 ＋ · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «Color»\n분자 mol-cvar@main(색 변수 칩 · 원자 ctrl-color-var-chips) · 라벨 없음 · 261223\n분자 mol-fill@main(pat-b-4 꼴 · 짧은 라벨 + 색 칸 «3B82F6 80» + 끝 end-slot-eye) · 라벨 «Text»·«Background» · 판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 · 이 두 줄은 Fill 이 블럭 칠이 아닌 블럭(표·태그·그래프·표 칸)만 그림 · 보통 블럭은 기본 color 줄만\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · color · color-text · color-bg · cvar\n261227 u403-d2 · 지디 판 3 = color 줄 끝 end-slot-eye(− 걷음) · 새 줄 grad-stops(mod-gradient · color 뒤) · part-color(mol-color · color-bg 뒤 · 부위 색) · bg-effects(mol-select · cvar 뒤)\nonly 줄(규약 a43662b) = card-grad-dir·card-grad-op·card-grad-stop [31] · bg-img [38]\n줄 이름(rid) = head · color · grad-stops · card-grad-dir · card-grad-op · card-grad-stop · color-text · color-bg · part-color · bg-img · cvar · bg-effects\n261229 ⑩(지디) 옮겨 온 줄 = grad-direction[67]\n261231 @dev30 = @dev29 + 조건 가림 색 줄 여섯(25 둘 · 27 넷 · 지디 «칸 잃음 0») · 다른 블럭 무변\n261231 @dev31 = @dev30 + 조건 가림 줄(38 Icon color)\n261231 @dev32 = @dev31 + 29·37·55 글 줄 글자색·칩·블럭 바탕 투명도/반경 · 43 칸 글자색·칸 바탕",
+  "ids": "절 «Fill» · 끝=end-slot-checker@main,end-slot-fold@main\n설명 · 출처 = 현빈 파일럿 Fill 꼴(8910 fill 끝 판과 다를 수 있음) · 결정 = 절 = 토글식 · 머리 끝 Darken checker + 접기 · 줄 = 라벨 중립 분자 + 라벨(파일럿) · 앱과 다른 점 = 앱 Fill 은 색 줄이 칠 겹마다(눈·−) · 빈칸 = 겹 더하기 ＋ · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222)\n분자 mol-color@main(색 칸 한 줄) · 짧은 라벨 «Color»\n분자 mol-cvar@main(색 변수 칩 · 원자 ctrl-color-var-chips) · 라벨 없음 · 261223\n분자 mol-fill@main(pat-b-4 꼴 · 짧은 라벨 + 색 칸 «3B82F6 80» + 끝 end-slot-eye) · 라벨 «Text»·«Background» · 판정 2 (고쳐 씀 · 현빈 261223) 반영 중 · 시험 전 · 이 두 줄은 Fill 이 블럭 칠이 아닌 블럭(표·태그·그래프·표 칸)만 그림 · 보통 블럭은 기본 color 줄만\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · color · color-text · color-bg · cvar\n261227 u403-d2 · 지디 판 3 = color 줄 끝 end-slot-eye(− 걷음) · 새 줄 grad-stops(mod-gradient · color 뒤) · part-color(mol-color · color-bg 뒤 · 부위 색) · bg-effects(mol-select · cvar 뒤)\nonly 줄(규약 a43662b) = card-grad-dir·card-grad-op·card-grad-stop [31] · bg-img [38]\n줄 이름(rid) = head · color · grad-stops · card-grad-dir · card-grad-op · card-grad-stop · color-text · color-bg · part-color · bg-img · cvar · bg-effects\n261229 ⑩(지디) 옮겨 온 줄 = grad-direction[67]\n261231 @dev30 = @dev29 + 조건 가림 색 줄 여섯(25 둘 · 27 넷 · 지디 «칸 잃음 0») · 다른 블럭 무변\n261231 @dev31 = @dev30 + 조건 가림 줄(38 Icon color)\n261231 @dev32 = @dev31 + 29·37·55 글 줄 글자색·칩·블럭 바탕 투명도/반경 · 43 칸 글자색·칸 바탕\n261231 @dev35 = @dev34 + 60 색 줄 흐림 걷음 = 앱 켬은 배경 없음도 산 칸 FFFFFF 0%(prop-sticker.js:383 · U403 F7) · 다른 블럭 무변\n261231 @dev36 = @dev35 + 60 머리 ＋ 걷음 = 앱 켬은 색 줄이 늘 서서 ＋ 없음(prop-sticker.js:489) · 지디 261231 · 다른 블럭 무변",
   "dim": {
    "10": {
     "color-text:end2": "Can't remove — the text would become invisible"
@@ -15288,9 +15323,6 @@ export default {
     "color-top:end": "Hide — coming soon",
     "color-top:end2": "The fill is the sticker's shape — it can't be removed yet"
    },
-   "60": {
-    "color": "Add a fill first"
-   },
    "61": {
     "color-top:end": "Hide — coming soon",
     "color-top:end2": "Can't remove yet — the icon would disappear"
@@ -15445,7 +15477,7 @@ export default {
  },
  "section-layout@main": {
   "id": "section-layout@main",
-  "saved": "2026-12-31T14:00:00.000Z",
+  "saved": "2026-12-31T22:30:00.000Z",
   "rows": [
    {
     "kind": "sec",
@@ -15621,7 +15653,8 @@ export default {
      "51",
      "52",
      "53",
-     "75"
+     "75",
+     "34"
     ],
     "note": "not 29·37·55(지디 261227 (나) · 344 inline 이 이김 — dimensions-w 줄) · 옛 ⓔ6 «0-1 Fixed/Fill» 거둠",
     "labs": {
@@ -15633,7 +15666,6 @@ export default {
      "19": "@lbl-width|@lbl-height",
      "31": "@lbl-width|@lbl-height",
      "32": "@lbl-width|@lbl-height",
-     "34": "@lbl-width|@lbl-height",
      "38": "@lbl-width|@lbl-height",
      "40": "@lbl-width|@lbl-height",
      "47": "@lbl-width|@lbl-height",
@@ -15779,13 +15811,6 @@ export default {
       "val": {
        "0-0": "ico:w|796",
        "0-1": "ico:h|240"
-      },
-      "end": "end-slot-chain"
-     },
-     "34": {
-      "val": {
-       "0-0": "ico:w|796",
-       "0-1": "ico:h|50|px"
       },
       "end": "end-slot-chain"
      },
@@ -18115,7 +18140,7 @@ export default {
     ]
    }
   ],
-  "ids": "8910 Layout v1.45 꼴(#15 · 261222)\n설명 · 출처 = 8910 layout_v1.45 · 결정 = 절 = 토글식(끝 접기) · 머리 끝 Slide mode · 줄 = 라벨 중립 분자 + 라벨(파일럿 · 현빈 261222 ⓐ) · 앱과 다른 점 = 앱은 Exclude padding·Clip content 를 한 함수(layoutPadExcludeClipHTML)로 그림 · 빈칸 = 없음 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Layout» · 끝=end-slot-slide@main,end-slot-fold@main\n분자 mol-wh@main(W·H + 사슬) · 줄 위 라벨 «@lbl-dimensions» · 끝=end-slot-pin@main(높이 고정 📌 · 261223)\n모듈 mod-indiv-pad@main · 줄 위 라벨\n분자 mol-pad2@main(숫자 둘 · Column gap·Row gap · 끝 없음) · 줄 위 라벨 «@lbl-column-gap|@lbl-row-gap» · 값 ico:gap|8 · ico:gap-y|8 · 짧은 라벨 = 한 줄 «@lbl-gap» + 2칸(Typography line-height 줄 같은 꼴) · 한 값 블럭 = 둘째 칸 흐림(판정 3 (가) 반영 중 · 시험 전 · 261223)\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-exclude-padding\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-clip-content|on\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · dimensions · indiv-pad · gap · exclude-padding · clip-content\nonly 규약(지디 판 1 · 261227 · asm.js 머리말) — 블럭 하나 칸(R1X (다-블) · g 판정 c · CTGTB4 Design Layout/Size 그 절) = 줄에 only:[블럭] · 그 블럭에서만 그림·기대 · 줄 rid = 앱 첫 id(다리 열쇠) · 표준 줄 뒤에 블럭 차례(09·29/37/55·31·32·34·35·36·41·42·43·44·46·47)\ngrid-picker = 공용 (다)(R1-091·157 · 31·37·82·ng) · mol-gpick · dimensions 뒤(chart.js GRID_PLACE 자리) · only[31,37,82,ng](남 블럭 빈 칸 0)\n라벨 사전에 없는 글 셋(Segment wave · Card width · Cell size) = 글 그대로 · labels.json 은 L1 몫\ndimensions 끝 📌 = 높이 고정(지디 판 2 · 문서 따름):\n  R1-016(01~08·10~12 글 Hug contents #{p}-ratio) = 같은 일(높이 고정 ↔ 내용 맞춤 · 켬/끔 거꾸로) → 📌 자리에 다리(aria-pressed 뒤집음) · 09 lg-ratio·28·39·48 ss-ratio = 비율 잠금 = 다른 일 → 그 사슬은 Component 로(걷지 말 것)\n  R1-033(14~19·31·47·62·63·65·66·67·69·69m asset/cvb/bn2 -ratio 비율 사슬) = 비율 잠금 = 다른 일 → 사슬은 Component 로(걷지 말 것) · 📌 자리는 흐림\n  R1-158(38 모달 mdl-w/h → dimensions 0-0/0-1 다리 · mdl-ratio 비율 사슬 = 다른 일 → Component · 모드 둘 mdl-wm·mdl-hm = 블럭 하나 칸 → Component)\n261229 ⑩(지디) 옮겨 온 줄 = grad-ratio[67] · 나간 줄 = cmp-ovl-num · cmp-rowh-num[43 → Component]",
+  "ids": "8910 Layout v1.45 꼴(#15 · 261222)\n설명 · 출처 = 8910 layout_v1.45 · 결정 = 절 = 토글식(끝 접기) · 머리 끝 Slide mode · 줄 = 라벨 중립 분자 + 라벨(파일럿 · 현빈 261222 ⓐ) · 앱과 다른 점 = 앱은 Exclude padding·Clip content 를 한 함수(layoutPadExcludeClipHTML)로 그림 · 빈칸 = 없음 · 줄 = 라벨 중립 분자 + 라벨(현빈 261222 넓힘 · 그림 같음 확인) · 분자로 못 바꾼 줄 = 옛 꼴 그대로 · 라벨 = 낱말 변수 @lbl-…(labels.json · 한/영 · 261222) · 줄 = 원자·분자·모듈 임포트 · 없는 것 = 빈칸(스켈레톤 · 261223)\n절 «Layout» · 끝=end-slot-slide@main,end-slot-fold@main\n분자 mol-wh@main(W·H + 사슬) · 줄 위 라벨 «@lbl-dimensions» · 끝=end-slot-pin@main(높이 고정 📌 · 261223)\n모듈 mod-indiv-pad@main · 줄 위 라벨\n분자 mol-pad2@main(숫자 둘 · Column gap·Row gap · 끝 없음) · 줄 위 라벨 «@lbl-column-gap|@lbl-row-gap» · 값 ico:gap|8 · ico:gap-y|8 · 짧은 라벨 = 한 줄 «@lbl-gap» + 2칸(Typography line-height 줄 같은 꼴) · 한 값 블럭 = 둘째 칸 흐림(판정 3 (가) 반영 중 · 시험 전 · 261223)\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-exclude-padding\n분자 mol-check@main(체크 줄) · 라벨 없음 · 값 @lbl-clip-content|on\n줄 이름(rid · 앱 다리 열쇠 · 바뀌지 않음 · 261223) = head · dimensions · indiv-pad · gap · exclude-padding · clip-content\nonly 규약(지디 판 1 · 261227 · asm.js 머리말) — 블럭 하나 칸(R1X (다-블) · g 판정 c · CTGTB4 Design Layout/Size 그 절) = 줄에 only:[블럭] · 그 블럭에서만 그림·기대 · 줄 rid = 앱 첫 id(다리 열쇠) · 표준 줄 뒤에 블럭 차례(09·29/37/55·31·32·34·35·36·41·42·43·44·46·47)\ngrid-picker = 공용 (다)(R1-091·157 · 31·37·82·ng) · mol-gpick · dimensions 뒤(chart.js GRID_PLACE 자리) · only[31,37,82,ng](남 블럭 빈 칸 0)\n라벨 사전에 없는 글 셋(Segment wave · Card width · Cell size) = 글 그대로 · labels.json 은 L1 몫\ndimensions 끝 📌 = 높이 고정(지디 판 2 · 문서 따름):\n  R1-016(01~08·10~12 글 Hug contents #{p}-ratio) = 같은 일(높이 고정 ↔ 내용 맞춤 · 켬/끔 거꾸로) → 📌 자리에 다리(aria-pressed 뒤집음) · 09 lg-ratio·28·39·48 ss-ratio = 비율 잠금 = 다른 일 → 그 사슬은 Component 로(걷지 말 것)\n  R1-033(14~19·31·47·62·63·65·66·67·69·69m asset/cvb/bn2 -ratio 비율 사슬) = 비율 잠금 = 다른 일 → 사슬은 Component 로(걷지 말 것) · 📌 자리는 흐림\n  R1-158(38 모달 mdl-w/h → dimensions 0-0/0-1 다리 · mdl-ratio 비율 사슬 = 다른 일 → Component · 모드 둘 mdl-wm·mdl-hm = 블럭 하나 칸 → Component)\n261229 ⑩(지디) 옮겨 온 줄 = grad-ratio[67] · 나간 줄 = cmp-ovl-num · cmp-rowh-num[43 → Component]\n261231 @dev30 = @dev29 + 34 크기 줄(W·H) 걷음 = 높이는 Component Gap(U403 blk 판 · 앱 다리 shape.js 34) · 다른 블럭 무변",
   "dim": {
    "10": {
     "dimensions:0-1": "Height follows content (Hug) — ratio lock unavailable",
@@ -18209,11 +18234,7 @@ export default {
     "dvd-length-number": "Only for vertical dividers"
    },
    "34": {
-    "indiv-pad": "Gap blocks have no padding — set the height instead",
-    "dimensions:0-0": "Gap blocks fill the row width — set the height only",
-    "dimensions": "",
-    "dimensions:end": "Gap blocks fill the row width — set the height only",
-    "dimensions:0-1": ""
+    "indiv-pad": "Gap blocks have no padding — set the height instead"
    },
    "37": {
     "dimensions-w:end": "Height follows content (Hug) — ratio lock unavailable",
