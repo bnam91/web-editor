@@ -79,7 +79,7 @@ const gridComp = {
   'special:Layout': { 'grd-child-gap-number': '{p}-child-gap-number' },   /* 상태 D 덧 머리(moveComp 걷음 · 지디 261226 ④⑤) · 줄 통째 = 앱 라벨 덩이째(칸 열쇠면 Design rest 에 빈 라벨 남음) */
   'special:Appearance': { 'grd-img-clip-toggle': '{p}-img-clip-toggle' },
   'special:Grid': {
-    'grd-col-ratio:0-0': '{p}-col-ratio', 'grd-col-ratio:0-1': '{p}-col-ratio-reset', 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-row-h-item': '{p}-rowh-body', 'grd-rowh-toggle:end': '{p}-rowh-toggle', 'grd-kid-add-kind': '{p}-kid-add-kind',
+    'grd-col-ratio:0-0': '{p}-col-ratio', 'grd-col-ratio:end': '{p}-col-ratio-reset', 'grd-flatten-cols:0-0': '{p}-flatten-cols', 'grd-row-h-item': '{p}-rowh-body', 'grd-rowh-toggle:end': '{p}-rowh-toggle', 'grd-kid-add-kind': '{p}-kid-add-kind',
     'grd-outline-on:end': '.prop-chain-btn:has(> #{p}-outline-on)', 'grd-outline-group:0-0': '{p}-outline-group', 'grd-outline-stroke': '.ui-stroke:has(#{p}-outline-stroke-width)',   /* 칸 열쇠(줄 통째면 topOf 가 바깥 선 덩이째 끌어와 숨음 · U403 블럭 판) */
     'grd-rule-on:end': '.prop-chain-btn:has(> #{p}-rule-on)', 'grd-colrule-all:0-0': '.prop-row:has(> #{p}-colrule-all)', 'grd-rowrule-all:0-0': '.prop-row:has(> #{p}-rowrule-all)',
     'grd-colrule-w:0-0': '{p}-colrule-w', 'grd-rowrule-w:0-0': '{p}-rowrule-w', 'grd-colrule-inset:0-0': '{p}-colrule-inset', 'grd-rowrule-inset:0-0': '{p}-rowrule-inset',
@@ -182,7 +182,7 @@ export default off({
       sec: {
         kind: { 'tbl-style-select:0-0': '{p}-style-select' },
         'special:Header': { 'tbl-header-size-number:0-0': '{p}-header-size-number', 'tbl-header-bg-color:0-0': '{p}-header-bg-hex', 'tbl-header-text-color:0-0': '{p}-header-text-hex', 'tbl-header-font:0-0': '{p}-header-font' },
-        content: { 'tbl-grid-picker:0-0': '[data-grid-picker="{p}-grid"]', 'tbl-grid-picker:end': '{p}-grid-fold', 'tbl-valign-group:0-0': '{p}-valign-group', 'tbl-col-ratio:0-0': '{p}-col-ratio', 'tbl-col-ratio:0-1': '{p}-col-ratio-reset', 'tbl-merge-headers:0-0': '{p}-merge-headers', 'tbl-align-group:0-0': '{p}-align-group', 'tbl-col-gap:0-0': '{p}-col-gap', 'tbl-row-gap:0-0': '{p}-row-gap',
+        content: { 'tbl-grid-picker:0-0': '[data-grid-picker="{p}-grid"]', 'tbl-grid-picker:end': '{p}-grid-fold', 'tbl-valign-group:0-0': '{p}-valign-group', 'tbl-col-ratio:0-0': '{p}-col-ratio', 'tbl-col-ratio:end': '{p}-col-ratio-reset', 'tbl-merge-headers:0-0': '{p}-merge-headers', 'tbl-align-group:0-0': '{p}-align-group', 'tbl-col-gap:0-0': '{p}-col-gap', 'tbl-row-gap:0-0': '{p}-row-gap',
           'tbl-show-header:0-0': '{p}-show-header', 'tbl-rowh-number:0-0': '{p}-rowh-number', 'tbl-row-h-item': '{p}-rowh-body', 'tbl-rowh-toggle:0-0': '{p}-rowh-toggle' },   /* 승격 component-30@dev56 — Rows 셋 = content 로 옮김(옛 special:Rows 절 없음) */
         'special:Column Colors': { 'tbl-col-bg': '{p}-col-colors-section' },
         'special:Layout': { 'tbl-img-rows-section': '{p}-img-rows-section' },   /* 상태 D 덧 머리 · 그림 줄 있을 때만(줄째) */
