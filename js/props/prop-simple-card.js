@@ -20,6 +20,10 @@ import { layoutSizeRowHTML, layoutPadSlotHTML, layoutPadExcludeClipHTML, layoutG
 import { buildTypographySectionHtml } from './_typo-section.js';   // C7 13320 — 표준 Typography 공용(크기 칸만)
 import { strokeSectionHTML } from './_stroke-section.js';   // 13320 표준 Stroke 공용
 import { positionHeadToolsHTML, positionSectionHTML } from './_position-section.js';   // RPQA-G3 254 #32 — Position 머리 = 표준 [슬라이드][IAL](회전 없음 = 슬라이드 막힘+까닭)
+/* ㉯ 켬 영어(FAMILY.card · 대성 WORDS 5c8b7d02) — 깃발은 부를 때(그릴 때) 읽음 · 끔 = 한글 바이트 그대로 */
+const _cardEn = () => !!globalThis.dstdApply?.FAMILY?.card;
+const _transWhy = () => (_cardEn() ? 'Transparent is on. Turn it off to choose a color' : '투명이 켜져 있어요 — 끄면 색을 고를 수 있어요');
+const _fontWhy = () => (_cardEn() ? "Font and size follow the block and can't be set per card" : '글꼴·크기는 블럭을 따라요 — 카드마다 따로 못 바꿔요');
 
 // ② 카드 텍스트 입력칸 펼침 상태 — 블록별 «펼친 카드 인덱스» 집합.
 //   ★캔버스에서 더블클릭으로 바로 고칠 수 있게 됐으니(canvas-block.js _bindCvbDblEdit) 우측
@@ -160,8 +164,8 @@ function _showCvbCardSel(block, ix) {
     sections: [
       sec('content', `<div id="cvbsel-scope">${scopeChipsHTML([{ scope: 'title', label: 'Title' }, { scope: 'desc', label: 'Description' }], scope)}</div>
       ${hintHTML('Esc = block · ⇧ = range · ⌘ = one card · Double-click = text')}`, _ud),
-      sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;" title="글꼴·크기는 블럭을 따라요 — 카드마다 따로 못 바꿔요">
-      <div class="prop-row"><span class="prop-label" title="${scope === 'title' ? 'Title size' : 'Description size'}">${scope === 'title' ? 'Title size' : 'Body size'}</span><input type="number" class="prop-number" id="cvbsel-size" aria-label="${scope === 'title' ? 'Title size' : 'Description size'}" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" readonly aria-disabled="true" title="글꼴·크기는 블럭을 따라요 — 카드마다 따로 못 바꿔요"></div>
+      sec('typography', `<div class="cvb-text-area-dim" style="opacity:0.35;" title="${_fontWhy()}">
+      <div class="prop-row"><span class="prop-label" title="${scope === 'title' ? 'Title size' : 'Description size'}">${scope === 'title' ? 'Title size' : 'Body size'}</span><input type="number" class="prop-number" id="cvbsel-size" aria-label="${scope === 'title' ? 'Title size' : 'Description size'}" value="${parseInt(scope === 'title' ? block.dataset.titleSize : block.dataset.descSize) || (scope === 'title' ? 20 : 14)}" readonly aria-disabled="true" title="${_fontWhy()}"></div>
       </div>`, _fd),
       sec('fill', fillSectionHTML({ prefix: 'cvbsel-fill', std: true, removeWhy: '글자가 안 보이게 되는 길이라 지금은 못 지워요', colorHtml: _cvbSelField('cvbsel-text', scope === 'title' ? 'Title color' : 'Description color', txtCol, slots.length ? {} : { disabled: true, why: noSlotWhy }) }), _fd),   // C7 13320 — 손짠 색 줄 → 공용 칠 줄(칸 id cvbsel-text-pick/-hex·배선 무변)
       /* 13320 C7(현빈 · 지디) — 표준 Stroke = 공용 strokeSectionHTML(쓰는 칸 = 색·굵기 · 위치 없음) · id cvbsel-border-pick/-hex·cvbsel-border-w · 키 borderColor/borderWidth · 배선 무변 */
@@ -399,9 +403,9 @@ ${disclosureSectionHtml(`cvb-card-text-head-${i}`, `Text <span class="cvb-card-m
       <div class="prop-color-row">
         <span class="prop-label" title="Icon fill">Fill</span>
         <div class="prop-color-swatch" style="background:${isIconBgTransparent ? 'transparent' : iconBg}; ${isIconBgTransparent ? 'background-image:repeating-conic-gradient(#888 0% 25%,#555 0% 50%);background-size:8px 8px;' : ''}">
-          <input type="color" id="cvb-iconbg-pick" value="${iconBg}" ${isIconBgTransparent ? 'aria-disabled="true" title="투명이 켜져 있어요 — 끄면 색을 고를 수 있어요"' : ''}>
+          <input type="color" id="cvb-iconbg-pick" value="${iconBg}" ${isIconBgTransparent ? `aria-disabled="true" title="${_transWhy()}"` : ''}>
         </div>
-        <input type="text" class="prop-color-hex" id="cvb-iconbg-hex" value="${isIconBgTransparent ? 'transparent' : _hexBox(iconBg)}" maxlength="11" aria-label="Icon fill" ${isIconBgTransparent ? 'readonly aria-disabled="true" title="투명이 켜져 있어요 — 끄면 색을 고를 수 있어요"' : ''}>
+        <input type="text" class="prop-color-hex" id="cvb-iconbg-hex" value="${isIconBgTransparent ? 'transparent' : _hexBox(iconBg)}" maxlength="11" aria-label="Icon fill" ${isIconBgTransparent ? `readonly aria-disabled="true" title="${_transWhy()}"` : ''}>
         <button class="prop-align-btn prop-align-btn--aux${isIconBgTransparent ? ' active' : ''}" id="cvb-iconbg-transparent-btn">Transparent</button>
       </div>
 ` : '';   // F6-b — 아이콘 색·아이콘 배경 = 카드 부위 색(블럭 전용) → 깃발 켬 = Component «Icon»(13590 · id·배선 무변 · 자리만)
@@ -985,7 +989,7 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
       window.renderCanvas(block);
       window.pushHistory?.();
       ibTransBtn.classList.toggle('active', on);
-      setCtlOff(ibPick, on, '투명이 켜져 있어요 — 끄면 색을 고를 수 있어요'); setFieldOff(ibHex, on); if (on) ibHex.title = ibPick.title; else { ibPick.removeAttribute('title'); ibHex.removeAttribute('title'); }   // #176 C5 꼴
+      setCtlOff(ibPick, on, _transWhy()); setFieldOff(ibHex, on); if (on) ibHex.title = ibPick.title; else { ibPick.removeAttribute('title'); ibHex.removeAttribute('title'); }   // #176 C5 꼴
       if (on) { ibHex.value = 'transparent'; ibSwatch.style.background = ''; ibSwatch.style.backgroundImage = 'repeating-conic-gradient(#888 0% 25%,#555 0% 50%)'; ibSwatch.style.backgroundSize = '8px 8px'; }
       else { const v = block.dataset.iconBgLast || '#eeeeee'; ibHex.value = _hexBox(v); ibPick.value = v; ibSwatch.style.backgroundImage = ''; ibSwatch.style.background = v; }
     });
@@ -1038,7 +1042,7 @@ ${gridPickerHeadHTML({ id: 'cvb-grid', cols: gridCols, rows: gridRows, max: 4, o
   const setTextBgTransparentUI = on => {
     if (!textBgPick || !textBgHex) return;   // 표준 Fill F5-2c — 칠 없음이면 색 칸이 안 그려짐
     textBgTransBtn?.classList.toggle('active', on);
-    setCtlOff(textBgPick, on, '투명이 켜져 있어요 — 끄면 색을 고를 수 있어요');   // #176 ⑨ C5 꼴(native disabled 0)
+    setCtlOff(textBgPick, on, _transWhy());   // #176 ⑨ C5 꼴(native disabled 0)
     setFieldOff(textBgHex, on); if (on) textBgHex.title = textBgPick.title; else { textBgPick.removeAttribute('title'); textBgHex.removeAttribute('title'); }
     if (on) {
       textBgHex.value = 'transparent';

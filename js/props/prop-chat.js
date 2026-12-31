@@ -117,11 +117,11 @@ export function showChatProperties(block) {
         </div>`;
       const profileFieldsHtml = showProfileFields ? `
         <div class="chb-prop-profile-row" data-idx="${i}" style="display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed #333;font-size:11px;white-space:nowrap">
-          <div class="chb-profile-thumb" data-idx="${i}" title="클릭하여 프로필 이미지 업로드"
+          <div class="chb-profile-thumb" data-idx="${i}" title="${window.dstdApply?.FAMILY?.card ? 'Click to upload a profile image' : '클릭하여 프로필 이미지 업로드'}"
             style="width:28px;height:28px;border-radius:50%;background:${pImg ? `url('${pImg}') center/cover` : 'linear-gradient(135deg,#666,#888)'};border:1px solid #444;cursor:pointer;flex-shrink:0"></div>
-          <input type="text" class="chb-profile-name-input" data-idx="${i}" placeholder="프로필 이름"
+          <input type="text" class="chb-profile-name-input" data-idx="${i}" placeholder="${window.dstdApply?.FAMILY?.card ? 'Profile name' : '프로필 이름'}"
             style="flex:1;min-width:0;width:auto;max-width:none;min-height:24px;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:3px;color:#ccc;font-size:11px;padding:2px 6px">
-          ${checkHTML({ label: 'Hide profile', checked: hideThisProfile, cls: 'chb-hide-profile', attrs: `data-idx="${i}" title="이 메시지만 프로필 숨김(공간 유지 → 들여쓰기 효과)"` })}
+          ${checkHTML({ label: 'Hide profile', checked: hideThisProfile, cls: 'chb-hide-profile', attrs: `data-idx="${i}" title="${window.dstdApply?.FAMILY?.card ? 'Hide the profile for this message only (keeps the space, so it looks indented)' : '이 메시지만 프로필 숨김(공간 유지 → 들여쓰기 효과)'}"` })}
           <input type="file" class="chb-profile-file" data-idx="${i}" accept="image/*" style="display:none">
         </div>` : '';
       return `

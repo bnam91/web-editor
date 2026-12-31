@@ -229,6 +229,8 @@ test('#176 ⑧b 아이콘 Fill 견본(cvb-iconbg-pick · Transparent = disabled)
 /* ── 덧 넷(지디 :758·:1058 · 네갭 REVIEW-6f21badfd ③·⑦ · s0fill 6f21badfd 위) ── */
 /* 까닭 글 = 한글 기준(한/영 섞임 0 · 지디 ②) */
 const why = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return e?.closest('[title]')?.getAttribute('title') || ''; }, sel);
+/* 켬 = 영어 글자째 · 한글 0(지디 ⓒ OK 261231 · 섞임 0 유지 · 낱말 = 대성 WORDS-ctab-ANSWER-ds :289) · 끔 한글 자 = card-sticker-en-off-nb ⑨-off */
+const expectEn = (w, en, tag) => expect.soft([w, /[가-힣]/.test(w)], `★${tag} 까닭 title = 영어 글자째 · 한글 0 · 지금 «${w}»`).toEqual([en, false]);
 const expectKo = (w, tag) => expect.soft(/[가-힣]/.test(w) && !/[A-Za-z]/.test(w), `★${tag} 까닭 title = 한글(한/영 섞임 0) · 지금 «${w}»`).toBe(true);
 
 test('#176 ⑨ 카드 Text Area 글 바탕 견본(cvb-textbg-pick · hex transparent = :1058 textBgPick 흐림)', async ({ page }) => {
@@ -241,7 +243,7 @@ test('#176 ⑨ 카드 Text Area 글 바탕 견본(cvb-textbg-pick · hex transpa
   expect(await page.evaluate((i) => ({ bg: document.getElementById(i).dataset.textBg, dim: (() => { const e = document.getElementById('cvb-textbg-pick'); return !!e && (e.disabled || e.getAttribute('aria-disabled') === 'true'); })() }), id), '[전제] ⑨ 글 바탕 transparent = 견본 흐림(:1058)').toEqual({ bg: 'transparent', dim: true });
   await dimCheck(page, '⑨', '#cvb-textbg-pick', () => cardState(id)(page), ['Enter', 'Space'], '#cvb-textbg-pick >> xpath=..');
   expect.soft(await POP(page), '★⑨ 흐린 견본 = 고르개 안 열림').toBe(false);
-  expectKo(await why(page, '#cvb-textbg-pick'), '⑨');
+  expectEn(await why(page, '#cvb-textbg-pick'), 'Transparent is on. Turn it off to choose a color', '⑨');
   expect.soft(errs, errs.join(' | ')).toEqual([]);
 });
 

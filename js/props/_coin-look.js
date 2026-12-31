@@ -45,6 +45,7 @@ function norm(v) {
 }
 
 export function coinLookHTML(idp, value) {
+  const _en = !!window.dstdApply?.FAMILY?.sticker;   // ㉯ 켬 영어(각인 칸 글 · 대성 WORDS 5c8b7d02) · 끔 = 한글 바이트 그대로
   const v = norm(value);
   const custom = v.metal === 'custom';
   const on = (c) => (c ? ' active' : '');
@@ -63,7 +64,7 @@ export function coinLookHTML(idp, value) {
         ${colorFieldHTML({ idPrefix: `${idp}-side`, hex: v.side, alpha: 100 })}
       </div>
       <div class="prop-row"><span class="prop-label">각인</span>
-        <input type="text" class="prop-input" id="${idp}-glyph" value="${escHtml(v.glyph)}" placeholder="직접 입력 (1~${n}자)" aria-label="각인 글자 직접 입력" title="각인 글자 직접 입력 (1~${n}자) · 비우면 각인 없음">
+        <input type="text" class="prop-input" id="${idp}-glyph" value="${escHtml(v.glyph)}" placeholder="${_en ? `Type your own (1–${n} characters)` : `직접 입력 (1~${n}자)`}" aria-label="${_en ? 'Custom engraved text' : '각인 글자 직접 입력'}" title="${_en ? `Custom engraved text (1–${n} characters) · empty = none` : `각인 글자 직접 입력 (1~${n}자) · 비우면 각인 없음`}">
       </div>
       <div class="prop-row"><span class="prop-label">기호</span>${/* 공용 S17(g2#13) — 라벨 되살림: 공용 칩 줄(라벨 + 칩 다섯 이하 = 한 줄 · editor-props.css)이 버팀 */ ''}
         <div class="prop-align-group" id="${idp}-glyphs">

@@ -132,7 +132,7 @@ export function showComparisonProperties(block) {
       </div>
       ${/* std128 W5 — 표준 슬롯 숫자(옛 슬라이더 cmp-img-scale 걷음 · 숫자 칸 id·범위 무변) */ layoutSlotNumberHTML({ id: 'cmp-img-scale-num', label: 'Image scale', min: 100, max: 400, step: 5, value: sc })}
       <div class="prop-row">
-        <button id="cmp-img-pos-reset" class="prop-btn-full" title="위치·확대를 처음(가운데 · 100%)으로">Reset position</button>
+        <button id="cmp-img-pos-reset" class="prop-btn-full" title="${window.dstdApply?.FAMILY?.card ? 'Reset position and zoom (center · 100%)' : '위치·확대를 처음(가운데 · 100%)으로'}">Reset position</button>
       </div>
     </div>`;
   })() : '';
