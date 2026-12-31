@@ -198,7 +198,7 @@ ${itbVertical ? '' : /* ★ICONTEXT-VALIGN-SLIDER-01(261110) — 아이콘 세�
       end: { id: 'txt-ratio', on: tb?.dataset?.hug === 'true', title: 'Hug contents' } }));   // #274 — 끝 슬롯 = Hug 켬/끔(Figma Resizing hug · 키 data-hug · 옛 «비율 사슬 막힘» 흐림 갈음 · id 그대로)   // 409 ⑤ 표준 꼴(지디 · data-std-form · ③ 꼴)
 
   /* ★366 L(현빈 12601 지디 덧) — 이 블럭에만 있는 칸 → Component: 태그 높이 = Kind(태그 모양 아래) · 아이콘 크기 = Content(방향 아래 · Icon Y 는 A 갈래 #181 몫이라 Layout 그대로) · id·배선·저장 그대로 · 자리만 */
-  const _tagH = !isLabel ? '' : `<div data-own="kind">${layoutSizeRowHTML({ prefix: 'label-pill-h', one: { id: 'label-pill-height-number', label: '태그 높이', icon: 'h', min: 0, max: 120, value: labelPillH } })}</div>`;   // data-own: 칸 낱말 height 라 size 로 읽힘 → 12601 Component(Kind) 자리
+  const _tagH = !isLabel ? '' : `<div data-own="kind">${layoutSizeRowHTML({ prefix: 'label-pill-h', one: { id: 'label-pill-height-number', label: _en('태그 높이', 'Tag height'), icon: 'h', min: 0, max: 120, value: labelPillH } })}</div>`;   // data-own: 칸 낱말 height 라 size 로 읽힘 → 12601 Component(Kind) 자리
   /* #224(T2-15400-1-2) — Icon size 한 줄 = [라벨 | 슬라이더 | 숫자] = 카탈로그 부품 sliderRowHTML 그대로(몸 손 0) · 숫자 칸 id·범위 무변 · 배선 = prop-text-wireup-align.js bindSlider */
   const _itbSize = !isIconText ? '' : `<div data-own="content">${sliderRowHTML('Icon size', 'itb-icon-size-slider', 'itb-icon-size-number', { min: window.ITB_ICON_SIZE?.min ?? 16, max: window.ITB_ICON_SIZE?.max ?? 200, step: 1, value: window.iconTextIconSizeOf?.(tb) ?? 40 })}</div>`;   // data-own: 칸 낱말 size 라 size 로 읽힘 → 12601 Component(Content) 자리
 
