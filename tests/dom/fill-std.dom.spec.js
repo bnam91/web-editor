@@ -353,7 +353,9 @@ test('D14 글자 그라데이션 이름칸 · 태그 배경 슬롯 · − 까닭
   const errs = await bootApp(page);
   const id = await page.evaluate(async () => { const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach((s) => s.remove()); const sec = await window.addSection(); window.deselectAll(); window.selectSection(sec); window.addTextBlock('body'); const b = [...sec.querySelectorAll('.text-block')].pop(); window.selectBlock?.(b.id); window.showTextProperties?.(b); return b.id; });
   await page.waitForSelector('#txt-color', { state: 'attached' });
-  expect(await page.evaluate(() => document.getElementById('txt-fill-remove')?.title), '★− 막힘 까닭 = 사실(약속 아님)').toBe('글자가 안 보이게 되는 길이라 지금은 못 지워요');
+  /* ★켬 갈래(four6 · 지디 270101 f8 꼴): 깃발 하나라도 켬 = 영어 — 기대 = 대성 WHY-WORDS 9f89fa3d R18 글자째(앱 _fill-section.js:43 textRemoveWhy · 8f8cce4bd) · 끔 = 옛 한글 그대로 */
+  const d14en = await page.evaluate(() => Object.values(window.dstdApply?.FAMILY || {}).some(Boolean));
+  expect(await page.evaluate(() => document.getElementById('txt-fill-remove')?.title), `★− 막힘 까닭 = 사실(약속 아님 · 깃발 ${d14en ? '켬' : '끔'})`).toBe(d14en ? "Can't remove — the text would become invisible" : '글자가 안 보이게 되는 길이라 지금은 못 지워요');
   await page.evaluate(() => { const i = document.getElementById('txt-color'); const detail = { css: 'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)', type: 'linear', angle: 90, stops: [{ color: '#ff0000', offset: 0, opacity: 1 }, { color: '#0000ff', offset: 1, opacity: 1 }], commit: true };
     i.dispatchEvent(new CustomEvent('goya-cp:gradient', { bubbles: true, detail })); i.dispatchEvent(new CustomEvent('goya-cp:gradient-commit', { bubbles: true, detail })); });
   const g = await page.evaluate(() => { const h = document.getElementById('txt-color-hex'); return [h.value, h.dataset.fillKind]; });

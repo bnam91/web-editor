@@ -100,13 +100,18 @@ async function setToggle(page, id, want) {
 
 test('E1 원 패널에 「갯수」 칸이 있다 (1~10 · 기본 1)', async ({ page }) => {
   const errs = await setup(page);
+  /* ★켬 = 개수 줄이 Component 탭(대성 산 화면 77841c67e · Design 탭이면 폭 0) → 그 탭을 먼저 엶(사람 누름 = 탭 단추 click) · 끔 = 손 0 */
+  if (await page.evaluate(() => window.dstdApply?.FAMILY?.shape === true)) { await page.evaluate(() => { const t = document.querySelector('#panel-right .prop-panel-tabs [data-rp-tab="component"]'); if (t && t.getAttribute('aria-selected') !== 'true') t.click(); });
+    await page.evaluate(() => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)))); }
   const r = await page.evaluate(() => {
     const n = document.getElementById('shape-ellipse-count-num');
     const labels = [...document.querySelectorAll('#prop-panel .prop-label, .prop-label')].map((e) => e.textContent.trim());
-    return { has: !!n, min: n?.min, max: n?.max, value: n?.value, labels };
+    const row = n?.closest('.prop-std [data-rid]');   // ★켬 갈래(four6 · 지디 270101 f8 꼴): 칸 = 표준 줄(bridge/shape.js:49 kind) · 이름표 = 카탈로그 sections.js:3219 lab @lbl-count → labels.js:1873-1874 en «Count»
+    return { has: !!n, min: n?.min, max: n?.max, value: n?.value, labels, on: window.dstdApply?.FAMILY?.shape === true, rid: row?.dataset.rid ?? null, vis: !!n?.getClientRects().length, w: n ? Math.round(n.getBoundingClientRect().width * 10) / 10 : 0, rowText: row ? row.innerText.split('\n').map((t) => t.trim()).filter(Boolean) : [] };
   });
   expect(r.has, `갯수 칸 (라벨 전수: ${JSON.stringify(r.labels)})`).toBe(true);
-  expect(r.labels).toContain('Count');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «개수») · 그 앞 기대 바뀜(rpqa g2#22 · 탑 261128) — 라벨 «갯수» → 표준어 «개수»(버즈와 같은 낱말)
+  if (r.on) expect([r.rid, r.vis, r.w > 0, r.rowText.includes('Count')], `★켬 = 칸 표준 줄(Component 탭) 보임 · 칸 폭 >0(${r.w}) · 보이는 글 Count ${JSON.stringify(r.rowText)}`).toEqual(['shape-ellipse-count-num', true, true, true]);
+  else expect(r.labels).toContain('Count');   // ★기대 바뀜(#403 뜻 바뀜 · f9 6ef890519 · 옛 = «개수») · 그 앞 기대 바뀜(rpqa g2#22 · 탑 261128) — 라벨 «갯수» → 표준어 «개수»(버즈와 같은 낱말)
   expect([r.min, r.max, r.value]).toEqual(['1', '10', '1']);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
@@ -258,7 +263,8 @@ test('E7 막기 — 갯수 3 이면 가림막 절 0 · 이미지 탭 없음 · �
   await page.waitForFunction(() => !!document.getElementById('shape-redact-toggle'));
   await setToggle(page, 'shape-redact-toggle', true);
   await page.evaluate(() => window.showShapeProperties?.(document.querySelector('#canvas .shape-block')));
-  await page.waitForFunction(() => /원은 1개만/.test(document.getElementById('shape-ellipse-count-num')?.closest('.prop-row')?.title || '')); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
+  /* ★켬 갈래(four6 · 지디 270101 f8 꼴): shape 깃발 켬 = 영어 까닭 — 기대 = 앱 prop-shape.js:229 «Only one circle can be used while the mask is on»(80f369a · 대성 WORDS-ctab-ANSWER-ds b3ebd1a3) · 끔 = 옛 한글 자 그대로 */
+  await page.waitForFunction(() => (window.dstdApply?.FAMILY?.shape ? /Only one circle/ : /원은 1개만/).test(document.getElementById('shape-ellipse-count-num')?.closest('.prop-row')?.title || '')); // ★기대 바뀜(표준 B10 prop-hint → title · 탑 워커 261127)
   /* ★기대 바뀜(#176 · s0fill 6f21badfd · 뜻 바뀜): 흐린 칸 = native disabled 0 → readonly + aria-disabled(누름·초점·까닭 title 살림 · setFieldOff) */
   const dis = await page.evaluate(() => [((e) => !!e && e.readOnly && e.getAttribute('aria-disabled') === 'true')(document.getElementById('shape-ellipse-count-num')),
     !!document.getElementById('shape-ellipse-count-slider')]);   // ★기대 바뀜(표준 Appearance/Layout · 현빈 261124 L-4/7 슬라이더 걷음) — 갯수 = 숫자 칸 하나(막힘 = 그 칸)
