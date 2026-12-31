@@ -1,6 +1,6 @@
 /* _c7-allow.d/07-red5-44.js — 머리 빨 ⑤(탑 261231 · 가름 f3 58777793) 44 월계 · dstd 깃발 켬 L6 만(끔 = ALLOW['44'] 그대로) · 시험만 · 앱 0
    켬 = 다리 js/dstd/bridge/shape.js:82 가 앱 칸(id 그대로)을 표준 Layout 절(카탈로그 section-layout@main)로 옮김 → Layout 조각에 «새» id · 옛 라벨 class 빠짐
-   근거 = 카탈로그 표준 문서 줄(앱 js/dstd/sections.js section-layout@main) + 예외 장부 g4.json «44» layout 칸(cat-merge c4b3cb8 · md5 a485af39 · 판정 a/c) · 표지·공백 뺀 바이트 줄 = 근거 없음(안 넣음 · 탑 판) */
+   근거 = 카탈로그 표준 문서 줄(앱 js/dstd/sections.js section-layout@main) + 예외 장부 g4.json «44» layout 칸(cat-merge c4b3cb8 · md5 a485af39 · 판정 a/c) · 표지·공백 뺀 바이트 줄 = 지디 (ㄴ) std 잼으로만 건넘(굳힘 0) */
 const G4 = '예외 장부 g4.json «44» layout(md5 a485af39)';
 module.exports = { on: { '44': {
   added: [
@@ -8,6 +8,7 @@ module.exports = { on: { '44': {
     ['lrl-all-height-num', `section-layout@main rid lrl-all-height-num only 44(sections.js:10444) · 다리 shape.js:82 · ${G4} All sizes 판정 c(prop-laurel.js:137)`],
     ['lrl-all-height-num-scrub', `위 칸의 끌기 라벨(layoutSlotNumberHTML · prop-laurel.js:137) · section-layout@main rid lrl-all-height-num(sections.js:10444)`],
   ],
+  std: ['section-layout@main', '지디 (ㄴ) 261231 · 켬 Layout = 표준 절 문서로 그려짐(지디 261227 ① · 카탈로그 표준) · 잼 = data-std-doc + only∋44 줄 집합(sections.js:10444·10456) · 바이트 굳힘 0'],
   labelsRemoved: [
     ['All gaps', `칸 lrl-all-gap-num 그대로(다리 shape.js:82) · 라벨 = 표준 줄 lab @lbl-all-gaps(section-layout@main sections.js:10456) · ${G4} All gaps 판정 c`],
   ],
