@@ -23,19 +23,22 @@ const NO_BG = { 'color-bg:0-0': NO, 'color-bg:end': NO };
 /* 29·37·55 Fill Background = 블럭 바탕(grd-bbg · 머리 ＋ 로 켬) · Text = 칸 글 몫 · Effects = 블럭 바탕 그림자(grdbb) 또는 원 그림 줄 효과(grdc) · Corner radius = 칸 범위 반경 더함(R1-086) */
 const GRID_TXT = '글자색은 칸 안 글을 골라 바꿔요';
 const GRID_BG = { 'grd-bbg-color:0-0': '블럭 바탕 켬 = 색 칸 · 끔 = 몸 빈 칠 줄 ＋(29·55 · prop-grid.js _grdBlockBgSectionHtml dstd · 37 = 머리 ＋)', 'grd-bbg-color:end': '블럭 바탕을 켜면 있어요', 'grd-bbg-color:end2': '블럭 바탕을 켜면 있어요' };
-const GRID_FX = { 'effects:0-0': '블럭 바탕을 켜면 배경 그림자 · 원 그림 줄을 고르면 원 효과', '*': '붙일 효과가 있을 때만 절이 서요 — 블럭 바탕 켬(배경 그림자)·원 그림 줄 고름(원 효과) · 없으면 절째 안 섬(prop-grid.js:4299 _fx · :4361 · :4304)' };
+const GRID_FX = { 'grdbb-fx': '블럭 바탕을 켜면 배경 그림자', 'grdc-fx': '원 그림 줄을 고르면 원 효과', '*': '붙일 효과가 있을 때만 절이 서요 — 블럭 바탕 켬(배경 그림자)·원 그림 줄 고름(원 효과) · 없으면 절째 안 섬(prop-grid.js:4299 _fx · :4361 · :4304)' };
 const GRID_FILL_NOTE = 'U403 A5 · color-bg = 블럭 바탕(grd-bbg-hex · 눈 grd-bbg-fill-eye · − 은 rest) · U403 블럭 판 261227 · color-text:0-0 = 글 줄 고른 Fill 글자색(grd-typo-color-hex · prop-grid.js:4356 _typo.fill · _typo-section.js:381) · cvar = 그 칩(grd-typo-color-chips) · color-text 끝 = 숨기기 없음(_typo-section.js:381 eye 안 넘김 = 막힘)';
 const GRID_PLACE = [{ after: 'gap', nodes: ['#{p}-valign-group'] }];   /* 그리드 피커 = 카탈로그 grid-picker only 29·55 줄(a330952 · e3×d91) 로 옮김 */
 /* 모든 칸 Layout·Padding 줄(카탈로그 grd-cellall-* only 29·37·55 · prop-grid.js:2491 _grdPadRowsHtml · 2500·2506) — 변마다(사슬 풂)면 숫자 넷이 0-0 칸에 */
 const CELLALL = { 'grd-cellall-padding:0-0': ['{p}-cellall-padding', '{p}-cellall-pad-t', '{p}-cellall-pad-b', '{p}-cellall-pad-l', '{p}-cellall-pad-r'], 'grd-cellall-padding:end': '{p}-cellall-pad-chain', 'grd-cellall-align:0-0': '{p}-cellall-align', 'grd-cellall-valign:0-0': '{p}-cellall-valign' };
 /* 승격(fill@dev31 · layout@dev29 · appearance@dev29 · catalog 9ac5079 · 대성 HANDOFF 261231 · f3) — 블럭 바탕 줄(grd-bbg-*) · 칸 칠 줄(cell-fill = 모든 칸 | 이 칸 · 한 번에 하나만 그림) · 칸 그림 줄(prop-grid.js:2613-2640) · −(end2) = 막힌 채 꽂음
- * 글 줄 글자색(grd-typo-color-*) · 효과(grdbb·grdc-fx-list) = 새 시안 줄 없음 → 잃음 표(대성) */
+ * 글 줄 글자색(grd-typo-color-*) · 효과(grdbb·grdc-fx) · 바탕 카드 투명도·반경 = 9ac5079 엔 줄 없음 → 잃음 표 → 대성 358cc6f 되살림 */
 const POS3 = (id, a, v) => Object.fromEntries(v.map((x, i) => [`${id}:0-${i}`, `[id="${id.replace(/^grd-/, '{p}-')}"] [data-${a}="${x}"]`]));
 const GRID_FILL = { 'grd-bbg-color:0-0': ['{p}-bbg-hex', '{p}-bbg-fill-add'], 'grd-bbg-color:end': '{p}-bbg-fill-eye', 'grd-bbg-color:end2': '{p}-bbg-fill-remove',
   'grd-bbg-img-btn:0-0': ['{p}-bbg-img-btn', '{p}-bbg-img-input'], 'grd-bbg-img-btn:0-1': '{p}-bbg-img-clear', ...POS3('grd-bbg-pos-x', 'bbg-h', ['left', 'center', 'right']), ...POS3('grd-bbg-pos-y', 'bbg-v', ['top', 'center', 'bottom']),
   'grd-bbg-pad:0-0': ['{p}-bbg-pady-slider', '{p}-bbg-pady-num'], 'grd-bbg-pad:0-1': ['{p}-bbg-padx-slider', '{p}-bbg-padx-num'],
   'cell-fill:0-0': ['{p}-cellall-bg-hex', '{p}-cell-bg-hex'], 'grd-cell-img-btn:0-0': ['{p}-cell-img-btn', '{p}-cell-img-input'], 'grd-cell-img-btn:0-1': '{p}-cell-img-clear', 'grd-cell-fit-group:0-0': '{p}-cell-fit-group',
-  ...POS3('grd-cell-pos-x', 'cpos-h', ['left', 'center', 'right']), ...POS3('grd-cell-pos-y', 'cpos-v', ['top', 'center', 'bottom']) };
+  ...POS3('grd-cell-pos-x', 'cpos-h', ['left', 'center', 'right']), ...POS3('grd-cell-pos-y', 'cpos-v', ['top', 'center', 'bottom']),
+  'grd-bbg-opacity-radius:0-0': '{p}-bbg-opacity', 'grd-bbg-opacity-radius:0-1': '{p}-bbg-radius-num',   /* 블럭 바탕 카드(prop-grid.js:3131 · 3172) · fill@dev32 되살림(대성 358cc6f) */
+  'grd-typo-color:0-0': '{p}-typo-color-hex', 'grd-typo-color-chips:0-0': '{p}-typo-color-chips' };   /* 글 줄 글자색(_typo-section.js:393·403) · fill@dev32 되살림 */
+const GRID_FXK = { 'grdbb-fx': 'grdbb-fx-list', 'grdc-fx': 'grdc-fx-list' };   /* effects@dev30 되살림(대성 358cc6f) · 줄 통째 = 앱 목록째(prop-grid.js:3137-3140)  */
 const GRID_APP = { 'grd-opacity-radius:0-0': '{p}-opacity', 'grd-opacity-radius:0-1': '{p}-cellall-radius', 'grd-cell-radius:0-0': '{p}-cell-radius' };
 const CELL1 = { 'grd-cell-align:0-0': '{p}-cell-align', 'grd-cell-valign:0-0': '{p}-cell-valign' };
 const STROKE_PRESET = { 'grd-stroke-preset:0-0': '{p}-stroke-preset' };   /* 카탈로그 grd-stroke-preset only 29·37·55 · prop-grid.js:2999 */
@@ -46,13 +49,15 @@ const gridSec = {
   fill: GRID_FILL,
   stroke: { ...STROKE_PRESET, 'stroke-sides': '{p}-border-w-number' },   /* 칸 열쇠 = topOf(접기 몸 {p}-stroke-body 노드째면 높이 0 · blk24 회귀 ② · 8004 전 꼴) */
   appearance: GRID_APP,
+  effects: GRID_FXK,
   gif: { 'create-gif:0-0': 'open-anim-btn' },
   template: TPL,
 };
 const gridExc = {
   position: { skipWhy: ROT, notes: [ROT_NOTE] },
   layout: { skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap → gap:0-1 · 1열/1행 = 앱이 칸 안 그림 → dimIfMissing · Component 탭 2단계(지디 261224) 블럭 간격 = Component(comp · moveComp) · Flatten = Component Grid · 중첩 열 세로 정렬 = Component Content(prop-grid _c29 · CTGTB4 29#21 · 29#2)'] },
-  fill: { stateWhy: GRID_BG, notes: [GRID_FILL_NOTE] },
+  fill: { stateWhy: { ...GRID_BG, 'grd-typo-color:0-0': GRID_TXT, 'grd-typo-color-chips:0-0': GRID_TXT }, notes: [GRID_FILL_NOTE] },
+  effects: { stateWhy: GRID_FX },
   stroke: { notes: [SIDES_NOTE] },
   typography: SKIP,
   selection: SKIP,
@@ -144,11 +149,13 @@ export default off({
         layout: { 'pad-y:0-0': '{p}-cellpady-number', 'exclude-padding:0-0': '{p}-use-padx', 'gap-1:0-0': ['{p}-col-gap-number', '{p}-row-gap-number'], ...CELLALL, ...CELL1 },
         fill: GRID_FILL,
         appearance: GRID_APP,
+        effects: GRID_FXK,
       },
       exc: {
         position: { skipWhy: { ...ROT, 'position:0-0': '떠 있을 때만 써요', 'position:0-1': '떠 있을 때만 써요' }, notes: [ROT_NOTE] },
         layout: { skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS, place: GRID_PLACE, comp: ['#grd-child-gap-number'], notes: ['판정 3 (가) 반영 중 · 시험 전 · Component 탭 2단계 55 자식 틈 = comp · Flatten·중첩 열 세로 정렬 = prop-grid _c29(CTGTB4 55#21 · 55#2) · 현빈 18966 55 = 범위 안'] },
-        fill: { stateWhy: GRID_BG },
+        fill: { stateWhy: { ...GRID_BG, 'grd-typo-color:0-0': GRID_TXT, 'grd-typo-color-chips:0-0': GRID_TXT } },
+        effects: { stateWhy: GRID_FX },
         stroke: { notes: [SIDES_NOTE] },
         appearance: { comp: ['#grd-img-clip-toggle'] },
         typography: SKIP,
