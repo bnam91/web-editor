@@ -943,6 +943,12 @@ function _onAllow() {
     e.added = [...e.added, ...ok(o.added)];
     e.labelsRemoved = [...e.labelsRemoved, ...ok(o.labelsRemoved)].sort();
     if (o.std && o.std[0] && String(o.std[1] || '').trim()) e.std = o.std[0];   // 지디 (ㄴ) — 근거 있는 표준 문서 이름만
+    /* ★c7 L6 29·32·37·55(탑 261231 · s0pos · f8 판) — 켬이 끔 허용에서 «빼는» 줄도 줄마다 근거: addedOut·labelsAddedOut = 끔 허용 목록에서 뺌(없는 이름 = 읽을 때 throw · 헛줄 0) · removed = 사라진 칸 덧 · slot = [켬 값(null = Layout 에 align6 없음), 근거] · 판정은 그대로 «꼭 그 집합» */
+    const out = (list, rows, k) => { const x = ok(rows); for (const i of x) if (!list.includes(i)) throw new Error(`_c7-allow.d on ${n}.${k}: «${i}» 는 끔 허용에 없음`); return list.filter((i) => !x.includes(i)); };
+    e.added = out(e.added, o.addedOut, 'addedOut');
+    e.labelsAdded = out(e.labelsAdded, o.labelsAddedOut, 'labelsAddedOut');
+    e.removed = [...e.removed, ...ok(o.removed)];
+    if (o.slot && String(o.slot[1] || '').trim()) e.slot = o.slot[0];
   }
   return A;
 }
