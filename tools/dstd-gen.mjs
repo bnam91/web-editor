@@ -6,8 +6,9 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { fileURLToPath } from 'url';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAIN = import.meta.url === `file://${process.argv[1]}`;
 const args = MAIN ? process.argv.slice(2) : [];
 const oi = args.indexOf('--out');
