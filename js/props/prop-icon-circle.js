@@ -41,7 +41,7 @@ export function showIconCircleProperties(block) {
   //   → 값을 지우면 cols 에서 쓰던 사람이 잃는다. 그래서 «내리지 않고», 무효인 레이아웃에서만
   //     끄고 이유를 붙인다(prop-laurel/prop-banner02 의 opacity:0.4;pointer-events:none 관례).
   const _padXLive  = block.parentElement?.dataset.layout === 'cols';
-  const _padXWhy   = _padXLive ? undefined : '이 행이 «가로 배치(cols)»일 때만 적용됩니다 — 세로 배치에서는 원이 가운데 정렬이라 좌우 패딩이 상쇄됩니다';
+  const _padXWhy   = _padXLive ? undefined : (window.dstdApply?.FAMILY?.asset ? 'Works only in a horizontal layout — circles are centered in a vertical one' : '이 행이 «가로 배치(cols)»일 때만 적용됩니다 — 세로 배치에서는 원이 가운데 정렬이라 좌우 패딩이 상쇄됩니다');
 
   const hasImage = block.classList.contains('has-image');
   const std = compTabInScope(block);   // ★③ F3-b — COMP_TAB_FAMILY.f3 켜면 범위 안 = 에셋과 같은 표준 접기(13540 ⑨) · 끔 = 옛 바이트
@@ -65,17 +65,17 @@ export function showIconCircleProperties(block) {
         { headTools: positionHeadToolsHTML({ prefix: 'icb', ialId: 'icb-float-toggle', ialOn: block.dataset.overlayBlock === 'true' }) })   /* 표준 Position P3(0.9.14 73행) — 머리 [슬라이드 모드][IAL] · 회전 = 옛 줄 + 슬라이드 모드 슬라이더 · id·키 무변 */,   // 플로팅 = Position(§2-1)
       // 옛 「Image」 절 + 원 안 블럭 넣기 = Content
       sec('content', `${hasImage ? `
-      <button class="prop-action-btn secondary" id="icb-pos-btn">이미지 위치 조절</button>
-      <button class="prop-action-btn secondary" id="icb-replace-btn">이미지 교체</button>
-      <button class="prop-action-btn danger"    id="icb-remove-btn">이미지 제거</button>
+      <button class="prop-action-btn secondary" id="icb-pos-btn">${window.dstdApply?.FAMILY?.asset ? 'Image position' : '이미지 위치 조절'}</button>
+      <button class="prop-action-btn secondary" id="icb-replace-btn">${window.dstdApply?.FAMILY?.asset ? 'Replace image' : '이미지 교체'}</button>
+      <button class="prop-action-btn danger"    id="icb-remove-btn">${window.dstdApply?.FAMILY?.asset ? 'Remove image' : '이미지 제거'}</button>
       ${window.circleSampleRowHTML?.(block) || ''}
       <div class="prop-row">
-        ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
+        ${checkHTML({ id: 'icb-clip-toggle', label: window.dstdApply?.FAMILY?.asset ? 'Clip content' : '내용 자르기', checked: window.clipsContent?.(block) !== false })}
       </div>` : `
       <button class="prop-action-btn secondary" id="icb-upload-btn" title="${window.dstdApply?.FAMILY?.asset ? 'Or drag a file onto the block' : '또는 블록에 파일을 드래그'}">${window.dstdApply?.FAMILY?.asset ? 'Choose image' : '이미지 선택'}</button><!-- 옛 prop-hint → title(B9 · std128-w7) -->
       ${window.circleSampleRowHTML?.(block) || ''}
       <div class="prop-row">
-        ${checkHTML({ id: 'icb-clip-toggle', label: '내용 자르기', checked: window.clipsContent?.(block) !== false })}
+        ${checkHTML({ id: 'icb-clip-toggle', label: window.dstdApply?.FAMILY?.asset ? 'Clip content' : '내용 자르기', checked: window.clipsContent?.(block) !== false })}
       </div>`}
       <div id="icb-kids-section">
       <div class="prop-row" style="align-items:center;gap:6px;">

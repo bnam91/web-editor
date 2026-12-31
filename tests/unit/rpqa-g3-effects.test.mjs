@@ -28,7 +28,9 @@ function effectsCall(rel) {
 const ICD_KO = '효과(그림자)는 늘 있다 — 단계는 줄에서';
 const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const fxHead = (p) => new RegExp(`headTools:\\s*fxAddOffHTML\\('${p}',\\s*(?:'[^']+'|_fr\\('[^']+',\\s*'[^']+'\\)` +
-  (p === 'icd' ? String.raw`|\(window\.dstdApply\?\.FAMILY\?\.card \? '[^']+' : '` + escRe(ICD_KO) + String.raw`'\)` : '') + `)\\)`);
+  (p === 'icd' ? String.raw`|\(window\.dstdApply\?\.FAMILY\?\.card \? '[^']+' : '` + escRe(ICD_KO) + String.raw`'\)` :
+   /* mkp = asset 켬 삼항(괄호 없음 · 끔 갈래 = ICD_KO 글자째 · f8 판 261231 en2 · 와일드 0) */
+   p === 'mkp' ? String.raw`|window\.dstdApply\?\.FAMILY\?\.asset \? '[^']+' : '` + escRe(ICD_KO) + "'" : '') + `)\\)`);
 for (const [rel, p] of [['js/props/prop-modal.js', 'mdl'], ['js/props/prop-mockup.js', 'mkp'], ['js/props/prop-innercard.js', 'icd']]) {
   test(`E1 ${rel} — Effects 머리 = fxAddOffHTML('${p}', 까닭)`, () => {
     /* 반례 — 자가 산다(옛·새 꼴 잡힘 · 빈 영어/빈 한글/삼항 꼴 안 잡힘) */
@@ -48,6 +50,16 @@ for (const [rel, p] of [['js/props/prop-modal.js', 'mdl'], ['js/props/prop-mocku
       assert.doesNotMatch(T(tern('Why', ICD_KO).slice(1, -1)), fxHead(p), '★자가 넓다 — icd 괄호 빠짐');
     } else {
       assert.doesNotMatch(T(tern('Why', ICD_KO)), fxHead(p), `★자가 넓다 — ${p} 에 card 삼항`);
+    }
+    const bare = (fam, en, ko) => `window.dstdApply?.FAMILY?.${fam} ? '${en}' : '${ko}'`;
+    if (p === 'mkp') {
+      /* mkp asset 켬 삼항 반례(f8 판 261231) — 바른 삼항 잡힘 · card 삼항 / 끔 갈래 한 자 / 빈 영어 안 잡힘 */
+      assert.match(T(bare('asset', 'Why', ICD_KO)), fxHead(p), '★자가 죽었다 — mkp asset 켬 삼항');
+      assert.doesNotMatch(T(bare('card', 'Why', ICD_KO)), fxHead(p), '★자가 넓다 — mkp 에 card 삼항');
+      assert.doesNotMatch(T(bare('asset', 'Why', ICD_KO.replace('늘', '늙'))), fxHead(p), '★자가 넓다 — mkp 끔 갈래 한 자');
+      assert.doesNotMatch(T(bare('asset', '', ICD_KO)), fxHead(p), '★자가 넓다 — mkp 빈 영어');
+    } else {
+      assert.doesNotMatch(T(bare('asset', 'Why', ICD_KO)), fxHead(p), `★자가 넓다 — ${p} 에 asset 삼항`);
     }
     assert.match(effectsCall(rel), fxHead(p), `${rel}: Effects 머리에 «효과 추가»(막힌 ＋ · 까닭)가 없다 — #17·#31`);
   });

@@ -55,7 +55,7 @@ export function showMockupProperties(block) {
         </div>
         ${sourceSec ? `
           <div class="prop-row">
-            <span class="prop-label">연결됨</span>
+            <span class="prop-label">${window.dstdApply?.FAMILY?.asset ? 'Connected' : '연결됨'}</span>
             <button class="prop-action-btn secondary" id="mkp-toggle-sec-btn" style="flex:1;">${_isSecHidden(sourceSec) ? 'Show section' : 'Hide section'}</button>
           </div>
         ` : ''}
@@ -63,12 +63,12 @@ export function showMockupProperties(block) {
         <button class="prop-btn-full" id="mkp-upload-btn">${imgSrc ? (window.dstdApply?.FAMILY?.asset ? 'Replace image' : '이미지 바꾸기') : (window.dstdApply?.FAMILY?.asset ? 'Upload image' : '이미지 파일 업로드')}</button>   <!-- 옛 «이미지 등록됨 ✓» 날 글자 = 단추 낱말(에셋 «이미지 바꾸기» 꼴) -->`),
       sec('appearance', appearanceSectionHTML({ prefix: 'mkp', op: { value: window.readBlockOpacity?.(block) ?? 100 }, std366: std }), { fold: std ? 'open' : undefined, headTools: appearanceHeadToolsHTML({ prefix: 'mkp' }) }),   // std128 W1(MATRIX ③ Mockup 70) — 머리 눈 = 표준 보류 표식(다른 A4 블럭과 같게)   // A4 Opacity
       // 그림자
-      sec('effects', effectRowHTML({ id: 'mkp-fx-shadow', label: '그림자', body: `
+      sec('effects', effectRowHTML({ id: 'mkp-fx-shadow', label: window.dstdApply?.FAMILY?.asset ? 'Shadow' : '그림자', body: `
       <div class="prop-align-group" id="mkp-shadow-group">
         <button class="prop-align-btn${shadow === 'none'  ? ' active' : ''}" data-val="none">None</button>
         <button class="prop-align-btn${shadow === 'soft'  ? ' active' : ''}" data-val="soft">Soft</button>
         <button class="prop-align-btn${shadow === 'strong'? ' active' : ''}" data-val="strong">Strong</button>
-      </div>` }), { fold: std ? 'open' : undefined, headTools: fxAddOffHTML('mkp', '효과(그림자)는 늘 있다 — 단계는 줄에서') }),
+      </div>` }), { fold: std ? 'open' : undefined, headTools: fxAddOffHTML('mkp', window.dstdApply?.FAMILY?.asset ? 'Shadow is always on — set the level in the row' : '효과(그림자)는 늘 있다 — 단계는 줄에서') }),
     ],
   });
 
