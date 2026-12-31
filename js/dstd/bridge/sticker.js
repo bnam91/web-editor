@@ -38,7 +38,7 @@ const FAV = { 'head:end-0': 'stk-fav-add', 'stk-fav-grid:0-0': 'stk-fav-grid' };
 const SHAPE = { 'stk-shape-group:0-0': 'stk-shape-group', 'stk-fav-grid:0-0': 'stk-fav-grid' };   /* 스티커 3x2(지디·대성 261228 ⓑ · 카탈로그 a7b8bd7 mol-ipick3x2) — 겉 = 2줄 3·3칸 · 속 = 앱 덩이 하나(칩 5 + ☆ 여섯째 = 앱이 켬이면 덩이 안에 그림 · 칩 배선 #stk-shape-group .prop-align-btn 무변) → 덩이째 칸 1.1 에 · 2줄 3칸 차지는 앱 css(.prop-std) · 끝 칸 0(☆ 안으로) */
 const SHAPE_X = { drop: ['stk-shape-section'] };
 const C73_COMP = {
- kind: { ...FAV, 'stk-count-presets:0-0': 'stk-count-presets', ...BTNS('stk-count-style', 'count-style', ['num', 'alpha', 'icon']), 'stk-count-glyph': 'stk-count-glyph', 'stk-count-icon-pick': 'stk-count-icon-pick', ...BTNS('stk-count-shape', 'count-shape', ['circle', 'square', 'none']) },   /* 아이콘 둘 = icon 꼴만(줄째 숨김) */
+ kind: { ...FAV, 'stk-count-presets:0-0': 'stk-count-presets', ...BTNS('stk-count-style', 'count-style', ['num', 'alpha', 'icon']), 'stk-count-glyph': 'stk-count-glyph', 'stk-count-icon-pick': 'stk-count-icon-pick', ...BTNS('stk-count-shape', 'count-shape', ['circle', 'square', 'none']) },   /* 아이콘 둘 = icon 꼴만(줄째) · 켬 눈 dry8(대성 srv 잼 · 지디 판) — 줄째 열쇠가 감싼 줄(#stk-count-glyph-row·#stk-count-icon-pick-row)째 꽂는데 exc drop 이 같은 줄을 버림통에 넣어 Icon 꼴 칸 잃음 → drop 에서 둘 뺌 · 감싼 줄이 표준 줄 안에 남아 Style 누름 때 앱이 display 를 그 자리에서 켬·끔(prop-sticker-count.js:244-246) */
  content: { 'stk-count-label:0-0': 'stk-count-label', ...BTNS('stk-count-label-pos', 'label-pos', ['left', 'right', 'top', 'bottom']) },
  'special:Marking': { 'stk-count-group:0-0': 'stk-count-group', 'stk-count-start:0-0': '[id="stk-count-start-row"]:not([style*="none"]) [id="stk-count-start"]', 'stk-count-renumber:0-0': '[id="stk-count-renumber-row"]:not([style*="none"]) [id="stk-count-renumber"]' },   /* 시작·다시 매기기 = 칸 열쇠(6fr 한 칸) · icon 꼴 = 앱 줄 display:none → 산 노드 0 → 빈 줄 숨김(prop-sticker-count.js:215·218) */
 };
@@ -52,7 +52,7 @@ const C73 = (sel, fill, fillX, typo = {}) => ({ sel, block: '73', p: 'stk', comp
      fill: fillX,
      content: { body: '[id="stk-count-label-section"]', drop: ['.prop-row:has(> [id="stk-count-label-pos"])'] },   /* X1(f4 G4 8c9327a9c · 지디) — 칸마다 단추(BTNS)로 단추가 다 빠진 앱 줄(라벨 «Label side»째) = 숨은 보관함(노드 남김 · 배선 = 단추 속성) */
      'special:Marking': { drop: ['[id="stk-count-start-row"]:not(:has([id="stk-count-start"]))', '[id="stk-count-renumber-row"]:not(:has([id="stk-count-renumber"]))'] },   /* X1 — 칸이 표준 줄로 «간 뒤»만 남는 «Start» 라벨 줄 · 빈 다시 매기기 줄(24 빈 줄) · 아이콘 꼴(칸이 줄에 남음 · 다리 :42 :not([style*=none]))은 손 0 = 꼴 바꿈 때 앱이 줄째 켜는 길(prop-sticker-count.js:248) 그대로 */
-     kind: { drop: ['.prop-row:has(> [id="stk-count-style"])', '.prop-row:has(> [id="stk-count-shape"])', '[id="stk-count-glyph-row"]', '[id="stk-count-icon-pick-row"]'], stateWhy: { 'stk-count-glyph': '꼴 icon 일 때만(prop-sticker-count.js:148 · 갱신 :244-245)', 'stk-count-icon-pick': '꼴 icon 일 때만(prop-sticker-count.js:153 · 갱신 :244-245)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
+     kind: { drop: ['.prop-row:has(> [id="stk-count-style"])', '.prop-row:has(> [id="stk-count-shape"])'], stateWhy: { 'stk-count-glyph': '꼴 icon 일 때만(prop-sticker-count.js:148 · 갱신 :244-245)', 'stk-count-icon-pick': '꼴 icon 일 때만(prop-sticker-count.js:153 · 갱신 :244-245)' } },   /* 상태 줄 까닭(지디 261227 ⓑ · 탑 인텔 양성 b79b72f2f) */
     } });
 
 export default {
