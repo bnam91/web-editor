@@ -11132,33 +11132,51 @@ export default {
  },
  "section-component-69m@main": {
   "id": "section-component-69m@main",
-  "saved": "2026-12-26T16:05:58.356Z",
+  "saved": "2026-12-31T18:04:00.000Z",
   "rows": [
    {
     "kind": "sec",
-    "title": "@lbl-type",
+    "title": "@lbl-content",
     "end": false,
     "endPart": "",
     "ends": [
      "end-slot-fold"
     ],
     "fill": {},
-    "state": "kind",
-    "rid": "sec-d-kind",
-    "note": "덧 머리 · 앱 켬 Component 절 kind · 블럭 69m · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+    "rid": "head",
+    "note": "블럭 69 · 벡터 · js/props/prop-vector.js:71 · 머리 이름 «Component»(옛 꼴) → 앱 절 이름 «Content»(_section-spec.js:66 · prop-vector.js:88 sec content · 지디 판 261231) · @dev37 state 채움(앱이 이 절을 찾는 열쇠 · apply.js:269)",
+    "state": "content"
    },
    {
-    "mol": "mol-hint",
+    "mol": "mol-btn",
     "label": "none",
     "val": {
-     "0-0": "@lbl-ratio"
+     "0-0": "Edit path"
     },
-    "end": "end-slot-chain",
-    "rid": "vb-ratio",
-    "note": "#vb-ratio · js/props/prop-vector.js:127 · 비율 사슬 덩이째(노드째 · 배선 그대로) · D · 8910 표에 없음 · 잃음 0(비율 사슬 Design Dimensions 끝 → Component kind · 지디 261227 · U403 D4)"
+    "rid": "vb-pen-edit",
+    "note": "#vb-pen-edit · js/props/prop-vector.js:88-91 sec content · 펜 패스일 때만(:44 hasPen = 노드 ≥2) · 켬 «Edit path» 글자째 · 앱 차례 = Content 가 Fill(pen-fill) 앞 · 숨은 칸 ㉠"
+   },
+   {
+    "mol": "mol-check",
+    "label": "none",
+    "val": {
+     "0-0": "Fill"
+    },
+    "rid": "pen-fill",
+    "note": "앱 fill 절 · vb-pen-fill · js/props/prop-vector.js:93-95 · 판정 c · 흐림 = 펜 패스 ∧ 닫힘일 때만(prop-vector.js:43-44 · :92-96) · 숨은 칸 덧(지디 261231) · 라벨 «Fill closed paths» → «Fill»(앱 켬 글자째 prop-vector.js:94 · title «Fill the closed path» · 지디·대성 261231)"
    }
   ],
-  "ids": "Component 절 · 블럭 69m · asset · js/props/prop-vector.js · ★새 문서(상태 D 만 · 벡터 2색(vector-2color · 69 와 같은 패널 .vector-block) · 비율 사슬 Design Dimensions 끝 → Component kind)\n출처 = U403 D4c 지디 261227 ① app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · vb-ratio"
+  "ids": "Component 절 · 블럭 69m · asset · js/props/prop-vector.js · ★새 문서(상태 D 만 · 벡터 2색(vector-2color · 69 와 같은 패널 .vector-block) · 비율 사슬 Design Dimensions 끝 → Component kind)\n출처 = U403 D4c 지디 261227 ① app:component/kind · 생성 tools/mk-component-main.mjs NEW_D · 8910 CTGTB4 Component 줄 0\n줄 이름(rid) = sec-d-kind · vb-ratio\n@dev38(대성 270101 · 지디 판) = 69@dev38 과 같은 줄 — 옛 kind 절(비율 사슬) 걷음 · 비율 사슬 = Design 크기 줄 끝 칸(prop-vector.js:81 vb-ratio · 다리 asset.js:89) · 앱은 69m 도 69 문서로 그림\n줄 이름(rid) = head · vb-pen-edit · pen-fill",
+  "dim": {
+   "69": {
+    "vb-pen-edit": "Draw a path with the pen first",
+    "pen-fill": "Draw a closed path with the pen first"
+   },
+   "69m": {
+    "vb-pen-edit": "Draw a path with the pen first",
+    "pen-fill": "Draw a closed path with the pen first"
+   }
+  }
  },
  "section-component-70@main": {
   "id": "section-component-70@main",
