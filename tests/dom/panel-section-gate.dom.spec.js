@@ -90,6 +90,10 @@ const CATALOG_FORM_BLOCKS_ON = [
   /* f4 가름(카탈로그 00836f5d8 sections.js · exclude-padding·pad-x = section-layout@main · 지디 «오면 다음 커밋») */ 'asset-block', 'icon-circle-block'];
 /* 절 머리 접기 단추(fold-for · end-slot fold) = 그 절 머리 제 단추 · OWNERSHIP 낱말(fold-title 글)로 오판 → 켬 판만 소유 판정에서 뺌(그 단추만 · f7 가름 · 지디 판 · OWNERSHIP_EXEMPT 손 0) */
 const FOLD_BTN = /^소유 위반: part end-slot fold-for \S+ fold-title .+ 는 \S+ 절 속성인데 .+ 절에 있다$/;
+/* 걷는 잣대 한 곳(G1·G2b 같이 부름 · 지디 판 «베끼지 말 것») — name = 판정 줄 앞머리(블럭·수동 입구 이름) · body = 그 뒤 글 */
+const allOnOf = (page) => page.evaluate(() => { const v = Object.values(window.dstdApply?.FAMILY || {}); return v.length > 0 && v.every((x) => x === true); });
+const formBlocks = (allOn) => (allOn ? [...CATALOG_FORM_BLOCKS, ...CATALOG_FORM_BLOCKS_ON] : CATALOG_FORM_BLOCKS);
+const waived = (name, body, allOn) => (formBlocks(allOn).includes(name) && CATALOG_FORM.some((r) => r.test(body))) || (allOn && FOLD_BTN.test(body));
 const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
 /* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
  *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
@@ -107,7 +111,7 @@ const tabSplit = (page) => page.evaluate(() => {
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
   const roster = await resolveRoster(page);
-  const allOn = await page.evaluate(() => { const v = Object.values(window.dstdApply?.FAMILY || {}); return v.length > 0 && v.every((x) => x === true); });
+  const allOn = await allOnOf(page);
   const judged = []; const fails = [];
   for (const kind of roster.filter((k) => !UNMIGRATED.includes(k.cls))) {
     if (!kind.entryOk) { fails.push(`${kind.cls}: 입구 없음(${kind.entry})`); continue; }
@@ -126,13 +130,12 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     for (const b of bad) fails.push(`${name}: ${b}`);
   }
   expect(judged, '[전제] 파일럿 둘은 판정에 들어갔다').toEqual(expect.arrayContaining(['gap-block', 'bridge-block']));
-  const blocks = allOn ? [...CATALOG_FORM_BLOCKS, ...CATALOG_FORM_BLOCKS_ON] : CATALOG_FORM_BLOCKS;
+  const blocks = formBlocks(allOn);
   console.log(`[measure] G1 켬 전부 ${allOn} · 걷음 명단 ${JSON.stringify(blocks)}`);
   /* 끔 판 = 옛 단언 그대로(걷음 0 · 탭 잣대 0) · 앞 늘 명단이던 여덟 블럭 줄이 끔에서도 나는지 찍음(지디 판 · 나면 옛 바탕 흠 = 따로 가름) */
   if (!allOn) { const EIGHT = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section', 'graph-block', 'grid-block', 'radial-block'];
     console.log(`[measure] G1 끔 판 여덟 블럭 줄 ${JSON.stringify(fails.filter((f) => EIGHT.includes(f.split(': ')[0])))}`); }
-  const form = fails.filter((f) => { const body = f.replace(/^[^:]+: /, '');
-    return (blocks.includes(f.split(': ')[0]) && CATALOG_FORM.some((r) => r.test(body))) || (allOn && FOLD_BTN.test(body)); });
+  const form = fails.filter((f) => waived(f.split(': ')[0], f.replace(/^[^:]+: /, ''), allOn));
   console.log(`[measure] G1 카탈로그 절 꼴로 걷음 ${form.length}: ${JSON.stringify(form)}`);
   expect(fails.filter((f) => !form.includes(f))).toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
@@ -179,7 +182,11 @@ test('G2b ★순서 예외 — 섹션 패널 = Layout 묶음 안 Alignment(layou
   if (keys.includes('size')) expect(keys.indexOf('layout'), '★Alignment(layout)이 Size 앞').toBeLessThan(keys.indexOf('size'));
   expect(keys.indexOf('padding'), '★Layout 묶음(정렬·크기·여백)이 Fill 앞').toBeLessThan(keys.indexOf('fill'));
   expect(SPEC.SECTION_ORDER_EXCEPT.section.first, '★섹션 «Fill 맨 앞» 예외가 되살아났다').toBeUndefined();
-  expect(judgePanel(panel, SPEC), '정본(예외표)으론 통과').toEqual([]);
+  /* 켬 판 = G1 과 같은 걷는 잣대(waived · 'section')로 카탈로그 절 꼴 줄 뺌 · 끔 판 그대로(지디 판 · 결과 본 뒤) */
+  const allOn2b = await allOnOf(page);
+  const bad2b = judgePanel(panel, SPEC);
+  console.log(`[measure] G2b 켬 전부 ${allOn2b} · 걷음 ${JSON.stringify(bad2b.filter((b) => waived('section', b, allOn2b)))}`);
+  expect(bad2b.filter((b) => !waived('section', b, allOn2b)), '정본(예외표)으론 통과').toEqual([]);
   expect(judgePanel(panel, SPEC, SPEC.SECTION_ORDER).join(' | '), '★양성대조 — 전역 순서로 재면 순서 위반').toContain('순서 위반');
   const r = await openKind(page, { cls: 'bridge-block', entry: 'addBridgeBlock' });
   expect(r.err, '[전제] 브릿지').toBeUndefined();
