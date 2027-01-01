@@ -68,6 +68,12 @@ test('G0 [전제] 명단이 낡지 않았다 — UNMIGRATED 의 이름은 전부
   expect(await page.evaluate(() => typeof window.addIconifyBlok), '[양성대조] 오타 이름은 함수가 아니다').toBe('undefined');
 });
 
+/* ★기대 바뀜(지디 판 · 미카사 가름 · 결과 G37A 5f559020 본 뒤) — 옛 «절 소유표»(_section-spec OWNERSHIP) 잣대 중 «표준(카탈로그) 절 꼴» 인 것만 G1 에서 걷음:
+ *   ⑴ 패딩 칸 = size 절(표준 Size 절이 Padding 을 품음 · 28 ss-padx/pady · 38 mdl-padx/pady · asset/icon-circle 등)
+ *   ⑵ 크기(Dimensions)·패딩 칸 = layout 절(표준 섹션·블럭 패널은 Dimensions·여백이 Layout 절 안 · SECTION_SEC.layout)
+ *   ⑶ special 뒤 position(47·68 표준 절 차례)
+ *   걷은 줄은 [measure] 로 늘 찍음 · 나머지 꼴(data-own·Card·Bubble·layoutguide 등)은 그대로 잼(남 몫) · G2·G4 판정기 양성대조 손 0 */
+const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/, /^순서 위반: special 뒤에 position$/];
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
   const roster = await resolveRoster(page);
@@ -86,7 +92,9 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     for (const b of judgePanel(await readPanel(page), SPEC)) fails.push(`${name}: ${b}`);
   }
   expect(judged, '[전제] 파일럿 둘은 판정에 들어갔다').toEqual(expect.arrayContaining(['gap-block', 'bridge-block']));
-  expect(fails).toEqual([]);
+  const form = fails.filter((f) => CATALOG_FORM.some((r) => r.test(f.replace(/^[^:]+: /, ''))));
+  console.log(`[measure] G1 카탈로그 절 꼴로 걷음 ${form.length}: ${JSON.stringify(form)}`);
+  expect(fails.filter((f) => !form.includes(f))).toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -125,7 +133,10 @@ test('G2b ★순서 예외 — 섹션 패널 = Layout 묶음 안 Alignment(layou
   expect(panel.order, '[전제] 섹션 패널 = 예외 이름 section').toBe('section');
   expect(keys, '★순서 = 예외표 몫의 부분열').toEqual(SPEC.sectionOrderFor('section').filter((k) => keys.includes(k)));
   /* ★기대 바뀜(현빈 261123 «섹션도 예외없이 일단 layout 다음 fill» — 11-18 D5 «Fill 첫 절» 걷음) · 남은 섹션 예외 = before(layout → size) */
-  expect(keys.indexOf('layout'), '★Alignment(layout)이 Size 앞').toBeLessThan(keys.indexOf('size'));
+  /* ★기대 바뀜(지디 판 · 미카사 가름 · 결과 G37A 본 뒤): 표준 섹션 패널 = Dimensions 가 layout 절 안(SECTION_SEC.layout) → size 절 없음(keys -1).
+   *   잣대 = 크기 칸(#sec-height-value)이 layout 절 안 · size 절이 있으면 layout 뒤(옛 뜻 «Alignment 가 Size 위» 그대로) */
+  expect(await page.evaluate(() => document.getElementById('sec-height-value')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null), '★섹션 크기 칸 = layout 절 안(카탈로그 절 꼴)').toBe('layout');
+  if (keys.includes('size')) expect(keys.indexOf('layout'), '★Alignment(layout)이 Size 앞').toBeLessThan(keys.indexOf('size'));
   expect(keys.indexOf('padding'), '★Layout 묶음(정렬·크기·여백)이 Fill 앞').toBeLessThan(keys.indexOf('fill'));
   expect(SPEC.SECTION_ORDER_EXCEPT.section.first, '★섹션 «Fill 맨 앞» 예외가 되살아났다').toBeUndefined();
   expect(judgePanel(panel, SPEC), '정본(예외표)으론 통과').toEqual([]);
