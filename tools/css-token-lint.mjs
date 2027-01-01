@@ -856,6 +856,27 @@ export function deriveBase(gitFn) {
  *   레인마다 재려면 ★체크아웃이 필요한데, 그건 ★남의 트리를 건드리는 일이다.
  *   ⇒ `git show <ref>:css/x.css` 로 ★블롭을 읽어 ★무접촉으로 잰다.
  * ⛔`git show` 가 ★조용히 빈 것을 주면 ★「0건」이 ★거짓이 된다 ⇒ ★rc 와 ★길이를 ★같이 본다. */
+/** ref 의 파일 여럿을 ★git 한 번(cat-file --batch)으로 읽는다 → Map(rel → 글). 없는 파일은 안 담는다. */
+function revBlobs(rev, files) {
+  const out = new Map();
+  if (!files.length) return out;
+  const r = cp.spawnSync('git', ['-C', ROOT, 'cat-file', '--batch'], { input: files.map((f) => `${rev}:${f}\n`).join(''), maxBuffer: 1024 * 1024 * 1024 });
+  if (r.status !== 0) harness(`git cat-file --batch 가 ${r.status} 로 죽었다: ${String(r.stderr || '').trim()}`);
+  const buf = r.stdout;
+  let at = 0;
+  for (const f of files) {
+    const nl = buf.indexOf(10, at);
+    if (nl < 0) harness(`git cat-file --batch 출력이 ${f} 에서 끊겼다 — ⛔읽다 만 명부로 재지 않는다`);
+    const m = /^[0-9a-f]+ blob (\d+)$/.exec(buf.toString('utf8', at, nl));
+    at = nl + 1;
+    if (!m) continue;                                   // «<이름> missing» 등 — 그 파일만 건너뛴다
+    const size = Number(m[1]);
+    out.set(f, buf.toString('utf8', at, at + size));
+    at += size + 1;
+  }
+  return out;
+}
+
 function refSource(rev) {
   const ls = git(['ls-tree', '-r', '--name-only', rev, '--', `${CSS_DIR}/`]);
   if (ls.status !== 0) harness(`ref '${rev}' 의 ${CSS_DIR}/ 를 못 읽는다: ${(ls.stderr || '').trim()}`);
@@ -881,7 +902,11 @@ function codeFiles(rev) {
   if (rev) {
     const r = git(['ls-tree', '-r', '--name-only', rev]);
     if (r.status !== 0) harness(`ref '${rev}' 의 파일 목록을 못 읽는다`);
-    return r.stdout.split('\n').filter((f) => /\.(js|mjs|html)$/.test(f) && !f.startsWith('node_modules/'));
+    /* ★작업트리 갈래(아래 walk)와 ★같은 집합 — js/ · pages/ · index.html (CSS-TOKEN-LINT-SHIFTED-HUNK-01 ②).
+     *   옛 꼴은 나무의 .js/.mjs/.html ★전부(tests·tools 포함 3697개)라 ⑴ 이름 명부가 갈래마다 달라
+     *   「정의 없는 var」 판정이 갈릴 수 있었고 ⑵ 파일마다 git show 라 분 단위로 느렸다. */
+    return r.stdout.split('\n').filter((f) => /\.(js|mjs|html)$/.test(f)
+      && (f === 'index.html' || /^(js|pages)\//.test(f)) && !/(^|\/)(node_modules|\.git|dist|out)\//.test(f));
   }
   const out = [];
   const walk = (d) => {
@@ -1190,8 +1215,9 @@ function main() {
 
   /* ── ⒊-① ★이름 명부 — 없으면 ★옛 꼴(전부 면제)로 돌고 ★그 사실을 출력에 찍는다 ── */
   const cf = codeFiles(opt.rev);
+  const blobs = opt.rev ? revBlobs(opt.rev, cf) : null;
   const census = collectKnownVarNames(files, src.read, cf,
-    (f) => { try { return opt.rev ? git(['show', `${opt.rev}:${f}`]).stdout : fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { return null; } });
+    (f) => { try { return blobs ? (blobs.has(f) ? blobs.get(f) : null) : fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { return null; } });
   maps.knownVars = census.known.size ? census.known : null;
 
   if (opt.census) {
