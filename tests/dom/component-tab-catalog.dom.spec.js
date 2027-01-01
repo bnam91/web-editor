@@ -104,11 +104,11 @@ const GRAPH7 = [['', 'grb-bar-hex'], ['', 'grb-grid-hex'], ["b.dataset.chartType
 const LABEL = [
   ['25', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover|Obscure/i, 'design'], ['22', 'effects 가림막', /가림막|블러로 가리기|Redact|Blur cover|Obscure/i, 'design'],
   ['69m', 'fill 색 무리별', /색 ?2|Color 2|색 무리|^%$/, 'design'],   /* id vb-g1-color 초 · 라벨 실측 = 색 줄마다 «%»(Component Fill) */
-  ['29', 'layout 자식 간격', /자식 간격|Child gap|블럭 간격/i], ['29', 'appearance 그림 자르기', /그림 자르기|Image clip|Clip/i],
+  ['29', 'layout 자식 간격', /자식 간격|Child gap|블럭 간격|Block gap/i]   /* «Block gap» 덧(지디 판 · 결과 G37A 본 뒤) = 카탈로그 lbl-block-gap 글자째 · 29·55 켬 이름표 */, ['29', 'appearance 그림 자르기', /그림 자르기|Image clip|Clip/i],
   /* 현빈 18966 범위 안 — 55 되살림 */
-  ['55', 'Flatten row', /Flatten row|Flatten columns|열 묶음|평평/i], ['55', 'Child gap', /Child gap|자식 간격|블럭 간격/i],
+  ['55', 'Flatten row', /Flatten row|Flatten columns|열 묶음|평평/i], ['55', 'Child gap', /Child gap|자식 간격|블럭 간격|Block gap/i],
   ['55', 'Nested column v-align', /Nested column|중첩 열|세로 정렬 · 이 열/i], ['55', 'Image clip of hit line', /Image clip|그림 자르기|Clip content/i],
-  ['47', 'typography 줄 라벨', /줄 라벨|Row label|Line label|^Label #\d+$/i]   /* 고친 손 실측 «Label #1»(Component Typography) */,
+  ['47', 'typography 줄 라벨', /줄 라벨|Row label|Line label|^Label #\d+$/i, 'design']   /* 고친 손 실측 «Label #1» · ★기대 바뀜(지디 판 · 미카사 가름 · 결과 G37A 본 뒤): 승격 표준 절(미카사 다리 9f831c69 · frame.js:233)이 bn2-line-pick 을 47 새 문서대로 Design Typography 줄로 → 실측 ["design"] */,
   /* 현빈 18961 범위 밖 — 37·55 단언 걷음(지디 허락 · 이번만) */
   ['32', 'fill 격자 색', /격자 ?선? ?색|Grid (line )?colou?r|^Grid line$/i, 'design'], ['32', 'fill 모양 칠', /모양 칠|Shape fill|도형 채움|트랙 색|Track colou?r/i],   /* 323d31ae4 i18n(지디 판) 라벨 «격자선 색→Grid line color» · «트랙 색→Track color» — 옛 정규식 = blk60 후보 전수 빨 «실측 []»(음성) · 한국어 갈래 그대로(바탕 통) · 탑 261227 */
 ];
