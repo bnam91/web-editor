@@ -71,12 +71,23 @@ test('G0 [전제] 명단이 낡지 않았다 — UNMIGRATED 의 이름은 전부
 /* ★기대 바뀜(지디 판 · 미카사 가름 · 결과 G37A 5f559020 본 뒤) — 옛 «절 소유표»(_section-spec OWNERSHIP) 잣대 중 «표준(카탈로그) 절 꼴» 인 것만 G1 에서 걷음:
  *   ⑴ 패딩 칸 = size 절(표준 Size 절이 Padding 을 품음 · 28 ss-padx/pady · 38 mdl-padx/pady · asset/icon-circle 등)
  *   ⑵ 크기(Dimensions)·패딩 칸 = layout 절(표준 섹션·블럭 패널은 Dimensions·여백이 Layout 절 안 · SECTION_SEC.layout)
- *   ⑶ special 뒤 position(47·68 표준 절 차례)
+ *   (⑶ special 뒤 position = 걷음 아님 · 아래 탭마다 차례로 · 지디 판)
  *   걷은 줄은 [measure] 로 늘 찍음 · 나머지 꼴(data-own·Card·Bubble·layoutguide 등)은 그대로 잼(남 몫) · G2·G4 판정기 양성대조 손 0 */
 /* ★좁힘(지디 판 · 23cdb7af0e 넓힘 꼴 바로잡음): 걷음은 «카탈로그 대조를 본 블럭 명단» 안에서만 — 지금 = 미카사(프레임 리드) 본 28 frame · 38 modal · 47 banner02 · 68 zoom · section.
  *   남 블럭 줄은 같은 꼴이어도 그대로 빨(그 리드 봄 오면 명단에 덧) */
 const CATALOG_FORM_BLOCKS = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section'];
-const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/, /^순서 위반: special 뒤에 position$/];
+const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
+/* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
+ *   대신 탭마다 따로 잼(data-sec-tab): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
+ *   이 셋이 서면 그 줄만 걷음(명단 블럭 안) · 탭 나눔이 안 서면(data-sec-tab 없음 등) 빨로 남김 · [measure] 에 탭 차례 찍음 */
+const TAB_ORDER_LINE = '순서 위반: special 뒤에 position';
+const tabSplit = (page) => page.evaluate(() => {
+  const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].map((e) => ({ sec: e.dataset.sec, tab: e.closest('[data-sec-tab]')?.getAttribute('data-sec-tab') ?? e.getAttribute('data-sec-tab') ?? null }));
+  const by = (t) => secs.filter((x) => x.tab === t).map((x) => x.sec);
+  const design = by('design'), comp = by('component'), tabOf = (k) => secs.find((x) => x.sec === k)?.tab ?? null;
+  const ci = ['kind', 'content', 'special'].map((k) => comp.indexOf(k)).filter((i) => i >= 0);
+  const ok = !!tabOf('position') && !!tabOf('special') && tabOf('position') !== tabOf('special') && design[0] === 'position' && ci.every((v, i) => i === 0 || ci[i - 1] < v);
+  return { ok, design, comp, untagged: secs.filter((x) => !x.tab).map((x) => x.sec) }; });
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
   const roster = await resolveRoster(page);
@@ -85,14 +96,17 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     if (!kind.entryOk) { fails.push(`${kind.cls}: 입구 없음(${kind.entry})`); continue; }
     const r = await openKind(page, kind);
     if (r.err) { fails.push(`${kind.cls}: ${r.err}`); continue; }
-    const bad = judgePanel(await readPanel(page), SPEC);
+    let bad = judgePanel(await readPanel(page), SPEC);
+    if (CATALOG_FORM_BLOCKS.includes(kind.cls) && bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${kind.cls} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
     judged.push(kind.cls); for (const b of bad) fails.push(`${kind.cls}: ${b}`);
   }
   for (const [name, open] of Object.entries(MANUAL)) {
     if (UNMIGRATED.includes(name)) continue;
     if (!open) { fails.push(`${name}: 수동 입구가 비었다 — MANUAL 에 채워라`); continue; }
     await page.evaluate(open); judged.push(name);
-    for (const b of judgePanel(await readPanel(page), SPEC)) fails.push(`${name}: ${b}`);
+    let bad = judgePanel(await readPanel(page), SPEC);
+    if (CATALOG_FORM_BLOCKS.includes(name) && bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${name} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
+    for (const b of bad) fails.push(`${name}: ${b}`);
   }
   expect(judged, '[전제] 파일럿 둘은 판정에 들어갔다').toEqual(expect.arrayContaining(['gap-block', 'bridge-block']));
   const form = fails.filter((f) => CATALOG_FORM_BLOCKS.includes(f.split(': ')[0]) && CATALOG_FORM.some((r) => r.test(f.replace(/^[^:]+: /, ''))));
