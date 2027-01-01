@@ -101,10 +101,12 @@ const pageView = (panel, name, allOn) => (allOn && name === 'page'
  *   graph = data-own «special:Graph»(카탈로그 component-32 에 그 절 없음 · 라벨 색 = fill · f8)
  *   step·infocard·chat = data-own 옛 special:* 인데 칸이 selection 절(카탈로그 section-selection · 탑-b g1-56-tb.md af957ba3)
  *   speech-bubble = 색 셋 bg → fill(카탈로그 fill color-bg) · 크기 넷 → Layout 끝(지디 261225 · text.js:64 · 대성 r775) */
-const SPECIAL_TO_SEL = [/^data-own 이 이 패널에 없는 절: \S+ → special:.+$/, /^소유 위반: \S+ 는 special:.+ 절 속성인데 selection 절에 있다$/];
+/* data-own 줄은 지금 걷는 칸 id 머리만(미카사 권 · 지디 판 · 새 흠 가림 막기) */
+const SEL_OWN = /^소유 위반: \S+ 는 special:.+ 절 속성인데 selection 절에 있다$/;
+const ownTo = (head) => new RegExp(`^data-own 이 이 패널에 없는 절: ${head}\\S* → special:.+$`);
 const ON_RULES = {
   'graph-block': [/^data-own 이 이 패널에 없는 절: \S+ → special:Graph$/, /^소유 위반: \S+ 는 special:Graph 절 속성인데 \S+ 절에 있다$/],
-  'step-block': SPECIAL_TO_SEL, 'infocard-block': SPECIAL_TO_SEL, 'chat-block': SPECIAL_TO_SEL,
+  'step-block': [ownTo('stb-(num|title|desc)-color-'), SEL_OWN], 'infocard-block': [ownTo('ifc-(accent|text|sub)-'), SEL_OWN], 'chat-block': [ownTo('chb-color-(left|right)-'), SEL_OWN],
   'speech-bubble-block': [/^소유 위반: bubble-bg-(color|hex|alpha) 는 \S+ 절 속성인데 \S+ 절에 있다$/, /^소유 위반: bubble-(w-number|h-number|size-mode|ratio) 는 \S+ 절 속성인데 \S+ 절에 있다$/],
 };
 const waived = (name, body, allOn) => (formBlocks(allOn).includes(name) && CATALOG_FORM.some((r) => r.test(body))) || (allOn && FOLD_BTN.test(body))
