@@ -82,7 +82,7 @@ for (const [fam, nn] of REP) test(`STD6 ${fam}(${nn}) — 제 묶음만 끈 판 
  *   ③ Fill «지우기» 단추 까닭 — 인용구 #qt-fill-remove · 심플카드(카드 하나 고름) #cvbsel-fill-remove · 표 #tbl-fill-remove title
  *   ④ 글 블럭 편집 줄 — 글 01 #txt-highlight-btn · #txt-glow-btn title
  *   자리마다 [전제] 다 끈 판 그 칸 보임 · 다 켠 판 글 ≠ 다 끈 판 글 */
-async function spot(page, val, [nn, add, cls], board, { post = null, row = false, read = null, sels = null }) {
+async function spot(page, val, [nn, add, cls], board, { post = null, row = false, read = null, sels = null, tab = null }) {
   await page.setViewportSize({ width: 1700, height: 1100 });
   await bootApp(page, { overlay: famOverlay(val) });
   await page.evaluate(async ({ add, cls, row }) => {
@@ -97,6 +97,10 @@ async function spot(page, val, [nn, add, cls], board, { post = null, row = false
   }, { add, cls, row });
   if (post) await page.evaluate(post);
   await settle(page, `${board} ${nn} 장면`);
+  /* Fill 등 Design 절 자리 = Design 탭에서 읽음(탑 S24EB: ③ 셋 다 끈 판 [null] · 탭 안 옮김 공산) — 탭 있으면 옮김 */
+  if (tab) { const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${tab}"]`);
+    if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.evaluate((e) => e.click()); await settle(page, `${board} ${nn} ${tab} 탭`); } }
+  if (sels) console.log(`[measure] STD6 둘째 ${board} ${nn} 칸 있음/보임 ${JSON.stringify(await page.evaluate((q) => q.map((x) => { const e = document.querySelector(x); return [x, !!e, !!e && e.getClientRects().length > 0]; }), sels))}`);
   return sels ? page.evaluate(R_TITLE_OF, sels) : page.evaluate(read);
 }
 /* 자리 읽개(지디 판 · 대성 r779 장면): id/선택자 마다 보이는 그 칸의 title(없으면 null) */
@@ -108,9 +112,9 @@ const CVB_CARD = () => { const b = document.getElementById('std6b'); window.cvbC
 const SPOTS = [
   ['①', 'card', ['36', 'addChatBlock()', 'chat-block'], { sels: ['#panel-right .prop-block-label'] }, '챗 이름줄 편집 안내 title(메시지 안 고름 · 기본 셋)'],   // 대성 r780 · 같은 글 재는 시험 = rpqa-shared-s7:20
   ['②', 'shape', ['22', "addShapeBlock('rectangle')", 'shape-block'], { read: R_FLOW_WHY }, '섹션 세로 쌓기 흐름 줄 막힌 정렬 까닭 title'],   // 대성 r781: 부모 가로 줄이면 바뀐 글(세로 까닭)이 안 섬 → 세로 쌓기 그대로 · 줄 통째 말고 까닭 title 만
-  ['③', 'text', ['12', 'addQuoteBlock()', 'quote-block'], { sels: ['#qt-fill-remove'] }, '인용구 Fill 지우기 까닭'],
-  ['③', 'card', ['31', 'addCanvasBlock()', 'canvas-block'], { post: CVB_CARD, sels: ['#cvbsel-fill-remove'] }, '심플카드(카드 하나 고름) Fill 지우기 까닭'],
-  ['③', 'chart', ['30', 'addTableBlock()', 'table-block'], { sels: ['#tbl-fill-remove'] }, '표 Fill 지우기 까닭'],
+  ['③', 'text', ['12', 'addQuoteBlock()', 'quote-block'], { sels: ['#qt-fill-remove'], tab: 'design' }, '인용구 Fill 지우기 까닭'],
+  ['③', 'card', ['31', 'addCanvasBlock()', 'canvas-block'], { post: CVB_CARD, sels: ['#cvbsel-fill-remove'], tab: 'design' }, '심플카드(카드 하나 고름) Fill 지우기 까닭'],
+  ['③', 'chart', ['30', 'addTableBlock()', 'table-block'], { sels: ['#tbl-fill-remove'], tab: 'design' }, '표 Fill 지우기 까닭'],
   ['④', 'text', ['01', "addTextBlock('h1')", 'text-block'], { sels: ['#txt-highlight-btn', '#txt-glow-btn'] }, '글 블럭 편집 줄 단추 둘 title'],
 ];
 for (const [no, fam, st, opt, what] of SPOTS) test(`STD6 둘째 ${no} ${fam}(${st[0]}) ${what} — 제 묶음만 끈 판 = 다 끈 판`, async ({ browser }) => {
