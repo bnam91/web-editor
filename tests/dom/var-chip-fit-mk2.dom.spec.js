@@ -2,6 +2,8 @@
  *   켬(all-on) 단언: 글 블럭 01·04·06·08·11·12 Design 탭 VAR 칩 Primary·Secondary·Accent 마다
  *     칩 글(.cv-chip-label) scrollWidth ≤ clientWidth(글 다 보임) · 칩(.cv-chip) offsetHeight = 제 --cv-chip-size · 글 font-size = 같은 블럭 all-off 판(지디 판 · 숫자 박지 않음).
  *   끔(all-off) = 같은 test 안 잣대 판(따로 page) · [measure]. 칩 찾개 = label-ellipsis-off-red-mk2(내 앞 시험) 그대로. 장면 = _c7-scene 추가식.
+ *   기대(대성 dev 실측 · 지디 판): A dev 96ad566be = 켬 01·04·06·08·11 빨(칩 글 잘림 · 30/34.4 · 42.7/48.4 · 27.4/31.5) · ★12 는 A 도 초(34.4/34.4) ·
+ *     높이·글 크기·줄 넘침 = A·B 다 초(지킴) / B + 태양 = 다 초.
  *   [전제] 모드 FAMILY · 블럭 생김 · 패널 멈춤 · 칩 셋 보임. 고정 대기 0 · 레이아웃 px(Z3). */
 const { test, expect } = require('@playwright/test');
 const { STATES } = require('./_c7-scene.js');
