@@ -209,7 +209,14 @@ test('G2b ★순서 예외 — 섹션 패널 = Layout 묶음 안 Alignment(layou
    *   잣대 = 크기 칸(#sec-height-value)이 layout 절 안 · size 절이 있으면 layout 뒤(옛 뜻 «Alignment 가 Size 위» 그대로) */
   expect(await page.evaluate(() => document.getElementById('sec-height-value')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null), '★섹션 크기 칸 = layout 절 안(카탈로그 절 꼴)').toBe('layout');
   if (keys.includes('size')) expect(keys.indexOf('layout'), '★Alignment(layout)이 Size 앞').toBeLessThan(keys.indexOf('size'));
-  expect(keys.indexOf('padding'), '★Layout 묶음(정렬·크기·여백)이 Fill 앞').toBeLessThan(keys.indexOf('fill'));
+  /* 켬 판 = padding 절 없음(-1 < x 늘 참 = 헛 단언) → layout < fill(둘 다 ≥ 0 전제)로 갈음 · 끔 판 옛 단언 그대로(지디 판 · f8 꼴) */
+  const allOnG2b = await allOnOf(page);
+  const layoutBeforeFill = (k) => k.indexOf('layout') < k.indexOf('fill');
+  if (!allOnG2b) expect(keys.indexOf('padding'), '★Layout 묶음(정렬·크기·여백)이 Fill 앞').toBeLessThan(keys.indexOf('fill'));
+  else {
+    expect(['layout', 'fill'].filter((k) => keys.indexOf(k) < 0), `[전제] 켬 layout·fill 절 둘 다 읽힘 · ${keys.join('>')}`).toEqual([]);
+    expect(layoutBeforeFill(keys), `★켬 Layout 이 Fill 앞 · ${keys.join('>')}`).toBe(true);
+  }
   expect(SPEC.SECTION_ORDER_EXCEPT.section.first, '★섹션 «Fill 맨 앞» 예외가 되살아났다').toBeUndefined();
   /* 켬 판 = G1 과 같은 걷는 잣대(waived · 'section')로 카탈로그 절 꼴 줄 뺌 · 끔 판 그대로(지디 판 · 결과 본 뒤) */
   const allOn2b = await allOnOf(page);
@@ -225,6 +232,18 @@ test('G2b ★순서 예외 — 섹션 패널 = Layout 묶음 안 Alignment(layou
     console.log(`[measure] G2b 켬 양성 자리 있는 절 ${ranked.join('>')}`);
     expect(new Set(ranked).size, `[전제] 켬 양성 — SECTION_ORDER 자리 있는 절 ≥ 2 · ${ranked.join('>')}`).toBeGreaterThanOrEqual(2);
     expect(judgePanel(panel, SPEC, [...SPEC.SECTION_ORDER].reverse()).join(' | '), '★양성대조(켬) — 뒤집은 순서로 재면 순서 위반').toContain('순서 위반');
+  }
+  if (allOnG2b) {
+    /* 양성(켬 · 지디 판): Fill 절을 Layout 묶음 감싸개([data-sec-group]) «바깥» 바로 앞에 옮긴 조각(DOM 안 · 앱 손 0) → 위 layout<fill 단언이 빨이어야
+     *   (감싸개 안에 넣으면 readPanel 이 fill 을 못 읽음 = 52159c1869 가 안 선 까닭) */
+    const moved = await page.evaluate(() => { const pb = document.querySelector('#panel-right .panel-body'); const F = pb?.querySelector('.prop-section[data-sec="fill"]');
+      const L = pb?.querySelector('.prop-section[data-sec="layout"]'); const W = L?.closest('[data-sec-group]') || L;
+      if (!F || !W || W.contains(F)) return false; W.parentNode.insertBefore(F, W); return true; });
+    expect(moved, '[전제] 켬 양성 — Fill 을 Layout 감싸개 바깥 앞으로 옮김').toBe(true);
+    const fk = (await readPanel(page)).secs.filter((x) => x.sec && x.sec !== '__group' && x.sec !== 'kind').map((x) => x.sec);
+    console.log(`[measure] G2b 켬 감싸개 바깥 양성 차례 ${fk.join('>')}`);
+    expect(['layout', 'fill'].filter((k) => fk.indexOf(k) < 0), `[전제] 켬 양성 layout·fill 둘 다 읽힘 · ${fk.join('>')}`).toEqual([]);
+    expect(layoutBeforeFill(fk), `★양성대조(켬) — Fill 을 Layout 앞에 두면 layout<fill 단언이 빨 · ${fk.join('>')}`).toBe(false);
   }
   const r = await openKind(page, { cls: 'bridge-block', entry: 'addBridgeBlock' });
   expect(r.err, '[전제] 브릿지').toBeUndefined();
