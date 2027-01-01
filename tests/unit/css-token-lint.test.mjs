@@ -865,9 +865,9 @@ test('12행 양성: --rev HEAD 와 작업트리 — 같은 나무면 판정 같�
  *   음성(hf 꼴): 더 새 태그 v0.9.15-hf.1 이 origin/main 조상 = 안 멈춤(ok)
  *   양성(낡음): 더 새 태그 v0.9.16 이 main 에 안 합쳐짐 = 멈춤(ok false → CLI 는 HARNESS_ERROR 3) */
 import os from 'os';
-function tmpRepo(build) {
+function tmpRepo(build, { suffix = true } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokenlint-base-'));
-  const g = (...a) => cp.spawnSync('git', ['-C', dir, '-c', 'versionsort.suffix=-hf', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { encoding: 'utf8' });
+  const g = (...a) => cp.spawnSync('git', ['-C', dir, ...(suffix ? ['-c', 'versionsort.suffix=-hf'] : []), '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { encoding: 'utf8' });
   g('init', '-q', '-b', 'main');
   const c = (m) => { g('commit', '-q', '--allow-empty', '-m', m); return g('rev-parse', 'HEAD').stdout.trim(); };
   try { build(g, c); g('update-ref', 'refs/remotes/origin/main', 'main');
@@ -904,4 +904,14 @@ test('12행 양성·음성: 가짜 git — main 밖 더 새 태그 = «기준판
   assert.deepEqual([fresh.ok, fresh.base, fresh.mainRef], [true, 'v0.9.6', 'origin/main'], `맨 위 = 고른 것인데 멈춤: ${fresh.reason}`);
   const nokey = deriveBase(stub(B));
   assert.equal(nokey.ok, true, `그 열쇠 없음(status 1)인데 멈춤: ${nokey.reason}`);
+});
+
+test('12행 음성: 핫픽스 태그 main 밖(hf.1) · suffix 없는 git(유닛 G 꼴) = 기준판 안 멈춤', () => {
+  /* 지디 판 · 태양 재현 ②(srv 진짜 저장소 꼴: describe(main)=v0.9.15 · 태그 맨 위 hf.1) — 빨 = 헛 «낡음» → 유닛 게이트 헛 SKIP */
+  const { d, seen } = tmpRepo((g, c) => {
+    c('a'); g('tag', 'v0.9.14'); c('b'); g('tag', 'v0.9.15');
+    g('switch', '-q', '-c', 'hf'); c('h'); g('tag', 'v0.9.15-hf.1'); g('switch', '-q', 'main');
+  }, { suffix: false });
+  process.stdout.write(`\n# [measure] main 밖 hf · suffix 없음 describe=${seen.describe} · 판번호순=${seen.versionTop} · deriveBase ${JSON.stringify(d)}\n`);
+  assert.equal(d.ok, true, `main 밖 핫픽스 꼬리를 «더 새 릴리스» 로 쳐 멈췄다: ${d.reason}`);
 });
