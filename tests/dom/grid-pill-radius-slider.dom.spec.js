@@ -23,11 +23,14 @@ async function setup(page, { bg = BG, radius } = {}) {
     g.id = 'gG'; document.getElementById('gR').appendChild(g); window.rebindAll?.(); window.renderGridBlock(g); window.deselectAll?.();
     window.selectBlock(g); window.showGridProperties(g, { r: 0, c: 0, li: 0 }); window.clearHistory?.();
   }, { bg, radius });
-  await openLineSec(page);
+  await openLineSec(page, bg ? '#grd-badge-radius' : '#grd-badge-hex');
   if (bg) await page.waitForFunction(() => !!document.getElementById('grd-badge-radius-slider'), null, { timeout: COND_MS });
 }
-// body 줄의 「줄 꾸미기」 절은 접혀서 열린다 — 사람처럼 머리를 눌러 편다
-async function openLineSec(page) {
+// body 줄의 「줄 꾸미기」 절은 접혀서 열린다 — 사람처럼 머리를 눌러 편다(끔만)
+// 켬(FAMILY.chart): 다리 chart.js:98 이 접기 머리를 걷고 줄 칸을 표준 줄로 옮김 → 칸 id 로 바로 그 칸이 보이는 탭(찾는 자리만 · 결과 R17H 92cf79f1 본 뒤 고침)
+async function openLineSec(page, probe = '#grd-badge-radius') {
+  await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: COND_MS });
+  if (await page.evaluate(() => !!window.dstdApply.FAMILY?.chart)) { await showAny(page, probe); return; }
   await page.waitForFunction(() => !!document.getElementById('grd-line-body'), null, { timeout: COND_MS });
   await showAny(page, '#grd-line-toggle');
   if (await page.locator('#grd-line-body').isHidden()) await page.locator('#grd-line-toggle').click();
