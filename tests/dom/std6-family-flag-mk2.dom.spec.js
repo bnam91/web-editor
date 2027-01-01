@@ -3,6 +3,7 @@
  *   판: 묶음마다 대표 블럭 하나(카탈로그 design-tab.json fam · _c7-scene STATES 에 있는 첫 블럭) × 세 판
  *     all-off(다 false) · one-off(다 true · 그 묶음만 false) · all-on(다 true)
  *   단언: one-off 의 그 블럭 패널(Design·Component 탭 innerHTML) == all-off 것 · [전제] all-on ≠ all-off(깃발이 그 블럭을 바꾸긴 함 · 아니면 헛초)
+ *   aria-label: 목록 == 다 끈 판 · 회전 칸(aria 에 회전/rotat) aria 는 한글(지디 판 · _helpers 회전 숫자 칸 흠).
  *   misc(72·75)는 STATES 에 없어 안 잼. 고정 대기 0 · 화면 px 0. */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'), path = require('path');
@@ -34,6 +35,7 @@ async function panelBytes(page, val, fam, [nn, add, cls], board) {
     const t = page.locator(`#panel-right .prop-panel-tabs [data-rp-tab="${tab}"]`);
     if (await t.count() && !(await t.isDisabled())) { if ((await t.getAttribute('aria-selected')) !== 'true') { await t.evaluate((e) => e.click()); await settle(page, `${board} ${nn} ${tab} 탭`); } }
     out[tab] = await ph(page, 2);
+    out[`${tab}Aria`] = await page.evaluate(() => [...document.querySelectorAll('#panel-right [aria-label]')].map((e) => e.getAttribute('aria-label')));
   }
   return out;
 }
@@ -49,6 +51,13 @@ for (const [fam, nn] of Object.entries(REP)) test(`STD6 ${fam}(${nn}) — 제 �
   const d = { design: firstDiff(off.design, one.design), component: firstDiff(off.component, one.component) };
   console.log(`[measure] STD6 ${fam} ${nn} len off ${off.design.length}/${off.component.length} · one ${one.design.length}/${one.component.length} · on ${on.design.length}/${on.component.length} · 첫 다름 ${JSON.stringify(d)}`);
   expect(on.design !== off.design || on.component !== off.component, `[전제] ${fam} ${nn} 켬 ≠ 끔(깃발이 이 블럭을 바꿈 · 아니면 헛초)`).toBe(true);
+  /* aria-label 한글 단언(지디 판 · 회전 숫자 칸 aria 만 영어로 새던 흠): 제 묶음만 끈 판 aria-label 목록 = 다 끈 판 · 회전 칸 aria 는 한글 */
+  const HAN = /[\uAC00-\uD7A3]/;
+  const rot = (L) => L.filter((a) => /회전|rotat/i.test(a));
+  console.log(`[measure] STD6 ${fam} ${nn} 회전 aria off ${JSON.stringify(rot([...off.designAria, ...off.componentAria]))} · one ${JSON.stringify(rot([...one.designAria, ...one.componentAria]))} · on ${JSON.stringify(rot([...on.designAria, ...on.componentAria]))}`);
+  expect(one.designAria, `★${fam} ${nn} Design aria-label — 제 묶음만 끈 판 = 다 끈 판`).toEqual(off.designAria);
+  expect(one.componentAria, `★${fam} ${nn} Component aria-label — 제 묶음만 끈 판 = 다 끈 판`).toEqual(off.componentAria);
+  expect(rot([...one.designAria, ...one.componentAria]).filter((a) => !HAN.test(a)), `★${fam} ${nn} 제 묶음만 끈 판 회전 칸 aria-label 한글`).toEqual([]);
   expect(d.design, `★${fam} ${nn} Design 탭 — 제 묶음만 끈 판 = 다 끈 판(끔 바이트 0)`).toBeNull();
   expect(d.component, `★${fam} ${nn} Component 탭 — 제 묶음만 끈 판 = 다 끈 판(끔 바이트 0)`).toBeNull();
 });
