@@ -5,7 +5,8 @@
  *   C 옮긴 칸(Component 절 안 · 그 보기에서 보이고 산 칸)마다 showComp 단언 넷(Design 숨음 · 탭 누름 · 보임 · 눌림)
  *   V 옮긴 칸마다 «값 바꾸면 캔버스 바뀜»(그 블럭 섹션 outerHTML 이 달라짐) — 숫자·슬라이더·체크·고르개·hex
  *   W 흐린 칸마다 까닭(title 이 그 칸이나 조상에)
- *  S 네모 스티커 Stroke = 흐림 자리(머리 ＋ 막힘 + 까닭 title === SQ_STROKE_WHY «원·톱니 … 다음 판(0.9.15)») · 몸 칸 0
+ *  S 네모 스티커 Stroke — 켬(FAMILY.sticker) = Stroke 절 0 · #stk-sq-stroke-add 0(0.9.17 16행 · exceptions/sticker.js stroke 59 «사각 = Stroke 절 0» b26b146c6 · prop-sticker.js:471)
+ *    끔 = 옛 꼴 그대로: 흐림 자리(머리 ＋ 막힘 + 까닭 title === SQ_STROKE_WHY «원·톱니 … 다음 판(0.9.15)») · 몸 칸 0
  *  P 양성대조 — Component 절 하나를 Design 키로 바꿔 치면(칸이 Design 에 남은 판) 새는 칸 자가 빨강
  *  바탕 56538599c(깃발 f5 끔) = T 빨강 먼저 · f5 가지 merge 판 = 초록 */
 const { test, expect } = require('@playwright/test');
@@ -137,8 +138,17 @@ function CSS_ESC(id) { return id.replace(/([^\w-])/g, '\\$1'); }
 
 const SQ_STROKE_WHY = '원·톱니 테두리 길을 네모에 넓히려면 새 그리기가 필요해요 — 다음 판(0.9.15)';
 
-test('F5 S 네모 스티커 Stroke = 흐림 자리(머리 ＋ 막힘 + 까닭 · 몸 칸 0)', async ({ page }) => {
+test('F5 S 네모 스티커 Stroke — 켬 = 절 0 · 끔 = 흐림 자리(머리 ＋ 막힘 + 까닭 · 몸 칸 0)', async ({ page }) => {
   const errs = await scene(page, STK("{ shape: 'square' }"));
+  const pre = await page.evaluate(() => ({ shape: window.__f5B?.dataset.shape, sel: window.__f5B?.classList.contains('selected'), on: !!window.dstdApply?.FAMILY?.sticker }));
+  expect([pre.shape, pre.sel], 'S [전제] 네모 스티커 골라짐').toEqual(['square', true]);
+  test.info().annotations.push({ type: 'flag', description: `FAMILY.sticker ${pre.on ? '켬 — Stroke 절 0 기대' : '끔 — 옛 막힌 ＋ 기대'}` });
+  if (pre.on) {   /* 0.9.17 16행(지디 판 · f4 뿌리 fd2ce2d8) — 켬 = 네모 Stroke 절째 없음 · 단추 안 그림(prop-sticker.js:471 sqStrokeNA = !dstd …) */
+    const on = await page.evaluate(() => ({ sec: !!document.querySelector('#panel-right .prop-section[data-sec="stroke"]'), add: !!document.getElementById('stk-sq-stroke-add') }));
+    expect(on, 'S 켬 = 네모 Stroke 절 0 · #stk-sq-stroke-add 0').toEqual({ sec: false, add: false });
+    expect(errs, errs.join(' | ')).toEqual([]);
+    return;
+  }
   const r = await page.evaluate(() => { const s = document.querySelector('#panel-right .prop-section[data-sec="stroke"]'); if (!s) return null;
     const add = s.querySelector('.prop-sec-head button, .prop-sec-head [data-part="end-slot"]');
     return { add: !!add, dis: !!add && (add.disabled || add.getAttribute('aria-disabled') === 'true'), title: add?.getAttribute('title') || '', live: [...s.querySelectorAll('.prop-sec-body :is(input, select)')].filter((e) => !e.disabled).length }; });
