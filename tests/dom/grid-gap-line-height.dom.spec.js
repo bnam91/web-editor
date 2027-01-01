@@ -3,11 +3,15 @@
  * 앱 통째(bootApp) · 줄 고르기·입력은 진짜 마우스·키. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, ROOT } = require('./_root-harness.js');
-const { rpTabFor } = require('./_comp-tab.js');   // 0.9.14 ② 탭 이사(e02ef0d47) — 줄 꾸미기·중첩 칸 = Component Content · 칸 보이기·잼 전에 그 탭
+const { rpTabFor } = require('./_comp-tab.js');
+const { showAny } = require('./_grid-comp.js');   // 켬 찾개 — 칸 id 로 바로 그 칸이 보이는 탭   // 0.9.14 ② 탭 이사(e02ef0d47) — 줄 꾸미기·중첩 칸 = Component Content · 칸 보이기·잼 전에 그 탭
 
-async function setup(page, lines) {
+/* all-off 판 = js/dstd/apply.js FAMILY 를 시험 때만 다 false 로 덮어씀(overlay · 앱 파일 손 0) */
+const offOverlay = () => { const fs = require('fs'), path = require('path');
+  return new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]); };
+async function setup(page, lines, { off = false } = {}) {
   await page.setViewportSize({ width: 1500, height: 1000 });
-  await bootApp(page);
+  await bootApp(page, off ? { overlay: offOverlay() } : undefined);
   await page.evaluate((lines) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
     c.insertAdjacentHTML('beforeend', `<div class="section-block" id="gS" data-section="1"><div class="section-hitzone"></div><div class="section-inner">
@@ -23,6 +27,8 @@ async function selectGap(page) {
   const [x, y] = await page.evaluate(() => { const r = document.querySelector('#gG .grd-gap').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(x, y); await page.waitForTimeout(200);
   await page.mouse.click(x, y); await page.waitForTimeout(300);
+  /* 켬(FAMILY.chart): 다리 chart.js:98 이 줄 절 접기 머리를 걷고 줄 칸은 표준 줄로 → 칸 id(grd-line-gap-h) 로 바로 · 접기 머리 찾기는 끔에만(결과 R17H 92cf79f1 본 뒤 고침 · 찾는 자리만) */
+  if (await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart)) { await showAny(page, '#grd-line-gap-h'); return; }
   await rpTabFor(page, '#grd-line-toggle', 'component');
 }
 async function typeHeight(page, v) {
@@ -70,7 +76,8 @@ test('G3-3 갭 줄만 든 칸 — 높이 칸이 뜨고 먹는다', async ({ page
   expect(await gapOff(page)).toBe(80);
 });
 test('G3-4 ★갭 줄은 처음부터 펼침 · 머리글을 누르면 접히고 다시 누르면 펴진다(첫 클릭에 튀지 않는다) · 글자 줄은 여전히 접힘 기본', async ({ page }) => {
-  await setup(page, LINES);
+  await setup(page, LINES, { off: true });   /* 접기 기능 = all-off 판에서 그대로(기대 손 0 · f8·지디 판) */
+  expect(await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart), '[전제] all-off 판').toBe(false);
   await selectGap(page);
   const tg = () => page.evaluate(() => { const e = document.getElementById('grd-line-toggle').getBoundingClientRect(); return [e.left + e.width / 2, e.top + e.height / 2]; });
   const vis = () => page.evaluate(() => document.getElementById('grd-line-body').style.display);
@@ -127,7 +134,8 @@ test('G3-6 ★렌더러가 아는 모든 줄 종류가 「펼침 Set」 또는 �
 });
 
 test('G3-7 ★글자 줄에서 「줄 꾸미기」를 열었다 닫아도 같은 그리드의 갭 줄은 접히지 않는다(접힘 기억은 종류별)', async ({ page }) => {
-  await setup(page, LINES);
+  await setup(page, LINES, { off: true });   /* 접기 기억 = all-off 판에서 그대로(기대 손 0 · f8·지디 판) */
+  expect(await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart), '[전제] all-off 판').toBe(false);
   const [x, y] = await page.evaluate(() => { const r = document.querySelector('#gG .grd-cell[data-r="0"][data-c="0"] .grd-line').getBoundingClientRect(); return [r.left + 10, r.top + r.height / 2]; });
   await page.mouse.click(x, y); await page.waitForTimeout(200);
   await page.mouse.click(x, y); await page.waitForTimeout(300);
@@ -139,4 +147,35 @@ test('G3-7 ★글자 줄에서 「줄 꾸미기」를 열었다 닫아도 같은
   await selectGap(page);
   expect(await page.evaluate(() => document.getElementById('grd-line-body').style.display), '갭 줄은 안 접었으니 펼침').toBe('block');
   expect(await page.evaluate(() => document.getElementById('grd-line-gap-h').getBoundingClientRect().width), '높이 칸 폭 > 0').toBeGreaterThan(0);
+});
+
+/* 켬 짝(f8·지디 판 · 결과 R17H 92cf79f1 본 뒤 · 켬 기대 갈음) — 늘 돎(빈 통과 0):
+ *   근거 = 카탈로그 29 줄 절 = 표준 줄로 흩음 + 켬 다리 chart.js:98 drop '.prop-section:has(> #{p}-line-body)'
+ *   → #grd-line-toggle 어느 탭에도 안 보임 · #grd-line-gap-h 는 표준 줄로 접힘 없이 보임 */
+const ph = (page, k) => page.evaluate((n) => new Promise((res) => { const go = (i) => (i ? requestAnimationFrame(() => go(i - 1)) : res(document.getElementById('panel-right').innerHTML)); go(n); }), k);
+const settle = (page, what) => expect.poll(async () => { const a = await ph(page, 1); return a.length > 0 && a === await ph(page, 2); }, { timeout: 10000, message: what + ' 패널 멈춤' }).toBe(true);
+async function noFoldHead(page, what) {
+  const tabs = await page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`)));
+  for (const tb of (tabs.length ? tabs : [null])) {
+    if (tb) await page.evaluate((t) => document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`)?.click(), tb);
+    await settle(page, `${what} ${tb || '탭 없음'}`);   /* 다시 그리기 전 «없음» 거짓 초 막음 */
+    expect(await page.evaluate(() => { const e = document.getElementById('grd-line-toggle'); return !!e && e.getClientRects().length > 0; }), `★켬 ${what} #grd-line-toggle 없음(${tb || '탭 없음'})`).toBe(false);
+  }
+}
+for (const [tag, textFirst] of [['G3-4', false], ['G3-7', true]]) test(`${tag} 켬 짝 — #grd-line-toggle 없음 · #grd-line-gap-h 표준 줄로 보임`, async ({ page }) => {
+  await setup(page, LINES);
+  expect(await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart), '[전제] 켬 판(FAMILY.chart)').toBe(true);
+  if (textFirst) {   /* G3-7 짝: 글자 줄 먼저 고름 → 머리 없음 → 갭 줄 */
+    const [x, y] = await page.evaluate(() => { const r = document.querySelector('#gG .grd-cell[data-r="0"][data-c="0"] .grd-line').getBoundingClientRect(); return [r.left + 10, r.top + r.height / 2]; });
+    /* 고정 대기 0(유닛 W3): 첫 클릭 = 블럭 골라짐 · 둘째 = 패널 두 번 같을 때까지 */
+    await page.mouse.click(x, y);
+    await expect.poll(() => page.evaluate(() => !!document.getElementById('gG')?.classList.contains('selected')), { timeout: 10000, message: '[전제] 첫 클릭 = 블럭 골라짐' }).toBe(true);
+    await page.mouse.click(x, y);
+    await settle(page, '글자 줄 고른 뒤');
+    await noFoldHead(page, tag + ' 글자 줄');
+  }
+  await selectGap(page);
+  await noFoldHead(page, tag + ' 갭 줄');
+  await showAny(page, '#grd-line-gap-h');
+  expect(await page.evaluate(() => document.getElementById('grd-line-gap-h')?.getBoundingClientRect().width), `★켬 ${tag} #grd-line-gap-h 표준 줄로 보임 · 폭 > 0`).toBeGreaterThan(0);
 });
