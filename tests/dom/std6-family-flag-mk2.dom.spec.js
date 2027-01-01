@@ -11,6 +11,8 @@ const { bootApp, ROOT } = require('./_root-harness.js');
 const { STATES } = require('./_c7-scene.js');
 
 const REP = { text: '01', asset: '14', shape: '22', frame: '28', chart: '29', card: '31', sticker: '59', next: '56' };
+/* 다 끈 판에 Position 회전 줄이 없는 대표(탑 짝 S24B · 29·31 [전제] null) = 그 묶음은 Templates 만 맞댐 · 회전 [measure] «없음»(지디 판) */
+const ROT_ABSENT_OK = ['chart', 'card'];
 const famOverlay = (val) => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8')
   .replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/(\w+)\s*:\s*(true|false)/g, (_, k) => `${k}: ${val(k)}`))]]);
 const ph = (page, k) => page.evaluate((n) => new Promise((res) => { const go = (i) => (i ? requestAnimationFrame(() => go(i - 1)) : res(document.getElementById('panel-right').innerHTML)); go(n); }), k);
@@ -63,9 +65,13 @@ for (const [fam, nn] of Object.entries(REP)) test(`STD6 ${fam}(${nn}) — 제 �
   const other = T.flatMap((t) => { const O = new Map(off[`${t}Secs`]); return one[`${t}Secs`].filter(([k, h]) => O.get(k) !== h).map(([k]) => `${t}:${k}`); });
   console.log(`[measure] STD6 ${fam} ${nn} 회전 aria off/one/on ${JSON.stringify(rotAria)} · Templates 같음 one=off ${part.tpl[1] === part.tpl[0]} · 회전 줄 같음 ${part.rot[1] === part.rot[0]} · 첫 다름 tpl ${JSON.stringify(part.tpl[0] && part.tpl[1] ? firstDiff(part.tpl[0], part.tpl[1]) : null)} rot ${JSON.stringify(part.rot[0] && part.rot[1] ? firstDiff(part.rot[0], part.rot[1]) : null)} · 그 밖 다른 절 ${JSON.stringify(other)}`);
   expect(part.tpl[0], `[전제] ${fam} ${nn} 다 끈 판 Templates 절 있음`).not.toBeNull();
-  expect(part.rot[0], `[전제] ${fam} ${nn} 다 끈 판 Position 회전 줄 있음`).not.toBeNull();
-  expect(part.tpl[2] !== part.tpl[0] || part.rot[2] !== part.rot[0], `[전제] ${fam} ${nn} 켬 ≠ 끔(두 자리 중 하나 · 아니면 헛초)`).toBe(true);
+  const rotHere = part.rot[0] != null;
+  if (!rotHere && ROT_ABSENT_OK.includes(fam)) console.log(`[measure] STD6 ${fam} ${nn} 회전 줄 없음(다 끈 판) — Templates 만 맞댐`);
+  else expect(part.rot[0], `[전제] ${fam} ${nn} 다 끈 판 Position 회전 줄 있음`).not.toBeNull();
+  expect(part.tpl[2] !== part.tpl[0] || (rotHere && part.rot[2] !== part.rot[0]), `[전제] ${fam} ${nn} 켬 ≠ 끔(맞대는 자리 중 하나 · 아니면 헛초)`).toBe(true);
   expect(part.tpl[1], `★${fam} ${nn} Templates 절 — 제 묶음만 끈 판 = 다 끈 판(끔 바이트 0)`).toBe(part.tpl[0]);
-  expect(part.rot[1], `★${fam} ${nn} Position 회전 줄(aria 포함) — 제 묶음만 끈 판 = 다 끈 판`).toBe(part.rot[0]);
-  expect(/[\uAC00-\uD7A3]/.test(rotAria[1] || ''), `★${fam} ${nn} 제 묶음만 끈 판 회전 숫자 칸 aria-label 한글 «${rotAria[1]}»`).toBe(true);
+  if (rotHere) {
+    expect(part.rot[1], `★${fam} ${nn} Position 회전 줄(aria 포함) — 제 묶음만 끈 판 = 다 끈 판`).toBe(part.rot[0]);
+    expect(/[\uAC00-\uD7A3]/.test(rotAria[1] || ''), `★${fam} ${nn} 제 묶음만 끈 판 회전 숫자 칸 aria-label 한글 «${rotAria[1]}»`).toBe(true);
+  }
 });
