@@ -28,19 +28,26 @@ async function scene(page, mode) {
   });
   await settle(page, `${mode} 섹션 고름`);
   await page.waitForSelector('#sec-tpl-tags', { state: 'attached', timeout: 15000 });
-  await showAny(page, '#sec-tpl-tags');
-  /* 끔 = Templates 폼 처음 접힘 → 머리 단추로 펼침(sec-layout-12781 E7 · template-no-scratch-link 길) · 켬 = 늘 펼침 */
-  if (!(await page.evaluate(() => !!document.getElementById('sec-tpl-tags')?.getClientRects().length))) {
-    await page.locator('#sec-tpl-toggle').click();
+  /* 끔 = Templates 폼 처음 접힘 → 머리 단추(#sec-tpl-toggle)를 «먼저» 보이는 탭에서 눌러 펼친 뒤 칸 찾기(sec-layout-12781 E7 · template-no-scratch-link 길)
+   *   · 켬 = 늘 펼침(토글 걷음) · 결과(TGA 8a6e9f0a · 끔 «어느 탭에도 안 보인다») 본 뒤 고침 */
+  /* 대성 실측: 끔만 = Design 탭 #sec-tpl-toggle · aria-expanded=false 일 때만 한 번 누름(두 번 = 도로 접힘 · 접힘 기억으로 처음부터 true 일 수 있음)
+   *   → 기다림 = aria-expanded true + #sec-tpl-form.hidden false · 켬 = 토글 안 보임·폼 늘 펼침 → 누르지도 기다리지도 않음 */
+  if (!on) {
+    await showAny(page, '#sec-tpl-toggle');
+    if ((await page.locator('#sec-tpl-toggle').getAttribute('aria-expanded')) === 'false') {
+      const pt = await page.evaluate(() => { const e = document.getElementById('sec-tpl-toggle'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      await page.mouse.click(pt[0], pt[1]);
+    }
+    await expect.poll(() => page.evaluate(() => ({ exp: document.getElementById('sec-tpl-toggle')?.getAttribute('aria-expanded'), hidden: document.getElementById('sec-tpl-form')?.hidden })),
+      { timeout: 10000, message: `[전제] ${mode} Templates 폼 펼침` }).toEqual({ exp: 'true', hidden: false });
     await settle(page, `${mode} Templates 펼침`);
   }
+  await showAny(page, '#sec-tpl-tags');
   expect(await page.evaluate(() => !!document.getElementById('sec-tpl-tags')?.getClientRects().length), `[전제] ${mode} #sec-tpl-tags 보임(칸 닿음)`).toBe(true);
 }
-const chips = (page) => page.evaluate(() => {
-  const R = document.getElementById('sec-tpl-tag-recos'); if (!R) return [];
-  return [...R.querySelectorAll('*')].filter((e) => e.getClientRects().length && ![...e.children].some((c) => c.textContent.trim()) && e.textContent.trim())
-    .map((e, i) => { e.setAttribute('data-mk2-chip', String(i)); return e.textContent.trim(); });
-});
+/* 칩 한 개 = #sec-tpl-tag-recos button.tpl-reco-chip(대성 실측 · 이름표 .tpl-reco-label 은 안 집힘 · 결과 TGA 본 뒤 고침) */
+const chips = (page) => page.evaluate(() => [...document.querySelectorAll('#sec-tpl-tag-recos button.tpl-reco-chip')].filter((e) => e.getClientRects().length)
+  .map((e, i) => { e.setAttribute('data-mk2-chip', String(i)); return e.dataset.tag || e.textContent.trim(); }));
 
 for (const mode of ['all-on', 'all-off']) {
   test(`T1 ${mode} — #sec-tpl-tags 폭 ≥ 제 .slot × 0.8`, async ({ page }) => {
@@ -61,8 +68,10 @@ for (const mode of ['all-on', 'all-off']) {
       const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y); return { x, y, hit: !!hit && (hit === e || e.contains(hit) || hit.contains(e)) }; });
     expect(pt.hit, `★${mode} 칩 가운데를 누르면 그 칩이 받음(덮임 0)`).toBe(true);
     await page.mouse.click(pt.x, pt.y);
-    const word = cs[0].replace(/^[#＋+\s]+/, '').trim();
+    const word = cs[0];
     await expect.poll(() => page.locator('#sec-tpl-tags').inputValue(), { timeout: 10000, message: `★${mode} 칩 «${word}» 누른 뒤 칸 값(전: «${before}»)` }).toContain(word);
+    await expect.poll(() => page.evaluate((w) => !!document.querySelector(`#sec-tpl-tag-recos button.tpl-reco-chip[data-tag="${w}"]`)?.classList.contains('on'), word),
+      { timeout: 10000, message: `★${mode} 누른 칩 «${word}» 에 .on(다시 그려도 data-tag 로 찾음)` }).toBe(true);
   });
 }
 test('T3 all-on — 추천 칩 덩이 = «Suggested tags» 줄 안 · Save 보다 앞', async ({ page }) => {
