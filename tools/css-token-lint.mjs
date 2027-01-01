@@ -830,6 +830,17 @@ export function deriveBase(gitFn) {
   if (viaDescribe !== viaSort) {
     return { ok: false, reason: `두 길이 갈린다 — describe=${viaDescribe || '(없다)'} · 판번호순=${viaSort || '(없다)'} ⇒ ⛔골라 쓰지 않는다. 사람이 보라` };
   }
+  /* ★낡은 main 줄기 — 이 clone 의 origin/main 이 옛 판에 멈춰 있으면 위 두 길은 ★일치한 채 ★옛 태그를 뽑는다.
+   *   그러면 창이 조용히 넓어져 ★남의 옛 줄이 적발된다(261231 실측: origin/main=v0.9.11 · 참 기준판 v0.9.15-hf.1
+   *   ⇒ 창 351줄 → 1550줄 · 헛 적발 1건). ⇒ main 에 ★안 합쳐진 더 새 릴리스 태그가 보이면 ★멈춘다(폴백·경고 아님).
+   *   ⛔태그 목록을 못 읽으면(가짜 git·rc≠0) 이 갈래는 건너뛴다 — 위 두 길의 판정을 뒤집지 않는다. */
+  const all = g('tag', '--list', TAG_GLOB, '--sort=-v:refname');
+  const newest = all.status === 0 ? (all.stdout.trim().split('\n')[0] || '') : '';
+  if (newest && newest !== viaDescribe) {
+    const sha = g('rev-parse', '--short=12', `${viaDescribe}^{commit}`);
+    return { ok: false, reason: `기준판이 낡았다 — 고른 것=${viaDescribe} ${sha.status === 0 ? sha.stdout.trim() : '(sha 못 읽음)'} (${mainRef} 기준) 인데 `
+      + `마지막 릴리스 태그는 ${newest} 다 ⇒ ${mainRef} 가 옛 판에 멈춰 있다(git fetch 로 main 줄기를 당기거나 --base 로 손수 줘라)` };
+  }
   return { ok: true, base: viaDescribe, mainRef, how: `${mainRef} 의 최신 릴리스 태그(describe ＝ 판번호순 ★두 길 일치)` };
 }
 
