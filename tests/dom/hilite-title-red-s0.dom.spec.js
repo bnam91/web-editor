@@ -17,7 +17,7 @@ const W = { HL: 'Highlight (as wide as the text — or just the selected text)',
 const HANGUL = /[\uAC00-\uD7A3]/;
 const FX = path.join(__dirname, 'fixtures/hilite');
 const EXP = path.join(FX, 'EXPECT-hilite-title-s0pos-261230.md');
-const EXP_MD5 = '2a61460b';
+const EXP_MD5 = '23cc25cd';   // 덧 4 갈음(옛 2a61460b)
 const OFF = path.join(FX, 'off-3e954b8f9.json');
 const XBLK = '10';   // 덧 2 ③ = D 판(ROOT A) 실측이 정함
 const MODE = process.env.HL_MODE || 'T';
@@ -123,9 +123,15 @@ for (const [name, on, tag] of [['H-all', () => Object.keys(FAMILY_SEL), ''], ['H
     if (name.startsWith('H-other')) expect(hasText(keys[0]), `[전제] ${keys[0]} = text-block 없는 묶음`).toBe(false);
     const S = await scene(page, keys);
     if (MODE === 'D') { put(`${name.split(' ')[0]}.json`, { keys, ...S }); return; }
+    if (name.startsWith('H-other')) {   /* ★덧 4(결과 본 뒤 · 0.9.17 24행 지디 판 «영어 = 그 블럭 제 묶음 깃발»): 글 묶음 꺼진 판 = 글 블럭 단추 옛 한글 = H-off 와 같은 title 자(바이트 고정본 안 봄 · 넓힘 0) */
+      expect(S.count.EN, `★덧4 글 묶음 끔·${keys.join(',')} 켬 = 영어 형광펜 title 0 · ${JSON.stringify(S.count)}`).toBe(0);
+      expect(S.count.KO, `★덧4 글 묶음 끔·${keys.join(',')} 켬 = 옛 한글 있음 · ${JSON.stringify(S.count)}`).toBeGreaterThan(0);
+      expect({ HL: S.HL?.startsWith(KO_HEAD), GL: S.GL?.startsWith(GL_HEAD) }, `★덧4 ${keys.join(',')} 켬 두 단추 옛 한글(끔 판과 같음) · ${S.HL} · ${S.GL}`).toEqual({ HL: true, GL: true });
+    } else {
     expect(S.count.KO, `★켬 ${keys.join(',')} 한글 형광펜 title 남음 · ${JSON.stringify(S.count)}`).toBe(0);
     expect(S.count.EN, `★켬 ${keys.join(',')} 영어 형광펜 title 없음 · ${JSON.stringify(S.count)}`).toBeGreaterThan(0);
     expect({ HL: S.HL, GL: S.GL }, `★덧1 켬 ${keys.join(',')} 단색 두 단추 title`).toEqual({ HL: W.HL, GL: W.GL });
+    }
     expect(S.errs, S.errs.join(' | ')).toEqual([]);
   });
 }
@@ -149,7 +155,9 @@ for (const [name, on, tag] of [['G-text ⓐ', () => [famText()], ''], ['G-other 
     if (name.startsWith('G-other')) expect(hasText(keys[0]), `[전제] ${keys[0]} = text-block 없는 묶음`).toBe(false);
     const S = await scene(page, keys, { grad: true });
     if (MODE === 'D') { put(`${name.split(' ')[0]}.json`, { keys, ...S }); return; }
-    expect({ HL: S.HL, GL: S.GL }, `★켬 ${keys.join(',')} 그라데이션 두 단추 title`).toEqual({ HL: W.GHL, GL: W.GGL });
+    if (name.startsWith('G-other')) expect({ HL: !!S.HL?.includes('그라데이션'), GL: HANGUL.test(S.GL || ''), en: [W.GHL, W.GGL, W.HL, W.GL].filter((x) => x === S.HL || x === S.GL) },   /* ★덧 4 — G-off 와 같은 title 자(바이트 안 봄) */
+      `★덧4 글 묶음 끔·${keys.join(',')} 켬 그라데이션 = 옛 한글(끔 판과 같음) · ${S.HL} · ${S.GL}`).toEqual({ HL: true, GL: true, en: [] });
+    else expect({ HL: S.HL, GL: S.GL }, `★켬 ${keys.join(',')} 그라데이션 두 단추 title`).toEqual({ HL: W.GHL, GL: W.GGL });
     expect(S.errs, S.errs.join(' | ')).toEqual([]);
   });
 }
