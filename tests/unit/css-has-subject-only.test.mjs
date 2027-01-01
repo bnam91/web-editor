@@ -56,8 +56,39 @@ export function offenders(css) {
   }
   return bad;
 }
+/* ★0.9.17 15행 CSS-HAS-INNER-LINT-01(f3 · 지디 270101 B 안) — :has( ) «인자 안» 넓은 꼴: * 로 시작하는 겹(맨 * · *:not(…) 등)이 인자 안 아무 자리에 = 빨.
+   까닭: 0.9.16 ⑪ editor-props.css «[style*=display:none] *» 가 위 offenders 로는 안 걸리고 G6 p15(드롭 뒤 스타일 다시 셈 3296 vs 711)에서야 걸림.
+   뺌 = :has(> *) 하나만(«빈 칸 아님» 꼴 · 자식 한 겹) · 속성 *= 는 겹 머리가 * 아님 = 안 걸림. 지금 css/ = 0 줄 → 대기 명부 없이 0 지킴. */
+function hasArgs(sel) {   // sel 안 :has( … ) 인자들(괄호 짝 맞춤)
+  const out = []; let i = 0;
+  while ((i = sel.indexOf(':has(', i)) >= 0) { let d = 0, j = i + 4; for (; j < sel.length; j++) { if (sel[j] === '(') d++; else if (sel[j] === ')') { d--; if (!d) break; } } out.push(sel.slice(i + 5, j)); i = j; }
+  return out;
+}
+function relSteps(rel) {   // 상대 선택자 하나 → [조합자, 겹] 열(맨 앞 조합자 없으면 ' ')
+  rel = rel.trim().replace(/\s*([>~+])\s*/g, ' $1 ').replace(/\s+/g, ' ');
+  const out = []; let comb = ' ';
+  for (const x of splitTop(rel, [' ']).filter(Boolean)) { if ('>~+'.includes(x)) { comb = x; continue; } out.push([comb, x]); comb = ' '; }
+  return out;
+}
+export function innerOffenders(css) {
+  const bad = [];
+  const src = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of src.matchAll(/([^{}]+)\{/g)) {
+    const head = m[1].trim();
+    if (!head || head.startsWith('@')) continue;
+    for (let sel of splitTop(head, [','])) {
+      sel = sel.trim().replace(/\s+/g, ' ');
+      if (!sel.includes(':has(')) continue;
+      const wide = hasArgs(sel).flatMap((a) => splitTop(a, [','])).map(relSteps)
+        .some((st) => st.some(([c, x], i) => /^\*(?!=)/.test(x) && !(i === 0 && c === '>' && st.length === 1 && x === '*')));
+      if (wide) bad.push(sel);
+    }
+  }
+  return bad;
+}
 function walk(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.css') ? [path.join(dir, e.name)] : []); }
 const found = walk(path.join(ROOT, 'css')).flatMap((f) => offenders(fs.readFileSync(f, 'utf8')).map((s) => `${path.relative(ROOT, f)} :: ${s}`));
+const foundInner = walk(path.join(ROOT, 'css')).flatMap((f) => innerOffenders(fs.readFileSync(f, 'utf8')).map((s) => `${path.relative(ROOT, f)} :: ${s}`));
 
 test('C0 ★양성대조 — 심은 한 줄을 잡는다(자손·자식·형제 · :not(:has) 포함) · 주어 자리는 안 잡는다', () => {
   assert.deepStrictEqual(offenders('.a:has(.b) .c { x: 1 }'), ['.a:has(.b) .c']);
@@ -71,4 +102,12 @@ test('C1 css/ 전부 — :has 비주어 자리 0(탑 패널 대기 목록 밖)',
 test('C2 대기 목록은 줄기만 — 사라진 것은 목록에서 지워라', () => {
   const gone = [...WAIT].filter((s) => !found.includes(s));
   assert.deepStrictEqual(gone, [], '이미 고쳐진 것이 목록에 남았다');
+});
+test('C3 ★양성·음성대조 — :has 인자 안 넓은 * 를 잡는다 · 좁은 꼴·:has(> *)·인자 밖 * 는 안 잡는다', () => {
+  assert.deepStrictEqual(innerOffenders('.a:has([style*="display:none"] *) { x: 1 } .b:has(> .c *:not(.d)) { x: 1 } .e:has(*) { x: 1 }'),
+    ['.a:has([style*="display:none"] *)', '.b:has(> .c *:not(.d))', '.e:has(*)']);
+  assert.deepStrictEqual(innerOffenders('.a:has(> *) { x: 1 } .b:has([style*="display:none"] .ui-fill) { x: 1 } .c:has(> [x*="y"]) { x: 1 } .d *:has(.e) { x: 1 } /* .f:has(*) { } */'), []);
+});
+test('C4 css/ 전부 — :has 인자 안 넓은 * = 0', () => {
+  assert.deepStrictEqual(foundInner, [], `:has( ) 인자 안 «* 로 시작하는 겹» ${foundInner.length}개 — 좁은 겹(클래스·속성)으로 바꾸거나 JS 표식으로`);
 });
