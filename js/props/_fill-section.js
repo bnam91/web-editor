@@ -11,7 +11,7 @@
  */
 const EYE = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6s1.8-3.5 5-3.5S11 6 11 6s-1.8 3.5-5 3.5S1 6 1 6z"/><circle cx="6" cy="6" r="1.4"/></svg>';
 const EYE_OFF = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6s1.8-3.5 5-3.5S11 6 11 6s-1.8 3.5-5 3.5S1 6 1 6z"/><path d="M2 10L10 2"/></svg>';
-import { MINUS_ICON_SVG } from './_helpers.js';   // S1(0.9.15): 공용 − 는 _helpers.js 한 곳(복사 0)
+import { MINUS_ICON_SVG, stdEnFor } from './_helpers.js';   // S1(0.9.15): 공용 − 는 _helpers.js 한 곳(복사 0)
 const PLUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8"/></svg>';
 /* 현빈 12935⑤ · claude-tg 9392 C4 실측 — 표준 Fill 머리 켬/끔 토글 그림 = 8910 표준 fill_v1.15 MKPART.fold 셰브론(쟝 261207 · prop-grid.js _GRD_FOLD_DN/UP · _helpers.js _FOLD_P/_FOLD_M 와 같은 바이트 · 005f576ef 에서 빠졌던 자리) · 켬·펼침 = 위 · 끔·접힘 = 아래 · 칠 더하기 ＋ 는 손 0 */
 const FOLD_DN = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5 6 7.5l3-3"/></svg>';
@@ -40,7 +40,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('focusout', (e) => { const h = e.target; if (h?.classList?.contains('prop-color-hex') && h.dataset.fillKind && FILL_KIND_NAME[h.dataset.fillKind] && h.getAttribute('aria-disabled') !== 'true') h.value = FILL_KIND_NAME[h.dataset.fillKind]; });
 
 /* 글자색 − 막힘 까닭(글·인용구·카드 낱칸·표 네 곳 공용) — 부를 때 가름: 켬만 영어(대성 WHY-WORDS 9f89fa3d R18 글자째) · 끔 = 한글 바이트 그대로 · shortcut: 묶음별 아닌 아무 깃발 켬(바로 아래 hiddenWhy 기본값과 같은 길), 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로 */
-export const textRemoveWhy = () => (Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean) ? "Can't remove — the text would become invisible" : '글자가 안 보이게 되는 길이라 지금은 못 지워요');
+export const textRemoveWhy = (block) => (stdEnFor(block) ? "Can't remove — the text would become invisible" : '글자가 안 보이게 되는 길이라 지금은 못 지워요');
 /**
  * @param {object} o
  * @param {string} o.prefix       부품 id 접두(예: 'shape-fill') — 눈 `${prefix}-eye` · − `${prefix}-remove` · ＋ `${prefix}-add`

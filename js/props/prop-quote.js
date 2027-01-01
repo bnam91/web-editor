@@ -252,7 +252,7 @@ export function showQuoteProperties(block) {
           ${alignBtn('object-h', 'right',  { label: 'Align right', title: 'Align right', active: align === 'right',  style: 'min-width: 0; flex: 1 1 0', attrs: { 'data-al': 'right' } })}</div>
           ${typoVAlignOffHTML(TYPO_V_WHY)}</div>`, { std: true, fold: 'open' }),   // ★366 T(지디 12601 덧 · R8 + Q2) — 인용구 가로 정렬 = 글 블럭처럼 Typography 맨 아래 «Text alignment» 줄(id·data-al·배선 그대로 · 자리만) · 409 ⑤ 표준 꼴(지디 · data-std-form) · 366 T 머리 끝 공용 접기(처음 열림 · typography_v1.10)
       sec('fill', `
-      ${fillSectionHTML({ prefix: 'qt-fill', std: true, hiddenWhy: '', hidden: block.getAttribute('data-fill-hidden') === '1' /* ★132 ①ⓑ — 눈 = 임시 숨김(글·섹션과 같은 키 data-fill-hidden · 790532bb3 길) */, removeWhy: textRemoveWhy(), colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
+      ${fillSectionHTML({ prefix: 'qt-fill', std: true, hiddenWhy: '', hidden: block.getAttribute('data-fill-hidden') === '1' /* ★132 ①ⓑ — 눈 = 임시 숨김(글·섹션과 같은 키 data-fill-hidden · 790532bb3 길) */, removeWhy: textRemoveWhy(block), colorHtml: colorFieldHTML({ idPrefix: 'qt-textcol', hex: _swatchHex(textColor, QUOTE_DEFAULTS.textColor), alpha: parseAlphaFromColor(textColor) }),
         /* 1012t1H5 VAR 줄 — 최근 줄(.cv-recent-row)은 wireColorVarChips 가 바로 밑에 붙인다 · 부호 색 = Marks(현빈 13540 ⑤) */
         slotsBelow: `
         <div class="cv-chips" id="qt-textcol-chips" hidden></div>` })}
