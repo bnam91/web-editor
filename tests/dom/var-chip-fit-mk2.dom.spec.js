@@ -66,6 +66,13 @@ for (const nn of NN) test(`V ${nn} — 켬 VAR 칩 Primary·Secondary·Accent �
   const on = await readChips(page);
   console.log(`[measure] V all-on ${nn} ${JSON.stringify(on)}`);
   expect(on.filter((x) => x.missing).map((x) => x.w), `[전제] 켬 ${nn} 칩 셋 보임`).toEqual([]);
+  /* 칩 줄(.cv-chips) 넘침 0(대성 권 · f8 자 «줄 넘침 0» · 지킴용 — dev 켬 여섯 다 이미 초: 205/205 · 12 = 219/219) —
+   *   칩을 안 줄게만 해도 글 잘림은 초인데 Accent 가 줄 밖으로 나가는 꼴을 잡음 */
+  const row = await page.evaluate(() => { const lab = [...document.querySelectorAll('#panel-right .cv-chip .cv-chip-label')].find((e) => e.getClientRects().length && e.textContent.trim() === 'Primary');
+    const r = lab?.closest('.cv-chips'); return r ? { sw: r.scrollWidth, cw: r.clientWidth } : null; });
+  console.log(`[measure] V all-on ${nn} row ${JSON.stringify(row)}`);
+  expect(row, `[전제] 켬 ${nn} 칩 줄 .cv-chips 있음`).not.toBeNull();
+  expect(row.sw <= row.cw, `★켬 ${nn} 칩 줄 넘침 0(scrollWidth ${row.sw} ≤ clientWidth ${row.cw})`).toBe(true);
   for (const x of on) {
     const o = off.find((y) => y.w === x.w);
     expect(x.sw <= x.cw, `★켬 ${nn} «${x.w}» 글 다 보임(scrollWidth ${x.sw} ≤ clientWidth ${x.cw})`).toBe(true);
