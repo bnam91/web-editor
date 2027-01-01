@@ -75,3 +75,49 @@ for (const [fam, nn] of REP) test(`STD6 ${fam}(${nn}) — 제 묶음만 끈 판 
     expect(/[\uAC00-\uD7A3]/.test(rotAria[1] || ''), `★${fam} ${nn} 제 묶음만 끈 판 회전 숫자 칸 aria-label 한글 «${rotAria[1]}»`).toBe(true);
   }
 });
+
+/* ══ 24행 둘째 판(지디 판 · 자리 이름만 받음 · 고침 글 안 봄) — 자리 넷 · 잣대 = 제 묶음만 끈 판 == 다 끈 판 · [전제] 다 끈 판 그 칸 보임
+ *   ① 표 칸 편집 안내 title(line-host) — 표 30 칸 고름(_u403-S3 x:showTableCellProperties 꼴) · 카드 줄 = 장면 없음([measure])
+ *   ② 흐름 안 블럭 막힌 세로 정렬 단추 title — 도형 22 를 부모 가로 줄 자식으로(flowalign6-3456 row 장면 꼴) · Position 흐름 줄([data-float-align-row^=flow]) outerHTML
+ *   ③ Fill «지우기» 단추 까닭 — 인용구 12 · 심플카드 31(canvas) · 표 30 · Fill 절 안 title 단추 outerHTML
+ *   ④ 글 블럭 편집 줄 안내 — 글 01 · 패널 .prop-hint 글 */
+async function spot(page, val, [nn, add, cls], board, { post = null, row = false, read }) {
+  await page.setViewportSize({ width: 1700, height: 1100 });
+  await bootApp(page, { overlay: famOverlay(val) });
+  await page.evaluate(async ({ add, cls, row }) => {
+    window.confirm = () => true;
+    document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove());
+    const sec = await window.addSection(); window.deselectAll?.(); window.selectSection?.(sec);
+    await (0, eval)(add.startsWith('(') ? add : 'window.' + add);
+    const b = [...sec.querySelectorAll('.' + cls)].pop(); b.id = 'std6b';
+    if (row) { let it = b; while (it.parentElement && !it.parentElement.matches('.row, .section-inner, .section-block')) it = it.parentElement;
+      let p = it.parentElement; if (!p.classList.contains('row')) { const r = document.createElement('div'); r.className = 'row'; p.insertBefore(r, it); r.appendChild(it); p = r; } p.removeAttribute('data-layout'); }
+    window.deselectAll?.(); window.selectBlock?.('std6b');
+  }, { add, cls, row });
+  if (post) await page.evaluate(post);
+  await settle(page, `${board} ${nn} 장면`);
+  return page.evaluate(read);
+}
+const R_TITLES = () => [...document.querySelectorAll('#panel-right [title]')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('title'));
+const R_FLOW = () => { const r = document.querySelector('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]'); return r && r.getClientRects().length ? [r.outerHTML] : []; };
+const R_FILL = () => [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"] button[title], #panel-right .prop-section[data-sec="fill"] [role="button"][title]')].filter((e) => e.getClientRects().length).map((e) => e.outerHTML);
+const R_HINT = () => [...document.querySelectorAll('#panel-right .prop-hint')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim());
+const TABLE_CELL = () => { const b = document.getElementById('std6b'); const r = [...b.querySelectorAll('tbody tr')].findIndex((tr) => !tr.closest('thead')); window.tblSelectRect(b, Math.max(0, r), 0, Math.max(0, r), 0); window.openPanelForBlock(b); };
+const SPOTS = [
+  ['①', 'chart', ['30', 'addTableBlock()', 'table-block'], { post: TABLE_CELL, read: R_TITLES }, '표 칸 편집 안내 title'],
+  ['②', 'shape', ['22', "addShapeBlock('rectangle')", 'shape-block'], { row: true, read: R_FLOW }, '부모 가로 줄 자식 흐름 정렬 줄'],
+  ['③', 'text', ['12', 'addQuoteBlock()', 'quote-block'], { read: R_FILL }, '인용구 Fill 지우기 까닭'],
+  ['③', 'card', ['31', 'addCanvasBlock()', 'canvas-block'], { read: R_FILL }, '심플카드 Fill 지우기 까닭'],
+  ['③', 'chart', ['30', 'addTableBlock()', 'table-block'], { read: R_FILL }, '표 Fill 지우기 까닭'],
+  ['④', 'text', ['01', "addTextBlock('h1')", 'text-block'], { read: R_HINT }, '글 블럭 편집 줄 안내'],
+];
+for (const [no, fam, st, opt, what] of SPOTS) test(`STD6 둘째 ${no} ${fam}(${st[0]}) ${what} — 제 묶음만 끈 판 = 다 끈 판`, async ({ browser }) => {
+  const run = async (val, board) => { const p = await browser.newPage(); try { return await spot(p, val, st, board, opt); } finally { await p.close(); } };
+  const off = await run(() => false, 'all-off');
+  const one = await run((k) => k !== fam, `one-off(${fam})`);
+  const on = await run(() => true, 'all-on');
+  console.log(`[measure] STD6 둘째 ${no} ${fam} ${st[0]} off ${JSON.stringify(off).slice(0, 600)} · one ${JSON.stringify(one).slice(0, 600)} · on ${JSON.stringify(on).slice(0, 600)}`);
+  expect(off.length, `[전제] ${no} ${st[0]} 다 끈 판 그 칸 보임`).toBeGreaterThan(0);
+  expect(one, `★${no} ${fam} ${st[0]} ${what} — 제 묶음만 끈 판 = 다 끈 판`).toEqual(off);
+});
+test('STD6 둘째 ① 카드 줄 편집 안내 — 장면 없음', async () => { console.log('[measure] STD6 둘째 ① 카드 줄 편집 안내 = 장면 없음(카드 줄 고름 길 모름 · 털어놓음)'); });
