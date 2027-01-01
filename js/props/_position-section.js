@@ -33,7 +33,7 @@ export function positionHeadToolsHTML({ ialId = '', ialOn = false } = {}) {   //
 export function positionSectionHTML({ prefix, posEl, xy = true, rot = null, liveXY = null, flowAlign, innerAlign = false, flowAlign6 = false }) {   // innerAlign = 담는 프레임 { id, noSelf } — 정렬 줄 하나 + «나/자식» 토글(0.9.14.1 · noSelf·흐름 밖 = 자기 정렬 없음 → 토글 0 · 자식 줄)
   const six = flowAlign6 && flowAlign !== false && (xy || liveXY) && posEl && posEl.dataset?.overlayBlock !== 'true';   // U10(지디) 그리드 담는 블럭도 옵트인이면 6 + X/Y · liveXY(프레임 · 대성 ①) 도 옵트인이면 6 + liveXY · 안 넘기면 옛 바이트
   /* 담는 블럭(프레임 innerAlign · 그리드) = 줄 끝 토글 + 사슬 · 그 밖 = 옛 줄(사슬) */
-  const box = innerAlign || (posEl?.classList?.contains('grid-block') ? { id: posEl.id } : null), row = (end) => _flowAlign6HTML(flowAlign, flowCrossAxis(posEl), end);
+  const box = innerAlign || (posEl?.classList?.contains('grid-block') ? { id: posEl.id } : null), row = (end) => _flowAlign6HTML(flowAlign, flowCrossAxis(posEl), end, rot?.block || posEl);   // 넷째 = 까닭 글 영어 판정 블럭(0.9.17 24행 · 글·스티커 posEl 은 실물 아님 → rot.block 먼저)
   const align = box && (six || innerAlign) ? alignTargetRowHTML({ id: box.id, self: row, noSelf: box.noSelf || !six }) : six ? row(true) : '';
   const place = align + (liveXY ? _liveXYHTML(liveXY) : six ? floatPositionRowHTML({ prefix, posEl, flowAlign: false }) : xy ? floatPositionRowHTML(flowAlign === undefined ? { prefix, posEl } : { prefix, posEl, flowAlign }) : '');   // 떠 있음 = S1-4 · 흐름 = disabled(6-2) — 둘 다 공용 한 곳(overlay-float)
   if (!rot) return place;
@@ -43,9 +43,9 @@ export function positionSectionHTML({ prefix, posEl, xy = true, rot = null, live
 }
 
 /** S0-5 — floatPositionRowHTML 흐름 갈래와 같은 flowAlign 뜻({ why } 막힘 · { key, id } 산 눌림 · 그 밖 = 기본 산) 그대로 · 6 꼴만 덧 */
-function _flowAlign6HTML(fa, axis, chain = true) {
-  if (fa && typeof fa === 'object') return fa.why ? flowAlignDisabledHTML(fa.why, { six: true, axis, chain }) : flowAlignLiveHTML(fa.key, fa.id, { six: true, axis, chain });
-  return flowAlignDisabledHTML('', { six: true, axis, chain });
+function _flowAlign6HTML(fa, axis, chain = true, block = null) {
+  if (fa && typeof fa === 'object') return fa.why ? flowAlignDisabledHTML(fa.why, { six: true, axis, chain, block }) : flowAlignLiveHTML(fa.key, fa.id, { six: true, axis, chain, block });
+  return flowAlignDisabledHTML('', { six: true, axis, chain, block });
 }
 
 /** 흐름 안에서도 쓰는 X/Y 두 칸(텍스트 Position 절과 같은 prop-lhls-row 꼴 · .prop-number = 포커스 때 전체선택) — 옛 프레임 마크업 그대로 옮김 */

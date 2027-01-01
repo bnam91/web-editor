@@ -144,7 +144,7 @@ export function showDividerProperties(block) {
   const syncFlowRow = () => {
     if (!flowLine) return;
     // 꽉 폭 ↔ 줄임 · lineAlign 키 켬/끔(merge ①×nk) = 여섯 단추·줄 까닭을 첫 그림과 같은 공용 HTML(정렬 6 · 가로 쌓기)에서 그대로 옮김 — t·m·b 도(수지 f48367270)
-    const t = document.createElement('div'); t.innerHTML = flowAlignDisabledHTML(flowWhy(), { six: true, axis: 'h' });
+    const t = document.createElement('div'); t.innerHTML = flowAlignDisabledHTML(flowWhy(), { six: true, axis: 'h', block });
     const row = propPanel.querySelector('[data-float-align-row="flow"]'), src = t.querySelector('[data-float-align-row="flow"]');
     const copy = (to, from, a) => { if (from.hasAttribute(a)) to.setAttribute(a, from.getAttribute(a)); else to.removeAttribute(a); };
     if (row && src) { copy(row, src, 'title'); row.querySelectorAll('[data-float-align]').forEach((b) => { const f = src.querySelector(`[data-float-align="${b.dataset.floatAlign}"]`); if (f) ['disabled', 'aria-disabled', 'title'].forEach((a) => copy(b, f, a)); }); }

@@ -477,15 +477,15 @@ export function alignTargetRowHTML({ id = '', self, noSelf = false }) {
   return `<div data-align-target-box>${rows[0]}<template>${rows[1]}</template></div>`;
 }
 if (typeof window !== 'undefined') window.alignTargetRowHTML = alignTargetRowHTML;   // overlay-float.js 가 window 로 부름
-export function floatAlignRowHTML({ vertical = true, active = '', inner = false, hId = '', vWhy = '', hWhy = '', chain = true } = {}) {   // chain:false = 사슬 뺌(떠 있는 담는 블럭 = 제 자리 6 + 안의 블럭 6 두 줄에 사슬 한 벌 · 대성 ② 5-6 · 지디)   // vWhy·hWhy = S0-5 세로·가로 셋 흐림 까닭(흐름 안 정렬 6 · 부모 축에 따라 한쪽) · 안 넘기면 옛 바이트   // hId = 가로 묶음 id(13320 에셋 옛 #asset-align-group 지킴)   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추) · inner = C7 담는 블럭(같은 단추 = 안의 블럭 정렬)
+export function floatAlignRowHTML({ vertical = true, active = '', inner = false, hId = '', vWhy = '', hWhy = '', chain = true, block = null } = {}) {   // chain:false = 사슬 뺌(떠 있는 담는 블럭 = 제 자리 6 + 안의 블럭 6 두 줄에 사슬 한 벌 · 대성 ② 5-6 · 지디)   // vWhy·hWhy = S0-5 세로·가로 셋 흐림 까닭(흐름 안 정렬 6 · 부모 축에 따라 한쪽) · 안 넘기면 옛 바이트   // hId = 가로 묶음 id(13320 에셋 옛 #asset-align-group 지킴)   // 326 — vertical:false = 가로 셋만(흐름 안 · flowAlignDisabledHTML) · active = 눌린 칸(l·c·r · 326 덧 흐름 산 단추) · inner = C7 담는 블럭(같은 단추 = 안의 블럭 정렬)
   const st = 'flex:1 1 0;min-width:0;padding:0';
   const base = inner ? 'children' : 'section';   // P13(f4 COMMON-P13-WORDS ⑧): 낱말 = «<Lab> — <base>» · title «Align <w> to section (single selection)» / «Align children <w>»
   const b = (fam, key, k, lab) => alignBtn(fam, key, { label: `${lab} — ${base}`, title: inner ? `Align children ${lab.toLowerCase()}` : `Align ${lab.toLowerCase()} to section (single selection)`, attrs: { type: 'button', 'data-float-align': k }, style: st, active: active === k });
   const grp = (lab, inner, id = '') => `<div class="prop-align-group"${id ? ` id="${id}"` : ''} role="group" aria-label="${lab}" style="flex:1 1 0;flex-wrap:nowrap;min-width:0">${inner}</div>`;
   return `<span class="prop-field-label" title="${inner ? 'Align children inside this block' : 'One selected = align to section · several = align to each other'}">Alignment</span>`
     + `<div class="prop-row" data-float-align-row="${inner ? 'inner' : 'parent'}" style="gap:var(--ui-space-1_5);flex-wrap:nowrap">`
-    + grp(`Horizontal align (${base})`, hWhy ? _disBtns(b('object-h', 'left', 'l', 'Left') + b('object-h', 'center', 'c', 'Center') + b('object-h', 'right', 'r', 'Right'), hWhy) : b('object-h', 'left', 'l', 'Left') + b('object-h', 'center', 'c', 'Center') + b('object-h', 'right', 'r', 'Right'), hId)
-    + (vertical ? grp(`Vertical align (${base})`, vWhy ? _disBtns(b('object-v', 'top', 't', 'Top') + b('object-v', 'middle', 'm', 'Middle') + b('object-v', 'bottom', 'b', 'Bottom'), vWhy) : b('object-v', 'top', 't', 'Top') + b('object-v', 'middle', 'm', 'Middle') + b('object-v', 'bottom', 'b', 'Bottom')) : '')
+    + grp(`Horizontal align (${base})`, hWhy ? _disBtns(b('object-h', 'left', 'l', 'Left') + b('object-h', 'center', 'c', 'Center') + b('object-h', 'right', 'r', 'Right'), hWhy, block) : b('object-h', 'left', 'l', 'Left') + b('object-h', 'center', 'c', 'Center') + b('object-h', 'right', 'r', 'Right'), hId)
+    + (vertical ? grp(`Vertical align (${base})`, vWhy ? _disBtns(b('object-v', 'top', 't', 'Top') + b('object-v', 'middle', 'm', 'Middle') + b('object-v', 'bottom', 'b', 'Bottom'), vWhy, block) : b('object-v', 'top', 't', 'Top') + b('object-v', 'middle', 'm', 'Middle') + b('object-v', 'bottom', 'b', 'Bottom')) : '')
     + (chain === true ? _alignTextChainHTML() : chain || '')   // 글 = 끝칸 통째(0.9.14.1 토글 + 사슬)
     + `</div>`;
 }
@@ -503,8 +503,8 @@ export function flowCrossAxis(el) {
   return cs && /flex/.test(cs.display) && /^row/.test(cs.flexDirection) ? 'v' : 'h';
 }
 const _SIX = (axis) => axis === 'v' ? { hWhy: POS_FLOW_H_WHY } : { vWhy: POS_FLOW_V_WHY };
-const _disBtns = (html, why) => html.replace(/<button class="prop-align-btn/g, `<button disabled aria-disabled="true" class="prop-align-btn`).replace(/ title="[^"]*"/g, ` title="${_EN() && why === POS_FLOW_V_WHY ? 'Vertical position follows the block order' : why}"`);   // 켬만 영어(쓸 때 · 상수 한글 그대로 · 대성 ans-common-words 0fe56568)
-export function flowAlignDisabledHTML(why = '', { six = false, axis = 'h', chain = true } = {}) {   // six = S0-5 흐름 정렬 6 · axis = flowCrossAxis(산 쪽)   // C7 — 기본 = 산 단추(흐름 안 전 블럭) · why 넘긴 자리만 막힘   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
+const _disBtns = (html, why, block) => html.replace(/<button class="prop-align-btn/g, `<button disabled aria-disabled="true" class="prop-align-btn`).replace(/ title="[^"]*"/g, ` title="${_EN(block) && why === POS_FLOW_V_WHY ? 'Vertical position follows the block order' : why}"`);   // 켬만 영어(쓸 때 · 상수 한글 그대로 · 대성 ans-common-words 0fe56568)
+export function flowAlignDisabledHTML(why = '', { six = false, axis = 'h', chain = true, block = null } = {}) {   // block = 까닭 글 영어 판정(0.9.17 24행 stdEnFor) · 안 넘기면 옛 꼴   // six = S0-5 흐름 정렬 6 · axis = flowCrossAxis(산 쪽)   // C7 — 기본 = 산 단추(흐름 안 전 블럭) · why 넘긴 자리만 막힘   // 326 덧 — why = 막힌 까닭(글: 자유 배치·줄 안)
   /* 326 POSITION-ALIGN-6-CONSISTENT-01(현빈 11577) — 흐름 안 = 가로 셋(에셋 흐름 정렬 3칸과 같은 수) · IAL 켜면 floatPositionRowHTML 이 여섯(부모 기준)
      ★C7 v1.6(현빈 13259 · 탑 ②) — 기본 활성 · ★현빈 13547 — 누르면 IAL 안 켬 · 흐름 안 부모 기준 정렬(overlay-float → editor alignSelectedToParent)
      ★탑 q326c 판정 — why 를 넘긴 자리(글: 자유 배치 프레임 안 절대 글 · 옛 여러 칸 줄 안 · 꽉 참) = «못 옮기는 자리» → 막힘 + 까닭 그대로(IAL 로 안 띄움) */
@@ -512,14 +512,14 @@ export function flowAlignDisabledHTML(why = '', { six = false, axis = 'h', chain
     const dis = ` disabled aria-disabled="true" title="${why}"`;
     return floatAlignRowHTML(six ? { chain } : { vertical: false, chain }).replace(/<button class="prop-align-btn/g, `<button${dis} class="prop-align-btn`).replace('data-float-align-row="parent"', `data-float-align-row="flow" title="${why}"`);
   }
-  return floatAlignRowHTML(six ? { ..._SIX(axis), chain } : { vertical: false, chain }).replace('data-float-align-row="parent"', 'data-float-align-row="flow"');
+  return floatAlignRowHTML(six ? { ..._SIX(axis), chain, block } : { vertical: false, chain }).replace('data-float-align-row="parent"', 'data-float-align-row="flow"');
 }
 /* 326 덧((가) 살림 · 지디 · 현빈 11505) — 텍스트 흐름 안 = 같은 가로 셋을 «산 단추»로 · 키 = 자리 요소 dataset.align(left·center·right · 에셋과 같은 키) · 키 없음 = 아무 칸도 안 눌림(자리 손 0)
    ⛔data-align 금지(prop-text-wireup-align 이 글 정렬로 잡는다) → data-float-align l·c·r 그대로 · 떠 있지 않으면 wireFloatAlign 무동작 · 배선 = prop-text-wireup-position.js */
 export const FLOW_ALIGN_KEY = { l: 'left', c: 'center', r: 'right' };
-export function flowAlignLiveHTML(key, hId = '', { six = false, axis = 'h', chain = true } = {}) {   // chain:false = 사슬 뺌(담는 블럭 «안의 블럭» 줄이 같이 있을 때 · 사슬은 그 줄 하나 · 지디 13121 P2)   // six = S0-5 흐름 정렬 6 · axis = flowCrossAxis(산 쪽 · 'v' 면 눌림 = t·m·b)
+export function flowAlignLiveHTML(key, hId = '', { six = false, axis = 'h', chain = true, block = null } = {}) {   // chain:false = 사슬 뺌(담는 블럭 «안의 블럭» 줄이 같이 있을 때 · 사슬은 그 줄 하나 · 지디 13121 P2)   // six = S0-5 흐름 정렬 6 · axis = flowCrossAxis(산 쪽 · 'v' 면 눌림 = t·m·b)
   const k = Object.keys(FLOW_ALIGN_KEY).find((x) => FLOW_ALIGN_KEY[x] === key) || '';
-  return floatAlignRowHTML(six ? { active: six && axis === 'v' ? ({ l: 't', c: 'm', r: 'b' }[k] || '') : k, hId, ..._SIX(axis), chain } : { vertical: false, active: k, hId, chain }).replace('data-float-align-row="parent"', 'data-float-align-row="flow-live"');
+  return floatAlignRowHTML(six ? { active: six && axis === 'v' ? ({ l: 't', c: 'm', r: 'b' }[k] || '') : k, hId, ..._SIX(axis), chain, block } : { vertical: false, active: k, hId, chain }).replace('data-float-align-row="parent"', 'data-float-align-row="flow-live"');
 }
 if (typeof window !== 'undefined') { window.flowAlignDisabledHTML = flowAlignDisabledHTML; window.flowAlignLiveHTML = flowAlignLiveHTML; window.POS_FLOW_WHY = POS_FLOW_WHY; window.POS_FLOW_V_WHY = POS_FLOW_V_WHY; window.POS_FLOW_H_WHY = POS_FLOW_H_WHY; window.flowCrossAxis = flowCrossAxis; }
 
