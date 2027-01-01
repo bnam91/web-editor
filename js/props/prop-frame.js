@@ -732,7 +732,7 @@ function _renderAutoPanel(ss) {
       ${(() => {
         const allTemplates = window.loadTemplates?.() || [];
         const folders = window.listTemplateFolders?.(allTemplates) || [];
-        const folderOptions = folders.map(f => `<option value="${f}">${f}</option>`).join('');
+        const folderOptions = folders.map(f => `<option value="${f}">${(_frEn() && { '블록': 'Block', '레거시': 'Legacy', '내 템플릿': 'My templates' }[f]) || f}</option>`).join('');
         const catOptions = ['Hero','Main','Feature','Detail','CTA','Event','기타'].map(c =>
           `<option value="${c}">${c === '기타' && _frEn() ? 'Other' : c}</option>`
         ).join('');

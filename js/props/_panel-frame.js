@@ -316,13 +316,13 @@ export function wireBlockTemplate(block) {   // S0-6 T2 — 프레임 Template �
   folder.addEventListener('change', () => { fnew.hidden = folder.value !== '__new__'; });
   tog.addEventListener('click', () => {
     const open = form.hidden; form.hidden = !open;
-    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? 'Template 접기' : 'Expand save as block template';
+    tog.innerHTML = open ? _M8 : _P8; tog.setAttribute('aria-expanded', String(open)); tog.title = open ? (Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean) ? 'Collapse templates' : 'Template 접기') : 'Expand save as block template';
     if (open) $('blk-tpl-name')?.focus();
   });
   const fillFolders = (pick) => {
     const fs = window.listTemplateFolders?.(window.loadTemplatesPublic?.() || [], '블록') || [];
     if (!fs.includes('블록')) fs.unshift('블록');
-    folder.innerHTML = fs.map((f) => `<option value="${escHtml(f)}">${escHtml(f === '블록' ? 'Block' : f)}</option>`).join('') + '<option value="__new__">New folder…</option>';   // P13: 값(폴더 이름 = 저장 자료 «블록») 그대로 · 보이는 글만
+    folder.innerHTML = fs.map((f) => `<option value="${escHtml(f)}">${escHtml(f === '블록' ? 'Block' : ((Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean) && { '레거시': 'Legacy', '내 템플릿': 'My templates' }[f]) || f))}</option>`).join('') + '<option value="__new__">New folder…</option>';   // P13: 값(폴더 이름 = 저장 자료 «블록») 그대로 · 보이는 글만
     if (pick && fs.includes(pick)) folder.value = pick;
     fnew.hidden = folder.value !== '__new__';
   };
