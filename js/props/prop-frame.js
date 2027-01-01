@@ -732,7 +732,7 @@ function _renderAutoPanel(ss) {
       ${(() => {
         const allTemplates = window.loadTemplates?.() || [];
         const folders = window.listTemplateFolders?.(allTemplates) || [];
-        const folderOptions = folders.map(f => `<option value="${f}">${(_frEn() && { '블록': 'Block', '레거시': 'Legacy', '내 템플릿': 'My templates' }[f]) || f}</option>`).join('');
+        const folderOptions = folders.map(f => `<option value="${f.replace(/"/g,'&quot;')}">${(_frEn() && { '블록': 'Block', '레거시': 'Legacy', '내 템플릿': 'My templates' }[f]) || f.replace(/</g,'&lt;')}</option>`).join('');   // 39행 — 폴더 이름 escape(prop-section.js:807 고르개와 같은 꼴)
         const catOptions = ['Hero','Main','Feature','Detail','CTA','Event','기타'].map(c =>
           `<option value="${c}">${c === '기타' && _frEn() ? 'Other' : c}</option>`
         ).join('');
