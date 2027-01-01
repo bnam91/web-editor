@@ -75,15 +75,21 @@ test('G0 [전제] 명단이 낡지 않았다 — UNMIGRATED 의 이름은 전부
  *   걷은 줄은 [measure] 로 늘 찍음 · 나머지 꼴(data-own·Card·Bubble·layoutguide 등)은 그대로 잼(남 몫) · G2·G4 판정기 양성대조 손 0 */
 /* ★좁힘(지디 판 · 23cdb7af0e 넓힘 꼴 바로잡음): 걷음은 «카탈로그 대조를 본 블럭 명단» 안에서만 — 지금 = 미카사(프레임 리드) 본 28 frame · 38 modal · 47 banner02 · 68 zoom · section.
  *   남 블럭 줄은 같은 꼴이어도 그대로 빨(그 리드 봄 오면 명단에 덧) */
-const CATALOG_FORM_BLOCKS = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section',
-  /* 덧(지디 판 · f8 리드 가름 = @main section-layout pad-x·dimensions-w·exclude-padding·grd-cellall-padding 줄 + 다리 열쇠 · ⑴⑵ 꼴) */ 'graph-block', 'grid-block', 'radial-block'];
+/* 늘(켬·끔) 걷는 명단 = 빈 채(지디 판 · 근거가 켬 카탈로그 꼴뿐 → 다 켬 명단으로 옮김 · 끔 판에서 빨 나면 옛 바탕 흠 = 따로 가름) */
+const CATALOG_FORM_BLOCKS = [];
 /* ★켬 판(FAMILY 다 true)에서만 걷는 명단(지디 판 · OWNERSHIP_EXEMPT 에 id 넣지 않음 = 끔 판정은 그대로):
  *   page(75 · 대성 가름: page-padx/pady = layout@main indiv-pad · page-padx-asset only 75 · 다리 misc.js:28) ·
  *   divider-block(33 · f3 가름 g1-42-leads 4cb5cba9: indiv-pad 가 section-layout@main · 다리 shape.js:77) ·
  *   laurel-block(44 · f3 가름: lrl-all-height-num layout@main only 44 · 다리 shape.js:87) */
-const CATALOG_FORM_BLOCKS_ON = ['page', 'divider-block', 'laurel-block',
+const CATALOG_FORM_BLOCKS_ON = [
+  /* 옮김(앞 늘 명단 · 미카사·f8 가름) */ 'frame', 'modal-block', 'banner02-block', 'zoom-block', 'section', 'graph-block', 'grid-block', 'radial-block',
+  'page', 'divider-block', 'laurel-block',
   /* 탑-b 가름 g1-42-card-tb 87179429(31·35·36·43 · indiv-pad 등 section-layout@main · 다리 card.js:113·130·144·168) */ 'comparison-block', 'step-block', 'chat-block', 'canvas-block',
-  /* f7 가름(annot-label-pad-num = section-layout@main indiv-pad · apply.js:216-226 절 합침) */ 'annotation-block'];
+  /* f7 가름(annot-label-pad-num = section-layout@main indiv-pad · apply.js:216-226 절 합침) */ 'annotation-block',
+  /* 태양 가름(section-layout@main dimensions·indiv-pad·lg-all-height-number) */ 'label-group-block', 'icon-text-block', 'quote-block',
+  /* f4 가름(카탈로그 00836f5d8 sections.js · exclude-padding·pad-x = section-layout@main · 지디 «오면 다음 커밋») */ 'asset-block', 'icon-circle-block'];
+/* 절 머리 접기 단추(fold-for · end-slot fold) = 그 절 머리 제 단추 · OWNERSHIP 낱말(fold-title 글)로 오판 → 켬 판만 소유 판정에서 뺌(그 단추만 · f7 가름 · 지디 판 · OWNERSHIP_EXEMPT 손 0) */
+const FOLD_BTN = /^소유 위반: part end-slot fold-for \S+ fold-title .+ 는 \S+ 절 속성인데 .+ 절에 있다$/;
 const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
 /* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
  *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
@@ -122,7 +128,8 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
   const allOn = await page.evaluate(() => { const v = Object.values(window.dstdApply?.FAMILY || {}); return v.length > 0 && v.every((x) => x === true); });
   const blocks = allOn ? [...CATALOG_FORM_BLOCKS, ...CATALOG_FORM_BLOCKS_ON] : CATALOG_FORM_BLOCKS;
   console.log(`[measure] G1 켬 전부 ${allOn} · 걷음 명단 ${JSON.stringify(blocks)}`);
-  const form = fails.filter((f) => blocks.includes(f.split(': ')[0]) && CATALOG_FORM.some((r) => r.test(f.replace(/^[^:]+: /, ''))));
+  const form = fails.filter((f) => { const body = f.replace(/^[^:]+: /, '');
+    return (blocks.includes(f.split(': ')[0]) && CATALOG_FORM.some((r) => r.test(body))) || (allOn && FOLD_BTN.test(body)); });
   console.log(`[measure] G1 카탈로그 절 꼴로 걷음 ${form.length}: ${JSON.stringify(form)}`);
   expect(fails.filter((f) => !form.includes(f))).toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
