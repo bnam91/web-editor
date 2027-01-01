@@ -28,7 +28,9 @@ for (const chartType of ['bar-v', 'pie']) {
     const labels = () => page.evaluate(() => JSON.parse(document.getElementById(window.__bid).dataset.items || '[]').map((i) => i.label));
     const tip = () => page.evaluate(() => window.getHistoryTip());
     const reopen = () => page.evaluate(() => { const b = document.getElementById(window.__bid); window.deselectAll?.(); b.classList.add('selected'); window.showGraphProperties(b); });
-    const undo = async () => { await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z'); await page.waitForTimeout(300); };
+    /* 고정 대기 0(dom-fixed-wait W3): ⌘Z 뒤 = 항목 글이 누르기 전과 달라질 때까지 poll(옛 앱도 ⌘Z 는 항목을 바꿈 → 빨 까닭은 아래 H3 단언에 남음) */
+    const undo = async (msg) => { const prev = JSON.stringify(await labels()); await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('Meta+z');
+      await expect.poll(async () => JSON.stringify(await labels()), { message: `${msg} — ⌘Z 뒤 항목 바뀜`, timeout: 5000 }).not.toBe(prev); };
 
     const l0 = await labels();
     expect(l0.length, `[전제] ${chartType} 항목 둘 이상`).toBeGreaterThanOrEqual(2);
@@ -36,7 +38,7 @@ for (const chartType of ['bar-v', 'pie']) {
     await rpTabFor(page, '#panel-right #grb-add-item', 'component');
     const t0 = await tip();
     await page.locator('#panel-right #grb-add-item').click();
-    await page.waitForTimeout(300);
+    await expect.poll(async () => (await labels()).length, { message: `[전제] ${chartType} ＋ 뒤 항목 수`, timeout: 5000 }).toBe(l0.length + 1);   // pushHistory 는 같은 클릭 손 안 = 항목 바뀐 때 이미 찍힘
     const l1 = await labels(), t1 = await tip();
     expect(l1.length, `[전제] ${chartType} ＋ = 항목 하나 늘어남`).toBe(l0.length + 1);
     expect([t1.pos - t0.pos >= 1, t1.seq !== t0.seq], `H1 ${chartType} ＋ = 이력 새 칸(pos ${t0.pos}→${t1.pos} · seq ${t0.seq}→${t1.seq})`).toEqual([true, true]);
@@ -44,15 +46,15 @@ for (const chartType of ['bar-v', 'pie']) {
     const del = '#panel-right .grb-data-del-btn[data-index="0"]';
     await rpTabFor(page, del, 'component');
     await page.locator(del).click();
-    await page.waitForTimeout(300);
+    await expect.poll(async () => (await labels()).length, { message: `[전제] ${chartType} − 뒤 항목 수`, timeout: 5000 }).toBe(l1.length - 1);
     const l2 = await labels(), t2 = await tip();
     expect(l2, `[전제] ${chartType} − = 첫 항목 지움`).toEqual(l1.slice(1));
     expect([t2.pos - t1.pos >= 1, t2.seq !== t1.seq], `H2 ${chartType} − = 이력 새 칸(pos ${t1.pos}→${t2.pos} · seq ${t1.seq}→${t2.seq})`).toEqual([true, true]);
 
-    await undo();
+    await undo(`H3 ${chartType}`);
     expect(await labels(), `H3 ${chartType} ⌘Z 한 번 = 더한 뒤 항목(지움만 되돌림 · 더하기 전 ${JSON.stringify(l0)} 이면 두 편집이 한 칸)`).toEqual(l1);
     await reopen();
-    await undo();
+    await undo(`H4 ${chartType}`);
     expect(await labels(), `H4 ${chartType} ⌘Z 한 번 더 = 더하기 전 항목`).toEqual(l0);
     expect(errs, errs.join('\n')).toEqual([]);
   });
