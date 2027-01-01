@@ -78,16 +78,18 @@ test('G0 [전제] 명단이 낡지 않았다 — UNMIGRATED 의 이름은 전부
 const CATALOG_FORM_BLOCKS = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section'];
 const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
 /* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
- *   대신 탭마다 따로 잼(data-sec-tab): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
- *   이 셋이 서면 그 줄만 걷음(명단 블럭 안) · 탭 나눔이 안 서면(data-sec-tab 없음 등) 빨로 남김 · [measure] 에 탭 차례 찍음 */
+ *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
+ *   이 셋이 서면 그 줄만 걷음(명단 블럭 안) · 안 서면 빨로 남김 · [measure] 에 탭 차례 찍음 */
 const TAB_ORDER_LINE = '순서 위반: special 뒤에 position';
 const tabSplit = (page) => page.evaluate(() => {
-  const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].map((e) => ({ sec: e.dataset.sec, tab: e.closest('[data-sec-tab]')?.getAttribute('data-sec-tab') ?? e.getAttribute('data-sec-tab') ?? null }));
+  /* 탭 = 앱이 가르는 식 글자째(js/dstd/apply.js:237 COMP_SEC · line-host.js:665 같음 · 지디 판 · 결과 본 뒤 바로잡음): 이 식에 맞으면 Component · 나머지 Design */
+  const COMP_SEC = '.prop-section:is([data-sec-state="content"],[data-sec-state="kind"],[data-sec-state^="special:"]):not([data-sec-tab="design"])';
+  const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].map((e) => ({ sec: e.dataset.sec, tab: e.matches(COMP_SEC) ? 'component' : 'design' }));
   const by = (t) => secs.filter((x) => x.tab === t).map((x) => x.sec);
   const design = by('design'), comp = by('component'), tabOf = (k) => secs.find((x) => x.sec === k)?.tab ?? null;
   const ci = ['kind', 'content', 'special'].map((k) => comp.indexOf(k)).filter((i) => i >= 0);
   const ok = !!tabOf('position') && !!tabOf('special') && tabOf('position') !== tabOf('special') && design[0] === 'position' && ci.every((v, i) => i === 0 || ci[i - 1] < v);
-  return { ok, design, comp, untagged: secs.filter((x) => !x.tab).map((x) => x.sec) }; });
+  return { ok, design, comp }; });
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
   const roster = await resolveRoster(page);
