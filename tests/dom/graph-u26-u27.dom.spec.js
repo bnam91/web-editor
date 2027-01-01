@@ -94,6 +94,7 @@ test('U27 [회귀 지킴] 다른 라벨 · 다른 패널의 .prop-label 폭은 5
     expect(cells.length, `[전제] 켬 그래프 패널에 표준 라벨 칸이 있다`).toBeGreaterThan(0);
     expect([...new Set(auto)], '★① 켬 .prop-std 안 .prop-label--auto 0').toEqual([]);
     const groups = Object.values(cells.filter((c) => c.form === 'top').reduce((a, c) => ((a[`${c.tab}|${c.sec}`] ||= []).push(c), a), {})).filter((x) => x.length > 1);
+    if (!groups.length) test.info().annotations.push({ type: 'measure', description: `② 전폭 묶음 0(이 장면) — 전폭 라벨 칸 ${JSON.stringify(cells.filter((c) => c.form === 'top').map((c) => [c.tab, c.sec, c.t, c.w]))} · 지디 허락 [measure] 내림 · ①·③ 단언 그대로` });   // [전제] 전폭 묶음 ≥ 1 이면 ② 단언 · 0 이면 ② 만 잼(지디 판 · 털어놓음)
     for (const gr of groups) expect(Math.max(...gr.map((c) => c.w)) - Math.min(...gr.map((c) => c.w)), `★② 같은 절 전폭 라벨 칸 폭 같음 ${gr[0].tab}|${gr[0].sec} (전폭 묶음 ${groups.length}) ${JSON.stringify(gr.map((c) => [c.t, c.w]))}`).toBeLessThanOrEqual(1);
     for (const c of cells) expect(c.sw, `★「${c.t}」(${c.sec}) 라벨 칸 scrollWidth ${c.sw} ≤ clientWidth ${c.cw}`).toBeLessThanOrEqual(c.cw);
     await rpTab(page, 'design');
