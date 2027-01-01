@@ -83,8 +83,18 @@ test('U27 [회귀 지킴] 다른 라벨 · 다른 패널의 .prop-label 폭은 5
   const { errs, id } = await setup(page, 'bar-v');
   const std = await page.evaluate(() => !!document.querySelector('#panel-right .prop-std'));
   const g = await page.evaluate(() => [...document.querySelectorAll('.prop-label')].filter(l => l.getBoundingClientRect().width > 0 && !/categor|카테고리/i.test(l.textContent) && !l.classList.contains('prop-label--auto') && !l.classList.contains('prop-label--narrow') && !l.style.width).map(l => ({ t: l.textContent.trim(), w: l.offsetWidth })));
-  if (std && !g.length) {   /* ★기대 바뀜(0.9.17 쌓인 빨 ② · 털어놓음) — 켬 그래프 패널 = 표준 틀: 줄 라벨 = .lb/.toplab 안 span.labtxt(asm.js:375 · .prop-label 아님) → 56px .prop-label 잣대 밖 · 그래프 쪽 둘은 건너뜀(좁힘 · 섹션 쪽 그대로) */
-    test.info().annotations.push({ type: 'skip-half', description: '그래프 패널 = 표준 틀(.prop-std) · 보이는 .prop-label 0 → 56px 잣대 밖' });
+  if (std && !g.length) {   /* ★기대 바뀜(0.9.17 쌓인 빨 ② · 지디 판 a398ed5c7 위) — 켬 그래프 패널 = 표준 틀: 줄 라벨 = .lb/.toplab 안 span.labtxt(asm.js:375 · .prop-label 아님) → 56px .prop-label 잣대 대신 갈음 단언:
+       같은 절 · 같은 꼴(줄 위 전폭 .toplab 1/7 ↔ 짧은 라벨 .lb · .toplab span 2 — editor-props.css:1627)의 라벨 칸 폭이 서로 같다(하나만 넓힌 것 0) + 모든 라벨 칸 글 안 잘림 · 두 탭 다 잼 */
+    const cells = [];
+    for (const k of ['design', 'component']) { await rpTab(page, k); cells.push(...await page.evaluate((k) => [...document.querySelectorAll('#panel-right .prop-std .lb, #panel-right .prop-std .toplab')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => {
+      const s = e.closest('.prop-section[data-sec]');
+      return { tab: k, sec: s ? (s.dataset.secState || s.dataset.sec) : '?', form: e.matches('.toplab:not([style*="span 2"])') ? 'top' : 'short', t: e.textContent.trim(), w: Math.round(e.getBoundingClientRect().width * 2) / 2, sw: e.scrollWidth, cw: e.clientWidth };
+    }), k)); }
+    const groups = Object.values(cells.reduce((a, c) => ((a[`${c.tab}|${c.sec}|${c.form}`] ||= []).push(c), a), {})).filter((x) => x.length > 1);
+    expect(groups.length, `[전제] 켬 그래프 패널 = 같은 절·같은 꼴 라벨 칸 둘 이상인 묶음이 있다 ${JSON.stringify(cells)}`).toBeGreaterThan(0);
+    for (const gr of groups) expect(Math.max(...gr.map((c) => c.w)) - Math.min(...gr.map((c) => c.w)), `★같은 절 라벨 칸 폭 같음 ${gr[0].tab}|${gr[0].sec}|${gr[0].form} ${JSON.stringify(gr.map((c) => [c.t, c.w]))}`).toBeLessThanOrEqual(0.5);
+    for (const c of cells) expect(c.sw, `★「${c.t}」(${c.sec}) 라벨 칸 scrollWidth ${c.sw} ≤ clientWidth ${c.cw}`).toBeLessThanOrEqual(c.cw);
+    await rpTab(page, 'design');
   } else {
     expect(g.length, '[전제] 그래프 패널에 다른 라벨이 있다').toBeGreaterThan(0);
     expect(g.filter(x => x.w !== 56), `그래프 패널 다른 라벨 폭 ${JSON.stringify(g.filter(x => x.w !== 56))}`).toEqual([]);
