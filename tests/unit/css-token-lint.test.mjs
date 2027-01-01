@@ -305,7 +305,7 @@ test('치환 잠금 ⑶ 전제 — index.html 이 토큰 파일과 네 파일을
 const STALE_BASE = 'v0.9.5';   // ★단언 ⒝ 전용 — 「낡은 기준판을 넣으면 창이 달라진다」를 재는 자리
 
 /** 게이트를 돌릴 ★전제. {ok, reason} — reason 은 ★SKIP 할 때 찍을 말이다. */
-const G = (...a) => cp.spawnSync('git', ['-C', REPO, ...a], { encoding: 'utf8' });
+const G = (...a) => cp.spawnSync('git', ['-C', REPO, '-c', 'versionsort.suffix=-hf', ...a], { encoding: 'utf8' });   // 모듈 git() 과 같게(12행 · 지디 판 · f8 꼴)
 
 function gatePremise(baseRef) {
   const wt = G('rev-parse', '--is-inside-work-tree');
@@ -473,6 +473,13 @@ test('② --rev — ★체크아웃 없이 ref 를 잰다 · ⛔빈 블롭을 �
   const miss = ['417d220e133f', 'ffb3db99346d', 'v0.9.6'].filter((r) => G('cat-file', '-e', `${r}^{commit}`).status !== 0);
   if (shallow || miss.length) {
     const why = `CI 얕은 clone: 닻 ${miss.join('·') || '(얕음)'} 없음 — 로컬(깊은 clone)에서 돎`;
+    process.stdout.write(`\n⚠️ ★SKIP — ★안 쟀다(통과가 ★아니다): ${why}\n`);
+    t.skip(why); return;
+  }
+  /* ★12행 전제 덧(지디 판 · 미카사2): 기준판을 못 뽑는 clone(origin/main 없음)에선 --rev HEAD 가 rc 3 이 맞음 = 시험 탓 빨 → SKIP(까닭 글) */
+  const dB = deriveBase((...a) => G(...a));
+  if (!dB.ok) {
+    const why = `기준판 못 뽑음: ${dB.reason}`;
     process.stdout.write(`\n⚠️ ★SKIP — ★안 쟀다(통과가 ★아니다): ${why}\n`);
     t.skip(why); return;
   }
@@ -805,4 +812,113 @@ test('발견 잠금 ③ — ★자가 그 파일에서 «없는 토큰 이름» 
     { color: new Map(), length: new Map([['font-size|12px', ['--ui-fs-12']]]), knownVars: known });
   assert.equal(got.length, 1, '★자가 «없는 토큰 이름» 꼴을 ★더는 못 찾는다 — 위 0 은 거짓이다');
   assert.equal(got[0].unknownVar, '--gone-name');
+});
+
+/* ══ 12행 양성(지디 판 · 시험 손 = 미카사2 · 고침 글 안 봄) ═════════════════ */
+const NARROW = /--ui-(check|ig|cat|sel)-/;
+test('12행 양성: 좁은 토큰(--ui-check-*/ig/cat/sel)과 값 같은 생 줄 — 권함에 좁은 토큰 0 · 넓은 토큰은 남음(합성)', () => {
+  const { defs } = collectRootTokens(['fake.css'], () => `:root {
+  --ui-text-muted: #888888;
+  --ui-check-border: #888888;
+  --ui-ig-line: #888888;
+  --ui-cat-chip: #888888;
+  --ui-sel-ring: #888888;
+}`);
+  const maps = buildMaps(resolveTokens(defs));
+  const got = lintCss('.a{color:#888}\n.b{border-color:#888888}\n', null, maps);
+  const msgs = got.map((f) => renderFinding('s.css', f));
+  assert.ok(got.length >= 1, `[전제] 넓은 토큰 값과 같은 생 줄을 잡는다 · 잡은 것 ${got.length}`);
+  assert.deepEqual(msgs.filter((m) => NARROW.test(m)), [], `좁은 토큰을 권했다\n${msgs.join('\n')}`);
+  assert.ok(msgs.some((m) => m.includes('--ui-text-muted')), `[전제] 넓은 토큰 권함은 남아야(거르개가 다 지우면 헛초)\n${msgs.join('\n')}`);
+});
+test('12행 양성: 산 명부 — color:#888 등 생 줄 권함에 좁은 토큰 0', () => {
+  const files = listCssFiles(REPO);
+  const { defs } = collectRootTokens(files, read);
+  const narrowDefs = defs.filter((d) => NARROW.test(String(d.name ?? d[0] ?? '')));
+  process.stdout.write(`\n# [measure] 산 명부 좁은 토큰 ${narrowDefs.length}건\n`);
+  assert.ok(narrowDefs.length > 0, '[전제] 산 명부에 좁은 토큰이 있다(없으면 이 칸은 헛초)');
+  const maps = buildMaps(resolveTokens(defs));
+  /* 글 = 태양 재현(⑶) 다섯 줄 + #888888 · 권함 꼴 = lintCss(글, null, maps) → renderFinding */
+  const got = lintCss('.x{color:#888}\n.y{background:#666}\n.z{color:#000}\n.w{background:#2a2a2a}\n.v{color:#2d6fe8}\n.u{border-color:#888888}\n', null, maps);
+  const msgs = got.map((f) => renderFinding('s.css', f));
+  process.stdout.write(`# [measure] 산 명부 #888 적발 ${got.length} · ${msgs.map((m) => m.slice(0, 160)).join(' | ')}\n`);
+  assert.deepEqual(msgs.filter((m) => NARROW.test(m)), [], `산 명부에서 좁은 토큰을 권했다\n${msgs.join('\n')}`);
+});
+test('12행 양성: --rev HEAD 와 작업트리 — 같은 나무면 판정 같음', (t) => {
+  /* 기준판은 물음과 무관(두 갈래 같음만 봄) → HEAD 조상 최신 태그를 --base 로 손수(태양 재현 꼴 = --base v0.9.15-hf.1) */
+  const base = G('describe', '--tags', '--abbrev=0', 'HEAD').stdout.trim();
+  const dirty = G('status', '--porcelain', '--', '*.css').stdout.trim();
+  if (!base || dirty) {
+    const why = !base ? 'HEAD 조상 태그 없음' : `작업트리 CSS 가 HEAD 와 다름(같은 나무 아님)`;
+    process.stdout.write(`\n⚠️ ★SKIP — ★안 쟀다(통과가 ★아니다): ${why}\n`);
+    t.skip(why); return;
+  }
+  const L = (...a) => cp.spawnSync(process.execPath, [path.join(REPO, 'tools/css-token-lint.mjs'), ...a], { encoding: 'utf8', cwd: REPO });
+  const rev = L('--base', base, '--rev', 'HEAD'), wt = L('--base', base);
+  process.stdout.write(`\n# [measure] 두 갈래 base=${base} rc ${rev.status}/${wt.status}\n`);
+  assert.notEqual(rev.status, 3, `[전제] --rev 갈래 HARNESS_ERROR 아님\n${rev.stdout}${rev.stderr}`);
+  const body = (o) => o.stdout.split('\n').filter((x) => !/잰 것=/.test(x)).join('\n');
+  assert.equal(rev.status, wt.status, `rc 다름 --rev ${rev.status} · 작업트리 ${wt.status}\n${rev.stdout}\n---\n${wt.stdout}`);
+  assert.equal(body(rev), body(wt), `같은 나무인데 판정 글이 다름\n${rev.stdout}\n---\n${wt.stdout}`);
+});
+/* 12행 기준판 낡음 — 가짜 git 말고 임시 진짜 저장소로 deriveBase 를 잰다(고침 속 git 부름 꼴을 안 봐도 같은 잣대 · 지디 판)
+ *   음성(hf 꼴): 더 새 태그 v0.9.15-hf.1 이 origin/main 조상 = 안 멈춤(ok)
+ *   양성(낡음): 더 새 태그 v0.9.16 이 main 에 안 합쳐짐 = 멈춤(ok false → CLI 는 HARNESS_ERROR 3) */
+import os from 'os';
+function tmpRepo(build, { suffix = true } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokenlint-base-'));
+  const g = (...a) => cp.spawnSync('git', ['-C', dir, ...(suffix ? ['-c', 'versionsort.suffix=-hf'] : []), '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { encoding: 'utf8' });
+  g('init', '-q', '-b', 'main');
+  /* 날짜 못박음(탑 ×4 흔들림: 한 초 안 커밋이면 describe 걷기 차례가 갈려 고름이 판마다 다름) — 커밋마다 제 시각 */
+  let tick = 1700000000;
+  const dated = (f) => { const when = `${tick++} +0000`; const e = { ...process.env, GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when }; return f(e); };
+  const gd = (...a) => dated((env) => cp.spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', env }));
+  const c = (m) => { gd('commit', '-q', '--allow-empty', '-m', m); return g('rev-parse', 'HEAD').stdout.trim(); };
+  try { build(g, c, gd); g('update-ref', 'refs/remotes/origin/main', 'main');
+    const seen = { describe: g('describe', '--tags', '--abbrev=0', 'origin/main').stdout.trim(), versionTop: g('tag', '--list', 'v[0-9]*', '--merged', 'origin/main', '--sort=-v:refname').stdout.split('\n')[0] };
+    return { dir, seen, d: deriveBase((...a) => g(...a)) }; }
+  finally { fs.rmSync(dir, { recursive: true }); }
+}
+test('12행 음성: 더 새 태그가 origin/main 조상(hf 꼴) = 기준판 안 멈춤', () => {
+  /* 장면(탑 흔들림 본 뒤 · srv 진짜 꼴 describe(main)=v0.9.15 · hf.1 main 조상): hf 가지 = v0.9.14 에서 갈림 · hf 커밋이 v0.9.15 보다 먼저 · 그 뒤 main 에 --no-ff 합침 */
+  const { d, seen } = tmpRepo((g, c, gd) => {
+    c('a'); g('tag', 'v0.9.14');
+    g('switch', '-q', '-c', 'hf'); c('h'); g('tag', 'v0.9.15-hf.1');
+    g('switch', '-q', 'main'); c('b'); g('tag', 'v0.9.15');
+    gd('merge', '-q', '--no-ff', '-m', 'm', 'hf');
+  });
+  assert.equal(seen.describe, 'v0.9.15', `[전제] 장면 describe(main) = v0.9.15(srv 꼴) · 잰 ${seen.describe}`);
+  process.stdout.write(`\n# [measure] hf 꼴 describe=${seen.describe} · 판번호순=${seen.versionTop} · deriveBase ${JSON.stringify(d)}\n`);
+  assert.equal(d.ok, true, `hf 태그가 main 조상인데 멈췄다: ${d.reason}`);
+});
+test('12행 양성: 더 새 태그가 main 에 안 합쳐짐(낡은 clone 꼴) = 기준판 멈춤', () => {
+  const { d, seen } = tmpRepo((g, c) => {
+    c('a'); g('tag', 'v0.9.14'); c('b'); g('tag', 'v0.9.15');
+    g('switch', '-q', '-c', 'rel'); c('s'); g('tag', 'v0.9.16'); g('switch', '-q', 'main');
+  });
+  process.stdout.write(`\n# [measure] 낡음 꼴 describe=${seen.describe} · 판번호순=${seen.versionTop} · deriveBase ${JSON.stringify(d)}\n`);
+  assert.equal(d.ok, false, `main 에 없는 더 새 태그 v0.9.16 이 있는데 ${d.base} 로 그냥 갔다`);
+});
+
+/* 12행 기준판 낡음 — 가짜 git(태양 ⑵ 꼴 · 있던 «기준판 ⒞» stub 그대로) */
+test('12행 양성·음성: 가짜 git — main 밖 더 새 태그 = «기준판이 낡았다» 멈춤 · 맨 위 = 고른 것 / 열쇠 없음 = 감', () => {
+  const stub = (map) => (...a) => { const key = a.join(' '); for (const [pat, out] of map) if (key.startsWith(pat)) return { status: 0, stdout: out, stderr: '' }; return { status: 1, stdout: '', stderr: '' }; };
+  const B = [['rev-parse --verify --quiet origin/main', 'abc123\n'], ['describe --tags --abbrev=0', 'v0.9.6\n'], ['tag --list v[0-9]* --merged origin/main --sort=-v:refname', 'v0.9.6\nv0.9.5\n']];
+  const stale = deriveBase(stub([...B, ['tag --list v[0-9]* --sort=-v:refname', 'v0.9.9\nv0.9.6\nv0.9.5\n'], ['rev-parse --short=12 v0.9.6^{commit}', 'aaaabbbbcccc\n']]));
+  assert.equal(stale.ok, false, 'main 밖 더 새 태그 v0.9.9 가 있는데 갔다');
+  assert.match(stale.reason, /기준판이 낡았다/, `까닭 글: ${stale.reason}`);
+  const fresh = deriveBase(stub([...B, ['tag --list v[0-9]* --sort=-v:refname', 'v0.9.6\nv0.9.5\n']]));
+  assert.deepEqual([fresh.ok, fresh.base, fresh.mainRef], [true, 'v0.9.6', 'origin/main'], `맨 위 = 고른 것인데 멈춤: ${fresh.reason}`);
+  const nokey = deriveBase(stub(B));
+  assert.equal(nokey.ok, true, `그 열쇠 없음(status 1)인데 멈춤: ${nokey.reason}`);
+});
+
+test('12행 음성: 핫픽스 태그 main 밖(hf.1) · suffix 없는 git(유닛 G 꼴) = 기준판 안 멈춤', () => {
+  /* 지디 판 · 태양 재현 ②(srv 진짜 저장소 꼴: describe(main)=v0.9.15 · 태그 맨 위 hf.1) — 빨 = 헛 «낡음» → 유닛 게이트 헛 SKIP */
+  const { d, seen } = tmpRepo((g, c) => {
+    c('a'); g('tag', 'v0.9.14'); c('b'); g('tag', 'v0.9.15');
+    g('switch', '-q', '-c', 'hf'); c('h'); g('tag', 'v0.9.15-hf.1'); g('switch', '-q', 'main');
+  }, { suffix: false });
+  process.stdout.write(`\n# [measure] main 밖 hf · suffix 없음 describe=${seen.describe} · 판번호순=${seen.versionTop} · deriveBase ${JSON.stringify(d)}\n`);
+  assert.equal(d.ok, true, `main 밖 핫픽스 꼬리를 «더 새 릴리스» 로 쳐 멈췄다: ${d.reason}`);
 });
