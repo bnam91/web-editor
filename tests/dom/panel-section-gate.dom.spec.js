@@ -75,7 +75,8 @@ test('G0 [전제] 명단이 낡지 않았다 — UNMIGRATED 의 이름은 전부
  *   걷은 줄은 [measure] 로 늘 찍음 · 나머지 꼴(data-own·Card·Bubble·layoutguide 등)은 그대로 잼(남 몫) · G2·G4 판정기 양성대조 손 0 */
 /* ★좁힘(지디 판 · 23cdb7af0e 넓힘 꼴 바로잡음): 걷음은 «카탈로그 대조를 본 블럭 명단» 안에서만 — 지금 = 미카사(프레임 리드) 본 28 frame · 38 modal · 47 banner02 · 68 zoom · section.
  *   남 블럭 줄은 같은 꼴이어도 그대로 빨(그 리드 봄 오면 명단에 덧) */
-const CATALOG_FORM_BLOCKS = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section'];
+const CATALOG_FORM_BLOCKS = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section',
+  /* 덧(지디 판 · f8 리드 가름 = @main section-layout pad-x·dimensions-w·exclude-padding·grd-cellall-padding 줄 + 다리 열쇠 · ⑴⑵ 꼴) */ 'graph-block', 'grid-block', 'radial-block'];
 const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
 /* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
  *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
@@ -89,7 +90,7 @@ const tabSplit = (page) => page.evaluate(() => {
   const design = by('design'), comp = by('component'), tabOf = (k) => secs.find((x) => x.sec === k)?.tab ?? null;
   const ci = ['kind', 'content', 'special'].map((k) => comp.indexOf(k)).filter((i) => i >= 0);
   const ok = !!tabOf('position') && !!tabOf('special') && tabOf('position') !== tabOf('special') && design[0] === 'position' && ci.every((v, i) => i === 0 || ci[i - 1] < v);
-  return { ok, design, comp }; });
+  return { ok, designFirst: design[0] ?? null, design, comp }; });
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
   const roster = await resolveRoster(page);
