@@ -77,11 +77,12 @@ for (const [fam, nn] of REP) test(`STD6 ${fam}(${nn}) — 제 묶음만 끈 판 
 });
 
 /* ══ 24행 둘째 판(지디 판 · 자리 이름만 받음 · 고침 글 안 봄) — 자리 넷 · 잣대 = 제 묶음만 끈 판 == 다 끈 판 · [전제] 다 끈 판 그 칸 보임
- *   ① 표 칸 편집 안내 title(line-host) — 표 30 칸 고름(_u403-S3 x:showTableCellProperties 꼴) · 카드 줄 = 장면 없음([measure])
+ *   ① 편집 안내 title(line-host) — 챗 36 고르기만(메시지 안 고름 · 기본 메시지 셋) · 패널 이름줄 .prop-block-label title
  *   ② 흐름 안 블럭 막힌 세로 정렬 단추 title — 도형 22 를 부모 가로 줄 자식으로(flowalign6-3456 row 장면 꼴) · Position 흐름 줄([data-float-align-row^=flow]) outerHTML
- *   ③ Fill «지우기» 단추 까닭 — 인용구 12 · 심플카드 31(canvas) · 표 30 · Fill 절 안 title 단추 outerHTML
- *   ④ 글 블럭 편집 줄 안내 — 글 01 · 패널 .prop-hint 글 */
-async function spot(page, val, [nn, add, cls], board, { post = null, row = false, read }) {
+ *   ③ Fill «지우기» 단추 까닭 — 인용구 #qt-fill-remove · 심플카드(카드 하나 고름) #cvbsel-fill-remove · 표 #tbl-fill-remove title
+ *   ④ 글 블럭 편집 줄 — 글 01 #txt-highlight-btn · #txt-glow-btn title
+ *   자리마다 [전제] 다 끈 판 그 칸 보임 · 다 켠 판 글 ≠ 다 끈 판 글 */
+async function spot(page, val, [nn, add, cls], board, { post = null, row = false, read = null, sels = null }) {
   await page.setViewportSize({ width: 1700, height: 1100 });
   await bootApp(page, { overlay: famOverlay(val) });
   await page.evaluate(async ({ add, cls, row }) => {
@@ -96,28 +97,21 @@ async function spot(page, val, [nn, add, cls], board, { post = null, row = false
   }, { add, cls, row });
   if (post) await page.evaluate(post);
   await settle(page, `${board} ${nn} 장면`);
-  if (read !== R_TITLES) return page.evaluate(read);
-  const got = await page.evaluate(R_TITLES, STD_SEC);
-  console.log(`[measure] STD6 둘째 ① ${board} ${nn} 절 안 title(안 맞댐) 절 이름 ${JSON.stringify(await page.evaluate(() => window.__std6Skipped))}`);
-  return got;
+  if (read === R_FLOW) console.log(`[measure] STD6 둘째 ② ${board} ${nn} 흐름 줄 까닭 title ${JSON.stringify(await page.evaluate(R_FLOW_WHY))}`);
+  return sels ? page.evaluate(R_TITLE_OF, sels) : page.evaluate(read);
 }
-/* ① 좁힘(지디 판): 표 칸 편집 안내 한 칸만 — 표준 디자인 절(이번에 못 고친 Appearance·Fill·Layout·Typography 까닭 title 등) 밖 title 만 맞댐 · 절 안 title = [measure] 이름만 */
-const STD_SEC = ['position', 'layout', 'size', 'padding', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'gif', 'template'];
-const R_TITLES = (std) => { const out = [], skipped = [];
-  for (const e of document.querySelectorAll('#panel-right [title]')) { if (!e.getClientRects().length) continue; const sec = e.closest('.prop-section[data-sec]')?.dataset.sec;
-    if (sec && std.includes(sec)) skipped.push(sec); else out.push(e.getAttribute('title')); }
-  window.__std6Skipped = [...new Set(skipped)]; return out; };
-const R_FLOW = () => { const r = document.querySelector('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]'); return r && r.getClientRects().length ? [r.outerHTML] : []; };
-const R_FILL = () => [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"] button[title], #panel-right .prop-section[data-sec="fill"] [role="button"][title]')].filter((e) => e.getClientRects().length).map((e) => e.outerHTML);
-const R_HINT = () => [...document.querySelectorAll('#panel-right .prop-hint')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim());
-const TABLE_CELL = () => { const b = document.getElementById('std6b'); const r = [...b.querySelectorAll('tbody tr')].findIndex((tr) => !tr.closest('thead')); window.tblSelectRect(b, Math.max(0, r), 0, Math.max(0, r), 0); window.openPanelForBlock(b); };
+/* 자리 읽개(지디 판 · 대성 r779 장면): id/선택자 마다 보이는 그 칸의 title(없으면 null) */
+const R_TITLE_OF = (sels) => sels.map((q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.getAttribute('title') : null; });
+const R_FLOW = () => { const r = document.querySelector('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]'); return r && r.getClientRects().length ? [r.outerHTML] : [null]; };
+const R_FLOW_WHY = () => [...document.querySelectorAll('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"] [title]')].map((e) => e.getAttribute('title'));
+const CVB_CARD = () => { const b = document.getElementById('std6b'); window.cvbCardSelect(b, [0]); window.showSimpleCardProperties(b); };
 const SPOTS = [
-  ['①', 'chart', ['30', 'addTableBlock()', 'table-block'], { post: TABLE_CELL, read: R_TITLES }, '표 칸 편집 안내 title'],
+  ['①', 'card', ['36', 'addChatBlock()', 'chat-block'], { sels: ['#panel-right .prop-block-label'] }, '챗 이름줄 편집 안내 title(메시지 안 고름 · 기본 셋)'],   // 대성 r780 · 같은 글 재는 시험 = rpqa-shared-s7:20
   ['②', 'shape', ['22', "addShapeBlock('rectangle')", 'shape-block'], { row: true, read: R_FLOW }, '부모 가로 줄 자식 흐름 정렬 줄'],
-  ['③', 'text', ['12', 'addQuoteBlock()', 'quote-block'], { read: R_FILL }, '인용구 Fill 지우기 까닭'],
-  ['③', 'card', ['31', 'addCanvasBlock()', 'canvas-block'], { read: R_FILL }, '심플카드 Fill 지우기 까닭'],
-  ['③', 'chart', ['30', 'addTableBlock()', 'table-block'], { read: R_FILL }, '표 Fill 지우기 까닭'],
-  ['④', 'text', ['01', "addTextBlock('h1')", 'text-block'], { read: R_HINT }, '글 블럭 편집 줄 안내'],
+  ['③', 'text', ['12', 'addQuoteBlock()', 'quote-block'], { sels: ['#qt-fill-remove'] }, '인용구 Fill 지우기 까닭'],
+  ['③', 'card', ['31', 'addCanvasBlock()', 'canvas-block'], { post: CVB_CARD, sels: ['#cvbsel-fill-remove'] }, '심플카드(카드 하나 고름) Fill 지우기 까닭'],
+  ['③', 'chart', ['30', 'addTableBlock()', 'table-block'], { sels: ['#tbl-fill-remove'] }, '표 Fill 지우기 까닭'],
+  ['④', 'text', ['01', "addTextBlock('h1')", 'text-block'], { sels: ['#txt-highlight-btn', '#txt-glow-btn'] }, '글 블럭 편집 줄 단추 둘 title'],
 ];
 for (const [no, fam, st, opt, what] of SPOTS) test(`STD6 둘째 ${no} ${fam}(${st[0]}) ${what} — 제 묶음만 끈 판 = 다 끈 판`, async ({ browser }) => {
   const run = async (val, board) => { const p = await browser.newPage(); try { return await spot(p, val, st, board, opt); } finally { await p.close(); } };
@@ -125,7 +119,7 @@ for (const [no, fam, st, opt, what] of SPOTS) test(`STD6 둘째 ${no} ${fam}(${s
   const one = await run((k) => k !== fam, `one-off(${fam})`);
   const on = await run(() => true, 'all-on');
   console.log(`[measure] STD6 둘째 ${no} ${fam} ${st[0]} off ${JSON.stringify(off).slice(0, 600)} · one ${JSON.stringify(one).slice(0, 600)} · on ${JSON.stringify(on).slice(0, 600)}`);
-  expect(off.length, `[전제] ${no} ${st[0]} 다 끈 판 그 칸 보임`).toBeGreaterThan(0);
+  expect(off.length > 0 && off.every((v) => v != null), `[전제] ${no} ${st[0]} 다 끈 판 그 칸 보임 · ${JSON.stringify(off)}`).toBe(true);
+  expect(JSON.stringify(on) !== JSON.stringify(off), `[전제] ${no} ${st[0]} 다 켠 판 글 ≠ 다 끈 판 글(장면이 고침 자리를 지남)`).toBe(true);
   expect(one, `★${no} ${fam} ${st[0]} ${what} — 제 묶음만 끈 판 = 다 끈 판`).toEqual(off);
 });
-test('STD6 둘째 ① 카드 줄 편집 안내 — 장면 없음', async () => { console.log('[measure] STD6 둘째 ① 카드 줄 편집 안내 = 장면 없음(카드 줄 고름 길 모름 · 털어놓음)'); });
