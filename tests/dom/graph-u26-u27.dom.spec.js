@@ -78,34 +78,51 @@ for (const ct of ['bar-v', 'bar-pair', 'bar-h']) {
   });
 }
 
-/* [회귀 지킴] 넓힌 것은 «그 두 라벨»뿐 — 같은 패널의 다른 라벨과 다른 패널(섹션)의 .prop-label 은 여전히 56px */
-test('U27 [회귀 지킴] 다른 라벨 · 다른 패널의 .prop-label 폭은 56px 그대로', async ({ page }) => {
-  const { errs, id } = await setup(page, 'bar-v');
-  const std = await page.evaluate(() => !!document.querySelector('#panel-right .prop-std'));
-  const g = await page.evaluate(() => [...document.querySelectorAll('.prop-label')].filter(l => l.offsetWidth > 0 && !/categor|카테고리/i.test(l.textContent) && !l.classList.contains('prop-label--auto') && !l.classList.contains('prop-label--narrow') && !l.style.width).map(l => ({ t: l.textContent.trim(), w: l.offsetWidth })));
-  if (std && !g.length) {   /* ★기대 바뀜(0.9.17 쌓인 빨 ② · 지디 판 a398ed5c7 위) — 켬 그래프 패널 = 표준 틀: 줄 라벨 = .lb/.toplab 안 span.labtxt(asm.js:375 · .prop-label 아님) → 56px .prop-label 잣대 대신 갈음 단언:
-       ① 뜻: 켬 .prop-std 안 .prop-label--auto 0(그 두 라벨만 특별 넓힘 = 옛 56px 잣대의 뜻) ② 같은 절 줄 위 전폭(.toplab 1/7 · editor-props.css:1627) 라벨 칸 폭 같음 ③ 모든 라벨 칸 글 안 잘림 · 두 탭 다 잼
-       ★털어놓음(결과 본 뒤 잣대 바꿈 · 지디 판 ⓐ+ⓑ) — 짝 빨(design|fill 짧은 꼴 Bar color 57 ↔ Grid line color 68) 보고 고침: 짧은 꼴(.lb · .toplab span 2)은 줄마다 제 그리드 minmax(min-content, 1fr)(:1629 · 안 잘리게 글 폭만큼) = 설계 → ② 에서 뺌 */
-    const cells = [], auto = [];
-    for (const k of ['design', 'component']) { await rpTab(page, k); auto.push(...await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-std .prop-label--auto')].map((e) => e.textContent.trim()))); cells.push(...await page.evaluate((k) => [...document.querySelectorAll('#panel-right .prop-std .lb, #panel-right .prop-std .toplab')].filter((e) => e.offsetWidth > 0).map((e) => {
+/* ★켬 갈래 갈음 단언 한 벌(0.9.17 쌓인 빨 ② · 지디 판) — 표준 틀 패널: 줄 라벨 = .lb/.toplab 안 span.labtxt(asm.js:375 · .prop-label 아님) → 56px .prop-label 잣대 대신:
+     [전제] 표준 라벨 칸 > 0 · ① 뜻: .prop-std 안 .prop-label--auto 0(그 두 라벨만 특별 넓힘 = 옛 56px 잣대의 뜻) · ② 같은 절 줄 위 전폭(.toplab 1/7 · editor-props.css:1627) 묶음 ≥ 1 이면 폭 차 ≤ 1(offsetWidth) / 0 이면 ② 만 [measure](지디 허락)
+     ③ 모든 라벨 칸 글 안 잘림 · 보이는 탭마다 잼(탭 없거나 흐리면 그 보기 하나)
+     ★털어놓음(결과 본 뒤 잣대 바꿈) — 짝 빨(design|fill 짧은 꼴 Bar color 57 ↔ Grid line color 68) 보고 짧은 꼴(.lb · .toplab span 2 = 줄마다 제 그리드 minmax(min-content, 1fr) :1629 설계)을 ② 에서 뺌 ·
+       짝 빨(섹션 «[전제] 섹션 패널에 라벨이 있다 0» · 1c8dfa362) 보고 섹션 쪽도 같은 한 벌로 */
+async function stdLabelCheck(page, where) {
+  const cells = [], auto = [], views = new Set();
+  for (const k of ['design', 'component']) {
+    await rpTab(page, k);
+    const v = await page.evaluate(() => document.querySelector('#panel-right .panel-body')?.getAttribute('data-rp-view') || 'one');
+    if (views.has(v)) continue; views.add(v);
+    auto.push(...await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-std .prop-label--auto')].map((e) => e.textContent.trim())));
+    cells.push(...await page.evaluate((v) => [...document.querySelectorAll('#panel-right .prop-std .lb, #panel-right .prop-std .toplab')].filter((e) => e.offsetWidth > 0).map((e) => {
       const s = e.closest('.prop-section[data-sec]');
-      return { tab: k, sec: s ? (s.dataset.secState || s.dataset.sec) : '?', form: e.matches('.toplab:not([style*="span 2"])') ? 'top' : 'short', t: e.textContent.trim(), w: e.offsetWidth, sw: e.scrollWidth, cw: e.clientWidth };
-    }), k)); }
-    expect(cells.length, `[전제] 켬 그래프 패널에 표준 라벨 칸이 있다`).toBeGreaterThan(0);
-    expect([...new Set(auto)], '★① 켬 .prop-std 안 .prop-label--auto 0').toEqual([]);
-    const groups = Object.values(cells.filter((c) => c.form === 'top').reduce((a, c) => ((a[`${c.tab}|${c.sec}`] ||= []).push(c), a), {})).filter((x) => x.length > 1);
-    if (!groups.length) test.info().annotations.push({ type: 'measure', description: `② 전폭 묶음 0(이 장면) — 전폭 라벨 칸 ${JSON.stringify(cells.filter((c) => c.form === 'top').map((c) => [c.tab, c.sec, c.t, c.w]))} · 지디 허락 [measure] 내림 · ①·③ 단언 그대로` });   // [전제] 전폭 묶음 ≥ 1 이면 ② 단언 · 0 이면 ② 만 잼(지디 판 · 털어놓음)
-    for (const gr of groups) expect(Math.max(...gr.map((c) => c.w)) - Math.min(...gr.map((c) => c.w)), `★② 같은 절 전폭 라벨 칸 폭 같음 ${gr[0].tab}|${gr[0].sec} (전폭 묶음 ${groups.length}) ${JSON.stringify(gr.map((c) => [c.t, c.w]))}`).toBeLessThanOrEqual(1);
-    for (const c of cells) expect(c.sw, `★「${c.t}」(${c.sec}) 라벨 칸 scrollWidth ${c.sw} ≤ clientWidth ${c.cw}`).toBeLessThanOrEqual(c.cw);
-    await rpTab(page, 'design');
-  } else {
+      return { tab: v, sec: s ? (s.dataset.secState || s.dataset.sec) : '?', form: e.matches('.toplab:not([style*="span 2"])') ? 'top' : 'short', t: e.textContent.trim(), w: e.offsetWidth, sw: e.scrollWidth, cw: e.clientWidth };
+    }), v));
+  }
+  expect(cells.length, `[전제] 켬 ${where} 패널에 표준 라벨 칸이 있다`).toBeGreaterThan(0);
+  expect([...new Set(auto)], `★① 켬 ${where} .prop-std 안 .prop-label--auto 0`).toEqual([]);
+  const groups = Object.values(cells.filter((c) => c.form === 'top').reduce((a, c) => ((a[`${c.tab}|${c.sec}`] ||= []).push(c), a), {})).filter((x) => x.length > 1);
+  if (!groups.length) test.info().annotations.push({ type: 'measure', description: `${where} ② 전폭 묶음 0(이 장면) — 전폭 라벨 칸 ${JSON.stringify(cells.filter((c) => c.form === 'top').map((c) => [c.tab, c.sec, c.t, c.w]))} · 지디 허락 [measure] 내림 · ①·③ 단언 그대로` });
+  for (const gr of groups) expect(Math.max(...gr.map((c) => c.w)) - Math.min(...gr.map((c) => c.w)), `★② ${where} 같은 절 전폭 라벨 칸 폭 같음 ${gr[0].tab}|${gr[0].sec} (전폭 묶음 ${groups.length}) ${JSON.stringify(gr.map((c) => [c.t, c.w]))}`).toBeLessThanOrEqual(1);
+  for (const c of cells) expect(c.sw, `★③ ${where}「${c.t}」(${c.sec}) 라벨 칸 scrollWidth ${c.sw} ≤ clientWidth ${c.cw}`).toBeLessThanOrEqual(c.cw);
+  await rpTab(page, 'design');
+}
+/* 옛 판(끔 · .prop-label 남은 판) 잴 것 — 56px 그대로 */
+const plainLabels = (page, skipCat) => page.evaluate((skipCat) => [...document.querySelectorAll('.prop-label')].filter(l => l.offsetWidth > 0 && !(skipCat && /categor|카테고리/i.test(l.textContent)) && !l.classList.contains('prop-label--auto') && !l.classList.contains('prop-label--narrow') && !l.style.width).map(l => ({ t: l.textContent.trim(), w: l.offsetWidth })), skipCat);
+const isStd = (page) => page.evaluate(() => !!document.querySelector('#panel-right .prop-std'));
+
+/* [회귀 지킴] 넓힌 것은 «그 두 라벨»뿐 — 같은 패널의 다른 라벨과 다른 패널(섹션)의 .prop-label 은 여전히 56px(켬 표준 틀 = 위 한 벌) */
+test('U27 [회귀 지킴] 다른 라벨 · 다른 패널의 .prop-label 폭은 56px 그대로', async ({ page }) => {
+  const { errs } = await setup(page, 'bar-v');
+  const g = await plainLabels(page, true);
+  if (await isStd(page) && !g.length) await stdLabelCheck(page, '그래프');
+  else {
     expect(g.length, '[전제] 그래프 패널에 다른 라벨이 있다').toBeGreaterThan(0);
     expect(g.filter(x => x.w !== 56), `그래프 패널 다른 라벨 폭 ${JSON.stringify(g.filter(x => x.w !== 56))}`).toEqual([]);
   }
   await page.evaluate(async () => { window.deselectAll?.(); const s = document.getElementById('sG'); s.classList.add('selected'); await window.showSectionProperties(s); });
   await page.waitForTimeout(300);
-  const sec = await page.evaluate(() => [...document.querySelectorAll('.prop-label')].filter(l => l.offsetWidth > 0 && !l.classList.contains('prop-label--auto') && !l.classList.contains('prop-label--narrow') && !l.style.width).map(l => ({ t: l.textContent.trim(), w: l.offsetWidth })));
-  expect(sec.length, '[전제] 섹션 패널에 라벨이 있다').toBeGreaterThan(0);
-  expect(sec.filter(x => x.w !== 56), `섹션 패널 라벨 폭 ${JSON.stringify(sec.filter(x => x.w !== 56))}`).toEqual([]);
+  const sec = await plainLabels(page, false);
+  if (await isStd(page) && !sec.length) await stdLabelCheck(page, '섹션');
+  else {
+    expect(sec.length, '[전제] 섹션 패널에 라벨이 있다').toBeGreaterThan(0);
+    expect(sec.filter(x => x.w !== 56), `섹션 패널 라벨 폭 ${JSON.stringify(sec.filter(x => x.w !== 56))}`).toEqual([]);
+  }
   expect(errs).toEqual([]);
 });
