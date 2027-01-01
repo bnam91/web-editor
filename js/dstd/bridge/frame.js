@@ -135,7 +135,7 @@ const SECTION_SEC = {
   /* U403 blk — Selection 글 색 = 카탈로그 section-selection sec-txt-* 줄(only 70·71·74) · id = text-selection-colors.js:32 · 그 섹션에 없는 글 종류 = 앱이 칸 안 그림(빈 줄) */
   selection: { 'sec-txt-heading:0-0': 'sec-txt-heading', 'sec-txt-body:0-0': 'sec-txt-body', 'sec-txt-caption:0-0': 'sec-txt-caption', 'sec-txt-label:0-0': 'sec-txt-label' },
   /* 섹션 제 폼(sec-tpl-*) · 역할(cat)은 폴더와 한 줄이던 그대로 폴더 칸에 · 추천 태그는 태그 칸에 */
-  template: { 'tpl-sec-name:0-0': 'sec-tpl-name', 'folder:0-0': ['sec-tpl-folder', 'sec-tpl-cat'], 'folder-new:0-0': 'sec-tpl-folder-new', 'tags-comma:0-0': ['sec-tpl-tags', 'sec-tpl-tag-recos'], 'save:0-0': 'sec-tpl-save-btn' },
+  template: { 'tpl-sec-name:0-0': 'sec-tpl-name', 'folder:0-0': ['sec-tpl-folder', 'sec-tpl-cat'], 'folder-new:0-0': 'sec-tpl-folder-new', 'tags-comma:0-0': 'sec-tpl-tags', 'tpl-tag-recos:0-0': 'sec-tpl-tag-recos', 'save:0-0': 'sec-tpl-save-btn' },
   /* Export = 다리만(apply.js SKIP_SECS 에 export 가 있는 동안은 옛 몸 그대로) */
   export: { 'head:end-0': 'sec-export-toggle', /* ⓒ(지디 261227 · 탑 70 대조 수 6 같음) — Export 머리 접기 = 표준 end-slot-fold 자리 */ 'format:0-0': 'sec-export-format', 'format:0-1': 'sec-export-width', 'export-section:0-0': ['sec-export-btn', 'sec-yt-preview-btn'] },
 };
