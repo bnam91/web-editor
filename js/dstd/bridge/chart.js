@@ -121,7 +121,7 @@ const ifgCompExc = {
     notes: ['CTGTB4 37#3~26 · 29 와 같은 칸 = gridComp 열쇠 · 원 줄 5 = 37 몫(js/props/prop-grid.js:1924~1947 · 글 색·크기 = 원 안 글 있을 때만)'] },
 };
 const { 'gap-1:0-0': _g37, ...lay37 } = gridSec.layout;
-const ifgSec = { ...gridSec, layout: { ...lay37, 'grid-pick-block': '.prop-section:has(> [id="{p}-size-body"])', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': ['{p}-row-gap-number', '{p}-child-gap-number'] } };   /* 37 = 시안 gap 두 칸 그대로(layout@dev29 37) */   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
+const ifgSec = { ...gridSec, layout: { ...lay37, 'grid-pick-block': '.prop-section:has(> [id="{p}-size-body"])', 'gap:0-0': '{p}-col-gap-number', 'gap:0-1': '{p}-row-gap-number' } };   /* 37 = 시안 gap 두 칸 그대로(layout@dev29 37) */   /* grid-picker = 카탈로그 only 37 · 줄 통째 = 피커 덩이(머리 열·행·접기 + 피커 · prop-grid.js:4336~4340) */
 const { appearance: _a37, ...ifgExc0 } = gridExc;
 const ifgExc = { ...ifgExc0, layout: { drop: ['[hidden]:has(> [role="group"] [id="{p}-valign-group"])'] /* 숨은 세로 정렬 단추(prop-grid.js:4347 hidden · 보이는 집 = Position 정렬 «자식») — 37 은 자기 layout exc 가 GRID_PLACE 를 덮어 rest 로 빠지던 것 */, skipWhy: { 'clip-content:0-0': NO }, stateWhy: GAP_MISS0, notes: ['판정 3 (가) 반영 중 · 시험 전 · grd-col-gap → gap:0-0 · grd-row-gap + 블럭 간격 grd-child-gap → gap:0-1(값 배열) · 1열/1행·자식 없음 = 앱이 칸 안 그림 → dimIfMissing'] } };
 
