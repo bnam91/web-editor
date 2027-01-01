@@ -570,6 +570,12 @@ export function collectKnownVarNames(cssFiles, readCss, codeFiles, readCode) {
 /* ── 제안 대상 패밀리 (머리말 「무엇을 쓰라고 하나」와 ★한 자리) ──────────── */
 const SUGGESTABLE = [/^--ui-/, /^--color-/, /^--bg-/, /^--border-/, /^--text-/];
 export function isSuggestable(name) { return SUGGESTABLE.some((re) => re.test(name)); }
+/* ★쓰임이 좁은 토큰은 ★색으로 권하지 않는다 (CSS-TOKEN-LINT-SHIFTED-HUNK-01 · 0.9.17).
+ *   색 표는 ★값만으로 짠다 ⇒ `--ui-check-swatch-b: #888` 을 세우자 창 안의 남의 `#888` 이 전부 적발되고
+ *   「체크 무늬 색을 쓰라」는 ★엉뚱한 권고가 나갔다(0c7c4ef19). 값이 같다고 ★뜻이 같지 않다.
+ *   ⇒ 이름이 ★한 부품·한 기능만 가리키는 패밀리는 표에서 뺀다. ★명단은 여기 한 곳. */
+const NARROW_COLOR = [/^--ui-check-/, /^--ui-ig-/, /^--ui-cat-/, /^--ui-sel-/];
+export function isNarrowColorToken(name) { return NARROW_COLOR.some((re) => re.test(name)); }
 
 /** --ui-* 를 먼저. 그 다음은 이름순 — 출력이 판마다 흔들리면 대조가 못 선다. */
 function rankTokens(names) {
@@ -605,6 +611,7 @@ export function buildMaps(resolved) {
     if (!isSuggestable(name)) continue;
     const hx = /^#[0-9a-fA-F]{3,8}$/.exec(val.trim());
     if (hx) {
+      if (isNarrowColorToken(name)) continue;
       const k = normHex(val.trim());
       if (!color.has(k)) color.set(k, []);
       color.get(k).push(name);
@@ -830,6 +837,19 @@ export function deriveBase(gitFn) {
   if (viaDescribe !== viaSort) {
     return { ok: false, reason: `두 길이 갈린다 — describe=${viaDescribe || '(없다)'} · 판번호순=${viaSort || '(없다)'} ⇒ ⛔골라 쓰지 않는다. 사람이 보라` };
   }
+  /* ★낡은 main 줄기 — 이 clone 의 origin/main 이 옛 판에 멈춰 있으면 위 두 길은 ★일치한 채 ★옛 태그를 뽑는다.
+   *   그러면 창이 조용히 넓어져 ★남의 옛 줄이 적발된다(261231 실측: origin/main=v0.9.11 · 참 기준판 v0.9.15-hf.1
+   *   ⇒ 창 351줄 → 1550줄 · 헛 적발 1건). ⇒ main 에 ★안 합쳐진 더 새 릴리스 태그가 보이면 ★멈춘다(폴백·경고 아님).
+   *   ⛔태그 목록을 못 읽으면(가짜 git·rc≠0) 이 갈래는 건너뛴다 — 위 두 길의 판정을 뒤집지 않는다. */
+  const all = g('tag', '--list', TAG_GLOB, '--sort=-v:refname');
+  const newest = all.status === 0 ? (all.stdout.trim().split('\n')[0] || '') : '';
+  /* 고른 판의 핫픽스 꼬리(vX-hf.N)는 «더 새 릴리스»가 아니다(:791 versionsort.suffix=-hf 와 같은 뜻) — 넘겨받은 git 에
+   *   그 설정이 없으면(유닛의 G) 꼬리가 맨 위로 올라와, main 밖 핫픽스 태그 하나로 멀쩡한 clone 이 멈췄다. 글로 가른다. */
+  if (newest && newest !== viaDescribe && !newest.startsWith(`${viaDescribe}-hf`)) {
+    const sha = g('rev-parse', '--short=12', `${viaDescribe}^{commit}`);
+    return { ok: false, reason: `기준판이 낡았다 — 고른 것=${viaDescribe} ${sha.status === 0 ? sha.stdout.trim() : '(sha 못 읽음)'} (${mainRef} 기준) 인데 `
+      + `마지막 릴리스 태그는 ${newest} 다 ⇒ ${mainRef} 가 옛 판에 멈춰 있다(git fetch 로 main 줄기를 당기거나 --base 로 손수 줘라)` };
+  }
   return { ok: true, base: viaDescribe, mainRef, how: `${mainRef} 의 최신 릴리스 태그(describe ＝ 판번호순 ★두 길 일치)` };
 }
 
@@ -838,6 +858,27 @@ export function deriveBase(gitFn) {
  *   레인마다 재려면 ★체크아웃이 필요한데, 그건 ★남의 트리를 건드리는 일이다.
  *   ⇒ `git show <ref>:css/x.css` 로 ★블롭을 읽어 ★무접촉으로 잰다.
  * ⛔`git show` 가 ★조용히 빈 것을 주면 ★「0건」이 ★거짓이 된다 ⇒ ★rc 와 ★길이를 ★같이 본다. */
+/** ref 의 파일 여럿을 ★git 한 번(cat-file --batch)으로 읽는다 → Map(rel → 글). 없는 파일은 안 담는다. */
+function revBlobs(rev, files) {
+  const out = new Map();
+  if (!files.length) return out;
+  const r = cp.spawnSync('git', ['-C', ROOT, 'cat-file', '--batch'], { input: files.map((f) => `${rev}:${f}\n`).join(''), maxBuffer: 1024 * 1024 * 1024 });
+  if (r.status !== 0) harness(`git cat-file --batch 가 ${r.status} 로 죽었다: ${String(r.stderr || '').trim()}`);
+  const buf = r.stdout;
+  let at = 0;
+  for (const f of files) {
+    const nl = buf.indexOf(10, at);
+    if (nl < 0) harness(`git cat-file --batch 출력이 ${f} 에서 끊겼다 — ⛔읽다 만 명부로 재지 않는다`);
+    const m = /^[0-9a-f]+ blob (\d+)$/.exec(buf.toString('utf8', at, nl));
+    at = nl + 1;
+    if (!m) continue;                                   // «<이름> missing» 등 — 그 파일만 건너뛴다
+    const size = Number(m[1]);
+    out.set(f, buf.toString('utf8', at, at + size));
+    at += size + 1;
+  }
+  return out;
+}
+
 function refSource(rev) {
   const ls = git(['ls-tree', '-r', '--name-only', rev, '--', `${CSS_DIR}/`]);
   if (ls.status !== 0) harness(`ref '${rev}' 의 ${CSS_DIR}/ 를 못 읽는다: ${(ls.stderr || '').trim()}`);
@@ -863,7 +904,11 @@ function codeFiles(rev) {
   if (rev) {
     const r = git(['ls-tree', '-r', '--name-only', rev]);
     if (r.status !== 0) harness(`ref '${rev}' 의 파일 목록을 못 읽는다`);
-    return r.stdout.split('\n').filter((f) => /\.(js|mjs|html)$/.test(f) && !f.startsWith('node_modules/'));
+    /* ★작업트리 갈래(아래 walk)와 ★같은 집합 — js/ · pages/ · index.html (CSS-TOKEN-LINT-SHIFTED-HUNK-01 ②).
+     *   옛 꼴은 나무의 .js/.mjs/.html ★전부(tests·tools 포함 3697개)라 ⑴ 이름 명부가 갈래마다 달라
+     *   「정의 없는 var」 판정이 갈릴 수 있었고 ⑵ 파일마다 git show 라 분 단위로 느렸다. */
+    return r.stdout.split('\n').filter((f) => /\.(js|mjs|html)$/.test(f)
+      && (f === 'index.html' || /^(js|pages)\//.test(f)) && !/(^|\/)(node_modules|\.git|dist|out)\//.test(f));
   }
   const out = [];
   const walk = (d) => {
@@ -1172,8 +1217,9 @@ function main() {
 
   /* ── ⒊-① ★이름 명부 — 없으면 ★옛 꼴(전부 면제)로 돌고 ★그 사실을 출력에 찍는다 ── */
   const cf = codeFiles(opt.rev);
+  const blobs = opt.rev ? revBlobs(opt.rev, cf) : null;
   const census = collectKnownVarNames(files, src.read, cf,
-    (f) => { try { return opt.rev ? git(['show', `${opt.rev}:${f}`]).stdout : fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { return null; } });
+    (f) => { try { return blobs ? (blobs.has(f) ? blobs.get(f) : null) : fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { return null; } });
   maps.knownVars = census.known.size ? census.known : null;
 
   if (opt.census) {
