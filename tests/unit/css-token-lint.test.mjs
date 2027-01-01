@@ -305,7 +305,7 @@ test('치환 잠금 ⑶ 전제 — index.html 이 토큰 파일과 네 파일을
 const STALE_BASE = 'v0.9.5';   // ★단언 ⒝ 전용 — 「낡은 기준판을 넣으면 창이 달라진다」를 재는 자리
 
 /** 게이트를 돌릴 ★전제. {ok, reason} — reason 은 ★SKIP 할 때 찍을 말이다. */
-const G = (...a) => cp.spawnSync('git', ['-C', REPO, ...a], { encoding: 'utf8' });
+const G = (...a) => cp.spawnSync('git', ['-C', REPO, '-c', 'versionsort.suffix=-hf', ...a], { encoding: 'utf8' });   // 모듈 git() 과 같게(12행 · 지디 판 · f8 꼴)
 
 function gatePremise(baseRef) {
   const wt = G('rev-parse', '--is-inside-work-tree');
@@ -867,27 +867,29 @@ test('12행 양성: --rev HEAD 와 작업트리 — 같은 나무면 판정 같�
 import os from 'os';
 function tmpRepo(build) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokenlint-base-'));
-  const g = (...a) => cp.spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { encoding: 'utf8' });
+  const g = (...a) => cp.spawnSync('git', ['-C', dir, '-c', 'versionsort.suffix=-hf', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { encoding: 'utf8' });
   g('init', '-q', '-b', 'main');
   const c = (m) => { g('commit', '-q', '--allow-empty', '-m', m); return g('rev-parse', 'HEAD').stdout.trim(); };
-  try { build(g, c); g('update-ref', 'refs/remotes/origin/main', 'main'); return { dir, d: deriveBase((...a) => g(...a)) }; }
+  try { build(g, c); g('update-ref', 'refs/remotes/origin/main', 'main');
+    const seen = { describe: g('describe', '--tags', '--abbrev=0', 'origin/main').stdout.trim(), versionTop: g('tag', '--list', 'v[0-9]*', '--merged', 'origin/main', '--sort=-v:refname').stdout.split('\n')[0] };
+    return { dir, seen, d: deriveBase((...a) => g(...a)) }; }
   finally { fs.rmSync(dir, { recursive: true }); }
 }
 test('12행 음성: 더 새 태그가 origin/main 조상(hf 꼴) = 기준판 안 멈춤', () => {
-  const { d } = tmpRepo((g, c) => {
+  const { d, seen } = tmpRepo((g, c) => {
     c('a'); g('tag', 'v0.9.14'); c('b'); g('tag', 'v0.9.15');
     g('switch', '-q', '-c', 'hf'); c('h'); g('tag', 'v0.9.15-hf.1');
     g('switch', '-q', 'main'); g('merge', '-q', '--no-ff', '-m', 'm', 'hf');
   });
-  process.stdout.write(`\n# [measure] hf 꼴 deriveBase ${JSON.stringify(d)}\n`);
+  process.stdout.write(`\n# [measure] hf 꼴 describe=${seen.describe} · 판번호순=${seen.versionTop} · deriveBase ${JSON.stringify(d)}\n`);
   assert.equal(d.ok, true, `hf 태그가 main 조상인데 멈췄다: ${d.reason}`);
 });
 test('12행 양성: 더 새 태그가 main 에 안 합쳐짐(낡은 clone 꼴) = 기준판 멈춤', () => {
-  const { d } = tmpRepo((g, c) => {
+  const { d, seen } = tmpRepo((g, c) => {
     c('a'); g('tag', 'v0.9.14'); c('b'); g('tag', 'v0.9.15');
     g('switch', '-q', '-c', 'rel'); c('s'); g('tag', 'v0.9.16'); g('switch', '-q', 'main');
   });
-  process.stdout.write(`\n# [measure] 낡음 꼴 deriveBase ${JSON.stringify(d)}\n`);
+  process.stdout.write(`\n# [measure] 낡음 꼴 describe=${seen.describe} · 판번호순=${seen.versionTop} · deriveBase ${JSON.stringify(d)}\n`);
   assert.equal(d.ok, false, `main 에 없는 더 새 태그 v0.9.16 이 있는데 ${d.base} 로 그냥 갔다`);
 });
 
