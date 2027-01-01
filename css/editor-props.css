@@ -1612,8 +1612,8 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .prop-std [data-rid="cvar"] .look > div { grid-column: 1 / -1 !important; }   /* asm 인라인 1 / 7(끝 칸 비움)을 넘어 끝 칸까지 */   /* VAR 칩 줄 = 끝 칼럼까지 전폭 한 줄(8910 section-fill cvar · 옛 절 몸 직속 .cv-chips 규칙과 같은 -칼럼 · W4 P14) */
 .prop-std .cv-chips { flex-wrap: nowrap; }
 .prop-std .cv-chips-label { visibility: hidden; width: 0; margin: 0; overflow: hidden; }   /* 줄 높이 안에 남김(0 높이 상자면 칩과 안 겹쳐 «두 줄»로 잼 · W4 P14) */   /* 표준 칩 줄 = VAR 라벨 없음(8910) · 막힘 까닭은 줄 title */
-.prop-std .cv-chips:not(.ts-recent-row, .cv-recent-row) > .cv-chips-label { margin-right: -4px; }   /* 숨은 VAR 라벨(폭 0)이 먹던 flex 틈 4 를 되돌림 */
-.prop-std .cv-chips:not(.ts-recent-row, .cv-recent-row) > .cv-chip:not(.recent) { padding: 0 4px; }   /* LABEL-ELLIPSIS-OFF-TOO-0917-01 켬 — 글 블럭 VAR 칩 셋(Primary·Secondary·Accent)이 칸 199 에 14.3 모자라 «…» → 칸 쪽(숨은 라벨 틈 4 + 칩 안 여백 5·7→4·4 = 16) · 글·글씨 손 0 · 끔 무변 */
+.prop-std .cv-chips:not(.ts-recent-row, .cv-recent-row) > .cv-chips-label { margin-right: calc(-1 * var(--ui-space-1)); }   /* 숨은 VAR 라벨(폭 0)이 먹던 flex 틈 4 를 되돌림 */
+.prop-std .cv-chips:not(.ts-recent-row, .cv-recent-row) > .cv-chip:not(.recent) { padding: 0 var(--ui-space-1); }   /* LABEL-ELLIPSIS-OFF-TOO-0917-01 켬 — 글 블럭 VAR 칩 셋(Primary·Secondary·Accent)이 칸 199 에 14.3 모자라 «…» → 칸 쪽(숨은 라벨 틈 4 + 칩 안 여백 5·7→4·4 = 16) · 글·글씨 손 0 · 끔 무변 */
 .prop-section[data-std-doc]:last-child { padding-bottom: var(--ui-sec-body-pb); }   /* 끝 절(Templates 등)도 다른 절과 같은 절 끝(8910 = 끝 절 따로 없음 · 옛 :last-child space-2 · W4 B1) */
 .prop-std .look .slot { display: flex; align-items: center; min-width: 0; min-height: var(--ui-input-h); }
 .prop-std .look .slot > * { min-width: 0; width: 100%; }
