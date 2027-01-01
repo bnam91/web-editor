@@ -152,10 +152,13 @@ test('G3-7 ★글자 줄에서 「줄 꾸미기」를 열었다 닫아도 같은
 /* 켬 짝(f8·지디 판 · 결과 R17H 92cf79f1 본 뒤 · 켬 기대 갈음) — 늘 돎(빈 통과 0):
  *   근거 = 카탈로그 29 줄 절 = 표준 줄로 흩음 + 켬 다리 chart.js:98 drop '.prop-section:has(> #{p}-line-body)'
  *   → #grd-line-toggle 어느 탭에도 안 보임 · #grd-line-gap-h 는 표준 줄로 접힘 없이 보임 */
+const ph = (page, k) => page.evaluate((n) => new Promise((res) => { const go = (i) => (i ? requestAnimationFrame(() => go(i - 1)) : res(document.getElementById('panel-right').innerHTML)); go(n); }), k);
+const settle = (page, what) => expect.poll(async () => { const a = await ph(page, 1); return a.length > 0 && a === await ph(page, 2); }, { timeout: 10000, message: what + ' 패널 멈춤' }).toBe(true);
 async function noFoldHead(page, what) {
   const tabs = await page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`)));
   for (const tb of (tabs.length ? tabs : [null])) {
     if (tb) await page.evaluate((t) => document.querySelector(`#panel-right .prop-panel-tabs [data-rp-tab="${t}"]`)?.click(), tb);
+    await settle(page, `${what} ${tb || '탭 없음'}`);   /* 다시 그리기 전 «없음» 거짓 초 막음 */
     expect(await page.evaluate(() => { const e = document.getElementById('grd-line-toggle'); return !!e && e.getClientRects().length > 0; }), `★켬 ${what} #grd-line-toggle 없음(${tb || '탭 없음'})`).toBe(false);
   }
 }
@@ -168,8 +171,7 @@ for (const [tag, textFirst] of [['G3-4', false], ['G3-7', true]]) test(`${tag} �
     await page.mouse.click(x, y);
     await expect.poll(() => page.evaluate(() => !!document.getElementById('gG')?.classList.contains('selected')), { timeout: 10000, message: '[전제] 첫 클릭 = 블럭 골라짐' }).toBe(true);
     await page.mouse.click(x, y);
-    const ph = (k) => page.evaluate((n) => new Promise((res) => { const go = (i) => (i ? requestAnimationFrame(() => go(i - 1)) : res(document.getElementById('panel-right').innerHTML)); go(n); }), k);
-    await expect.poll(async () => { const a = await ph(1); return a.length > 0 && a === await ph(2); }, { timeout: 10000, message: '글자 줄 고른 뒤 패널 멈춤' }).toBe(true);
+    await settle(page, '글자 줄 고른 뒤');
     await noFoldHead(page, tag + ' 글자 줄');
   }
   await selectGap(page);
