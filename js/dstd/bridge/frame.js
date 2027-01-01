@@ -137,7 +137,7 @@ const SECTION_SEC = {
   /* 섹션 제 폼(sec-tpl-*) · 역할(cat)은 폴더와 한 줄이던 그대로 폴더 칸에 · 추천 태그는 태그 칸에 */
   template: { 'tpl-sec-name:0-0': 'sec-tpl-name', 'folder:0-0': ['sec-tpl-folder', 'sec-tpl-cat'], 'folder-new:0-0': 'sec-tpl-folder-new', 'tags-comma:0-0': ['sec-tpl-tags', 'sec-tpl-tag-recos'], 'save:0-0': 'sec-tpl-save-btn' },
   /* Export = 다리만(apply.js SKIP_SECS 에 export 가 있는 동안은 옛 몸 그대로) */
-  export: { 'head:end-0': 'sec-export-toggle', /* ⓒ(지디 261227 · 탑 70 대조 수 6 같음) — Export 머리 접기 = 표준 end-slot-fold 자리 */ 'format:0-0': 'sec-export-format', 'format:0-1': 'sec-export-width', 'export-section:0-0': ['sec-export-btn', 'sec-yt-preview-btn'] },
+  export: { 'head:end-0': 'sec-export-toggle', /* ⓒ(지디 261227 · 탑 70 대조 수 6 같음) — Export 머리 접기 = 표준 end-slot-fold 자리 */ 'format:0-0': 'sec-export-format', 'format:0-1': 'sec-export-width', 'export-section:0-0': 'sec-export-btn', 'sec-yt-preview-btn:0-0': 'sec-yt-preview-btn' },
 };
 const SECTION_COMP = { 'special:Layout': { 'sec-pin-hidden-row': 'sec-pin-hidden-row' } };   /* 상태 D 덧 머리 · 숨은 블럭 줄(전체 보기·고정 풀기 단추째) · 새 문서 70·71·74(moveComp 걷음) */
 const SECTION_EXC = {
