@@ -869,18 +869,25 @@ function tmpRepo(build, { suffix = true } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokenlint-base-'));
   const g = (...a) => cp.spawnSync('git', ['-C', dir, ...(suffix ? ['-c', 'versionsort.suffix=-hf'] : []), '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { encoding: 'utf8' });
   g('init', '-q', '-b', 'main');
-  const c = (m) => { g('commit', '-q', '--allow-empty', '-m', m); return g('rev-parse', 'HEAD').stdout.trim(); };
-  try { build(g, c); g('update-ref', 'refs/remotes/origin/main', 'main');
+  /* 날짜 못박음(탑 ×4 흔들림: 한 초 안 커밋이면 describe 걷기 차례가 갈려 고름이 판마다 다름) — 커밋마다 제 시각 */
+  let tick = 1700000000;
+  const dated = (f) => { const when = `${tick++} +0000`; const e = { ...process.env, GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when }; return f(e); };
+  const gd = (...a) => dated((env) => cp.spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', env }));
+  const c = (m) => { gd('commit', '-q', '--allow-empty', '-m', m); return g('rev-parse', 'HEAD').stdout.trim(); };
+  try { build(g, c, gd); g('update-ref', 'refs/remotes/origin/main', 'main');
     const seen = { describe: g('describe', '--tags', '--abbrev=0', 'origin/main').stdout.trim(), versionTop: g('tag', '--list', 'v[0-9]*', '--merged', 'origin/main', '--sort=-v:refname').stdout.split('\n')[0] };
     return { dir, seen, d: deriveBase((...a) => g(...a)) }; }
   finally { fs.rmSync(dir, { recursive: true }); }
 }
 test('12행 음성: 더 새 태그가 origin/main 조상(hf 꼴) = 기준판 안 멈춤', () => {
-  const { d, seen } = tmpRepo((g, c) => {
-    c('a'); g('tag', 'v0.9.14'); c('b'); g('tag', 'v0.9.15');
+  /* 장면(탑 흔들림 본 뒤 · srv 진짜 꼴 describe(main)=v0.9.15 · hf.1 main 조상): hf 가지 = v0.9.14 에서 갈림 · hf 커밋이 v0.9.15 보다 먼저 · 그 뒤 main 에 --no-ff 합침 */
+  const { d, seen } = tmpRepo((g, c, gd) => {
+    c('a'); g('tag', 'v0.9.14');
     g('switch', '-q', '-c', 'hf'); c('h'); g('tag', 'v0.9.15-hf.1');
-    g('switch', '-q', 'main'); g('merge', '-q', '--no-ff', '-m', 'm', 'hf');
+    g('switch', '-q', 'main'); c('b'); g('tag', 'v0.9.15');
+    gd('merge', '-q', '--no-ff', '-m', 'm', 'hf');
   });
+  assert.equal(seen.describe, 'v0.9.15', `[전제] 장면 describe(main) = v0.9.15(srv 꼴) · 잰 ${seen.describe}`);
   process.stdout.write(`\n# [measure] hf 꼴 describe=${seen.describe} · 판번호순=${seen.versionTop} · deriveBase ${JSON.stringify(d)}\n`);
   assert.equal(d.ok, true, `hf 태그가 main 조상인데 멈췄다: ${d.reason}`);
 });
