@@ -10,6 +10,7 @@
  */
 const { test, expect } = require('@playwright/test');
 const { bootApp, waitZoomSettled } = require('./_root-harness.js');
+const { rpTab, rpTabFor } = require('./_comp-tab.js');
 
 async function setup(page) {
   await page.setViewportSize({ width: 1600, height: 1100 });
@@ -58,10 +59,13 @@ const st = (page) => page.evaluate(() => {
 async function select(page) {
   const [x, y] = await page.evaluate(() => { const r = document.getElementById('gG').getBoundingClientRect(); return [r.left + 4, r.top + 4]; });
   await page.mouse.click(x, y); await page.waitForTimeout(250);
-  if (await page.locator('#grd-target').count()) await page.selectOption('#grd-target', 'block');   // ② U2 — 칸을 눌러 고르면 대상 = 칸 → 폭·너비 모드는 흐림 · 블럭 몫이라 대상을 블럭으로(사람 손과 같게)
+  if (await page.locator('#grd-target').count()) await pickBlockTarget(page);   // ② U2 — 칸을 눌러 고르면 대상 = 칸 → 폭·너비 모드는 흐림 · 블럭 몫이라 대상을 블럭으로(사람 손과 같게)
 }
 /* ② U2(345 · 현빈 11848) — 칸을 고른 채면 «대상»=칸이라 블럭 단추는 흐림 → 사람처럼 대상을 블럭으로 바꾼 뒤 누른다 */
-async function toggleFloat(page) { await page.selectOption('#grd-target', 'block'); await page.click('#grd-float-toggle'); await page.waitForTimeout(300); }
+/* ★기대 바뀜(a3e85f99e f3 · 지디 판 261231 «#grd-target → Component 맨 위 Type 절 첫 줄» · dev 96ad566be 빨 = Design 보기에서 숨은 칸 selectOption 120s):
+   대상 고르개 = Component 탭에서 고름(칸 탭 단언) → 너비·띄움 칸이 사는 Design 으로 돌아옴. 단언·값 손 0 */
+async function pickBlockTarget(page) { await rpTabFor(page, '#panel-right #grd-target', 'component'); await page.selectOption('#grd-target', 'block'); await rpTab(page, 'design'); }
+async function toggleFloat(page) { await pickBlockTarget(page); await rpTabFor(page, '#panel-right #grd-float-toggle', 'design'); await page.click('#grd-float-toggle'); await page.waitForTimeout(300); }
 /* ⚠️칸을 누른 «뒤» 한 틱을 기다린다 — js/editor.js 의 focusin 이 값 전체 선택을 setTimeout(0) 으로 미룬다.
    기계 타이핑(키 사이 <1ms)이 그 타이머보다 앞서면, 첫 글자를 친 «뒤»에 select() 가 끼어 나머지 글자가 그걸 덮는다
    (「500」 → 「00」 = 0 → 하한 40). ×8 에서 P1·P2 가 1/8~1/12 로 그렇게 빨개졌고, 강제 재현(첫 글자 뒤 select())이 key=40 을 냈다.
