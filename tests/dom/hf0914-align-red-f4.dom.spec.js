@@ -245,6 +245,9 @@ for (const [n, open, keep] of T8) {
       const h0 = await vis(page);
       console.log(`T8 ${n} tg=${h0.where || 0} pressed=${h0.pressed} child=${h0.child}`);
       expect.soft({ rows: r.rows, inner: r.inner, tg: r.tg || h0.tg }, `★${n} T8 줄 하나 · inner 0 · 토글 있음(줄 또는 Position 머리)`).toEqual({ rows: 1, inner: 0, tg: true });
+      /* 자리 가림(지디 270101 · 미카사 꼴) — 켬 전부 = 머리(777a77a49 옮김) · 끔 전부 = 줄 끝(옛 꼴) · 섞인 깃발 = 안 가림 */
+      const fam = await page.evaluate(() => { const v = Object.values(globalThis.dstdApply?.FAMILY || {}); return v.length && v.every(Boolean) ? 'on' : v.some(Boolean) ? 'mix' : 'off'; });
+      if (fam !== 'mix') expect(h0.where, `★${n} T8 토글 자리 = ${fam === 'on' ? '켬 → Position 머리' : '끔 → 정렬 줄 끝'}`).toBe(fam === 'on' ? 'head' : 'row');
       /* 죽은 단추 초 막기 — 진짜 마우스로 그 토글을 누르면 보이는 줄이 «자식» 줄로 바뀜 · 단추 눌림 true */
       expect(h0.child, `[전제] ${n} T8 누르기 전 자식 줄 0(처음 = 나)`).toBe(0);
       expect(await mclick(page, TGV), `[전제] ${n} T8 토글 진짜 누름`).toBe(true); await raf(page);
