@@ -397,5 +397,5 @@ if (process.argv.includes('--write')) {
   for (const [file, st] of GOLD) fs.writeFileSync(path.join(FIX, file), (await import('./_p13-back.mjs')).p13back(buildGold(st)));   // ★쓰기 길 맞춤(지디 판 261230): 쓰는 것 == T1 이 견주는 것(p13back 거친 산출)
   console.log('골든 둘을 썼다(plain · liner+mix 상태 산출) — 같은 커밋에 넣고 이 출력을 메시지에');
 } else {
-  for (const [file, st] of GOLD) console.log(`${file}: ${fs.readFileSync(path.join(FIX, file), 'utf8') === buildGold(st) ? '이미 같다' : '다르다(--write 로 갱신)'}`);
+  for (const [file, st] of GOLD) console.log(`${file}: ${fs.readFileSync(path.join(FIX, file), 'utf8') === (await import('./_p13-back.mjs')).p13back(buildGold(st)) ? '이미 같다' : '다르다(--write 로 갱신)'}`);   // 재기 == 쓰기(:397 p13back 거친 산출 · 0.9.17 34행 덧)
 }
