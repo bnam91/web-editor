@@ -4,6 +4,7 @@
  *     T1 #sec-tpl-tags offsetWidth ≥ 제 .slot offsetWidth × 0.8(끔에 .slot 없으면 부모 · 어느 쪽인지 [measure])
  *     T2 추천 칩 보임 · 진짜 마우스로 누르면(elementFromPoint 맞음) 칩 글이 칸에 들어감
  *     T3(켬만 · 지디 덧) 칩 덩이가 «Suggested tags» 줄 안(절 몸 닿기 전 조상에 그 이름표) · Save(#sec-tpl-save-btn) 보다 앞(문서 차례)
+ *     T3 덧(지디): 켬 패널에 «Suggested tags» 보이는 잎 글 = 한 번(f3 4b973a13e 칩 이름표 + 줄 이름표 겹침 막음)
  *   [전제] 모드 FAMILY 맞음 · #sec-tpl-tags 보임(칸 닿음) · 추천 칩 ≥ 1.
  *   고정 대기 0(패널 멈춤 poll) · 화면 px 비교 0(레이아웃 px = offsetWidth). */
 const { test, expect } = require('@playwright/test');
@@ -84,9 +85,10 @@ test('T3 all-on — 추천 칩 덩이 = «Suggested tags» 줄 안 · Save 보�
       const labs = [...e.querySelectorAll('*')].filter((x) => !R.contains(x) && ![...x.children].length).map((x) => x.textContent.trim());
       if (labs.includes('Suggested tags')) { row = e; break; }
     }
-    return { recos: true, inRow: !!row, rowHasTags: !!row && row.contains(document.getElementById('sec-tpl-tags')),
+    const once = [...document.querySelectorAll('#panel-right *')].filter((x) => !x.children.length && x.getClientRects().length && x.textContent.trim() === 'Suggested tags').length;
+    return { recos: true, once, inRow: !!row, rowHasTags: !!row && row.contains(document.getElementById('sec-tpl-tags')),
       beforeSave: !!S && !!(R.compareDocumentPosition(S) & Node.DOCUMENT_POSITION_FOLLOWING) };
   });
   console.log(`[measure] T3 ${JSON.stringify(g)}`);
-  expect(g, '★켬 칩 덩이 = 제 «Suggested tags» 줄(Tags 칸 줄과 다름) · Save 앞').toEqual({ recos: true, inRow: true, rowHasTags: false, beforeSave: true });
+  expect(g, '★켬 칩 덩이 = 제 «Suggested tags» 줄(Tags 칸 줄과 다름) · Save 앞 · «Suggested tags» 보이는 글 한 번(겹침 0 · 지디 덧)').toEqual({ recos: true, once: 1, inRow: true, rowHasTags: false, beforeSave: true });
 });
