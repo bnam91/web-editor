@@ -70,7 +70,7 @@ const BTNS = (id) => `[...(document.getElementById('${id}')?.querySelectorAll('b
 const SPOTS = {
   block: [['Title color 견본', SW('cvb-title-color-pick')], ['Title color hex', HX('cvb-title-color-pick')], ['Description color 견본', SW('cvb-desc-color-pick')], ['Description color hex', HX('cvb-desc-color-pick')],
     ['Design 탭', `document.querySelector('#panel-right [data-rp-tab="design"]')`]],
-  icon: [['Icon color 견본', SW('cvb-icon-color-pick')], ['Icon color hex', HX('cvb-icon-color-pick')], ['Icon bg 견본', SW('cvb-iconbg-pick')], ['Icon bg hex', `document.getElementById('cvb-iconbg-hex') || ${HX('cvb-iconbg-pick')}`]],
+  icon: [['Icon color 견본', SW('cvb-icon-color-pick')], ['Icon color hex', `document.getElementById('cvb-icon-color-hex') || ${HX('cvb-icon-color-pick')}`], ['Icon bg 견본', SW('cvb-iconbg-pick')], ['Icon bg hex', `document.getElementById('cvb-iconbg-hex') || ${HX('cvb-iconbg-pick')}`]],
   card: [['cvbsel-fit', BTNS('cvbsel-fit')], ['cvbsel-scope', BTNS('cvbsel-scope')]],
 };
 async function cardBlock(page, scene) {
@@ -94,27 +94,68 @@ for (const [mode, on] of MODES) for (const scene of ['block', 'icon', 'card']) t
   const errs = await bootApp(page, { overlay: famOverlay(on) });
   await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
   expect(await page.evaluate(() => ({ ...window.dstdApply.FAMILY })), '[전제] 깃발').toEqual(Object.fromEntries(FAMS.map((f) => [f, on.includes(f)])));
-  await cardBlock(page, scene); await settle(page, scene + ' 패널');
-  const tabs = await page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right [data-rp-tab="${t}"]`)));
+  const fresh = async () => { await cardBlock(page, scene); await settle(page, scene + ' 패널');
+    return page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right [data-rp-tab="${t}"]`))); };
+  let tabs = await fresh();
   for (const [name, expr] of SPOTS[scene]) {
     for (let k = 0; k < 8; k++) {
+      tabs = await fresh();   /* 자리마다 장면 새로(Escape·누름이 카드·블럭 고름을 풀거나 패널을 다시 그림 · 대성 잼 ①) */
       let h = null;
       for (const tb of (tabs.length ? tabs : [null])) { if (tb) await tabTo(page, tb); h = await hitOf(page, expr, k); if (h) break; }
       if (!h) { if (k === 0) { if (on.length) expect.soft(h, `[전제] ${mode} ${scene} ${name} 보임`).not.toBeNull(); else console.log(`[${mode}] ${scene} ${name} 없음(끔 적기만)`); } break; }
       expect.soft(h.own, `★${mode} ${scene} ${name}[${h.k}] 가운데 맨 위 = 그 칸(이웃 안 덮음) · 잰 ${h.at}`).toBe(true);
-      await page.evaluate(() => { window.__hitT = null; window.__hitH = (e) => { if (window.__hitT === null) window.__hitT = e.target; }; document.addEventListener('click', window.__hitH, true); });
+      /* 받음 = 누르기 앞에 그 칸에 표 달고 click 손 안에서 바로 셈(누르면 패널이 다시 그려져 칸이 떨어짐 · 손 안 eval 0 · 대성 잼 ②) */
+      await page.evaluate(([expr, k]) => { document.querySelectorAll('[data-mk2-spot]').forEach((x) => x.removeAttribute('data-mk2-spot'));
+        const v = (0, eval)(expr); const e = Array.isArray(v) ? v[k] : v; e.setAttribute('data-mk2-spot', '1');
+        window.__hitGot = null; window.__hitH = (ev) => { if (window.__hitGot === null) { const t = ev.target; window.__hitGot = { own: !!(t && t.closest && t.closest('[data-mk2-spot]')), at: t ? `${t.tagName}#${t.id}` : null }; } };
+        document.addEventListener('click', window.__hitH, true); }, [expr, k]);
       await page.mouse.click(h.x, h.y);
-      const got = await page.evaluate(([expr, k]) => { document.removeEventListener('click', window.__hitH, true); const v = (0, eval)(expr); const e = Array.isArray(v) ? v[k] : v; const t = window.__hitT;
-        return { own: !!(e && t && (t === e || e.contains(t))), at: t ? `${t.tagName}#${t.id}` : null }; }, [expr, k]);
+      const got = await page.evaluate(() => { document.removeEventListener('click', window.__hitH, true); return window.__hitGot || { own: false, at: null }; });
       expect.soft(got.own, `★${mode} ${scene} ${name}[${h.k}] 좌표 클릭 = 그 칸이 받음 · 받은 ${got.at}`).toBe(true);
-      await page.keyboard.press('Escape'); await settle(page, name + ' 누른 뒤');
+      await page.keyboard.press('Escape');
       if (k + 1 >= h.n) break;
     }
   }
+  if (scene === 'card') tabs = await fresh();
   /* 고른 카드 장면 = Card fill 줄 하나(S169 와 같은 단언) */
   if (scene === 'card') { let fills = 0;
     for (const tb of (tabs.length ? tabs : [null])) { if (tb) await tabTo(page, tb);
       fills += await page.evaluate(() => [...document.querySelectorAll('#panel-right *')].filter((e) => e.getClientRects().length && [...e.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim() === 'Card fill')).length); }
     expect.soft(fills, `★${mode} card 보이는 «Card fill» 이름표 = 하나`).toBe(1); }
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── 덧 둘(지디 판 · 대성 잼 뒤) ──
+ * ① 장면 셋 마다 보이는 «색 줄» 이름표 목록(있는 탭 통틀어 · 줄 = .prop-color-hex 든 [data-rid] · 이름표 = .prop-label/.labtxt 글) = 같은 spec all-off 판(따로 창) 목록(f8)
+ * ② Title·Description·Icon color 값 한 번씩 바꿈(hex 칸 12AB34 + Enter) → 블럭 반영(블럭 outerHTML 에 12ab34 또는 rgb(18, 171, 52) · 탑-b) */
+const colorRows = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right [data-rid]')].filter((r) => r.getClientRects().length && r.querySelector('.prop-color-hex') && !r.parentElement.closest('[data-rid]'))
+  .map((r) => (r.querySelector('.prop-label, .labtxt')?.textContent || '').trim()));
+async function colorLabels(page) { const tabs = await page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right [data-rp-tab="${t}"]`)));
+  const out = []; for (const tb of (tabs.length ? tabs : [null])) { if (tb) await tabTo(page, tb); out.push(...await colorRows(page)); } return out.sort(); }
+async function sceneAt(page, on, scene) {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page, { overlay: famOverlay(on) });
+  await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+  const id = await cardBlock(page, scene); await settle(page, scene + ' 패널'); return { errs, id };
+}
+for (const [mode, on] of MODES) for (const scene of ['block', 'icon', 'card']) test(`31 색 줄 이름표 ${mode} ${scene} = all-off 잣대`, async ({ page, browser }) => {
+  let ref = null;
+  if (on.length) { const rp = await browser.newPage(); try { await sceneAt(rp, [], scene); ref = await colorLabels(rp); } finally { await rp.close(); } }
+  const { errs } = await sceneAt(page, on, scene);
+  const got = await colorLabels(page); if (!ref) ref = got;
+  expect.soft(got, `★${mode} ${scene} 보이는 색 줄 이름표 = all-off ${JSON.stringify(ref)}`).toEqual(ref);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+const EDIT = [['block', 'Title color', 'cvb-title-color-pick'], ['block', 'Description color', 'cvb-desc-color-pick'], ['icon', 'Icon color', 'cvb-icon-color-pick']];
+for (const [mode, on] of MODES) for (const [scene, name, pick] of EDIT) test(`31 ${name} 값 바꿈 ${mode} — 블럭 반영`, async ({ page }) => {
+  const { errs, id } = await sceneAt(page, on, scene);
+  const hx = pick === 'cvb-icon-color-pick' ? `document.getElementById('cvb-icon-color-hex') || ${HX(pick)}` : HX(pick);
+  let shown = false;
+  const tabs = await page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right [data-rp-tab="${t}"]`)));
+  for (const tb of (tabs.length ? tabs : [null])) { if (tb) await tabTo(page, tb); if (await page.evaluate((e) => { const h = (0, eval)(e); return !!h && h.getClientRects().length > 0; }, hx)) { shown = true; break; } }
+  expect(shown, `[전제] ${mode} ${name} hex 칸 보임`).toBe(true);
+  await page.evaluate((e) => { const h = (0, eval)(e); h.setAttribute('data-mk2-hx', '1'); }, hx);
+  const l = page.locator('#panel-right [data-mk2-hx="1"]'); await l.fill('12AB34'); await l.press('Enter');
+  await expect.poll(() => page.evaluate((i) => { const t = document.getElementById(i).outerHTML.toLowerCase(); return t.includes('12ab34') || t.includes('rgb(18, 171, 52)'); }, id), { timeout: 5000, message: `★${mode} ${name} 12AB34 → 블럭 반영` }).toBe(true);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
