@@ -6,14 +6,17 @@
  *   R5 저장→다시 열기 유지 · R6 PNG 내보내기 클론의 border-radius = 캔버스 · R7 배경 없으면 줄 자체가 없다
  * ★양성대조: prop-grid.js 를 8bb9ca390 판으로 되돌리면 R1~R4 빨강(슬라이더가 없다). */
 const { test, expect } = require('@playwright/test');
-const { bootApp, waitStableRect } = require('./_root-harness.js');
+const { bootApp, waitStableRect, ROOT } = require('./_root-harness.js');
+/* all-off 판 = js/dstd/apply.js FAMILY 를 시험 때만 다 false 로 덮어씀(overlay · 앱 파일 손 0) */
+const offOverlay = () => { const fs = require('fs'), path = require('path');
+  return new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m, (m) => m.replace(/: true/g, ': false'))]]); };
 const { showAny } = require('./_grid-comp.js');   // ② f2 켬: 그 칸이 보이는 탭을 DOM 탐침으로 가려 보이게(Component·Grid 절로 옮긴 칸 · 기대만 바꿈)
 
 const COND_MS = 15000;
 const BG = '#2f3d57';
-async function setup(page, { bg = BG, radius } = {}) {
+async function setup(page, { bg = BG, radius, off = false } = {}) {
   await page.setViewportSize({ width: 1500, height: 1000 });
-  await bootApp(page);
+  await bootApp(page, off ? { overlay: offOverlay() } : undefined);
   await page.evaluate(({ bg, radius }) => {
     const c = document.getElementById('canvas'); c.querySelectorAll('.section-block').forEach(s => s.remove());
     c.insertAdjacentHTML('beforeend', `<div class="section-block" id="gS" data-section="1" style="background:#ffffff"><div class="section-hitzone"></div><div class="section-inner">
@@ -43,7 +46,8 @@ const st = (page) => page.evaluate(() => ({
 }));
 
 test('R1 구분선 줄과 같은 꼴 · 빈 칸 = 슬라이더 끝 · 끝 ≥ 기본 알약 높이의 반', async ({ page }) => {
-  await setup(page);
+  await setup(page, { off: true });   /* 꼴 = all-off 판에서 그대로(기대 손 0) */
+  expect(await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart), '[전제] all-off 판').toBe(false);
   const shape = await page.evaluate(() => [...document.getElementById('grd-badge-radius').closest('.prop-row').children].map(e => e.tagName + '.' + e.className + (e.type ? ':' + e.type : '')));
   expect(shape).toEqual(['SPAN.prop-label', 'INPUT.prop-slider:range', 'INPUT.prop-number:number']);
   const sl = await page.evaluate(() => { const s = document.getElementById('grd-badge-radius-slider'); return { min: s.min, max: s.max, step: s.step }; });
@@ -51,6 +55,24 @@ test('R1 구분선 줄과 같은 꼴 · 빈 칸 = 슬라이더 끝 · 끝 ≥ �
   expect(await st(page)).toEqual({ slider: '40', number: '', radius: null, css: '999px' });
   const h = await page.evaluate(() => document.querySelector('#gG .grd-badge').offsetHeight);
   console.log(`[measure] default body pill height = ${h}px · half = ${h / 2}px`);
+  expect(Number(sl.max), '슬라이더 끝이 기본 알약 높이의 반보다 짧으면 끝에서도 완전 둥근 모양이 안 나온다').toBeGreaterThanOrEqual(h / 2);
+});
+
+/* R1 켬 짝(결과 R17H·GLFB4 본 뒤 · 켬 기대 갈음 · 근거 = 카탈로그 29 표준 줄 + 대성 산 화면 ③: 켬 다리 chart.js:75 가 슬라이더·숫자를 첫 칸 하나에
+ *   같이 꽂아 막대가 손잡이만 남음 · 고침 = 숫자를 둘째 칸) — 늘 돎(빈 통과 0): 슬라이더·숫자 둘 다 보이고 «다른 .slot» · 막대 ≥ 40 · 범위·빈 칸 값은 R1 과 같음 */
+test('R1 켬 짝 — 슬라이더·숫자 둘 다 보이고 다른 칸 · 빈 칸 = 슬라이더 끝 · 끝 ≥ 기본 알약 높이의 반', async ({ page }) => {
+  await setup(page);
+  expect(await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart), '[전제] 켬 판(FAMILY.chart)').toBe(true);
+  const g = await page.evaluate(() => { const s = document.getElementById('grd-badge-radius-slider'), n = document.getElementById('grd-badge-radius');
+    const vis = (e) => !!e && e.getClientRects().length > 0;
+    const ss = s?.closest('.slot'), ns = n?.closest('.slot');
+    return { slider: vis(s), number: vis(n), slots: !!ss && !!ns, sameSlot: !!ss && ss === ns, barOk: !!s && s.offsetWidth >= 40 }; });
+  /* 막대 폭 ≥ 40 = 대성 제안 값(고치기 전 12 · 고친 뒤 56 · 끔 75) · 판 f8 · offsetWidth = 레이아웃 px(Z3) */
+  expect(g, '★켬 슬라이더·숫자 둘 다 보이고 서로 다른 .slot · 막대 ≥ 40(대성 ③ · 막대 손잡이만)').toEqual({ slider: true, number: true, slots: true, sameSlot: false, barOk: true });
+  const sl = await page.evaluate(() => { const s = document.getElementById('grd-badge-radius-slider'); return { min: s.min, max: s.max, step: s.step }; });
+  expect(sl).toEqual({ min: '0', max: '40', step: '1' });
+  expect(await st(page)).toEqual({ slider: '40', number: '', radius: null, css: '999px' });
+  const h = await page.evaluate(() => document.querySelector('#gG .grd-badge').offsetHeight);
   expect(Number(sl.max), '슬라이더 끝이 기본 알약 높이의 반보다 짧으면 끝에서도 완전 둥근 모양이 안 나온다').toBeGreaterThanOrEqual(h / 2);
 });
 
