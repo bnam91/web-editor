@@ -93,7 +93,7 @@ const FOLD_BTN = /^소유 위반: part end-slot fold-for \S+ fold-title .+ 는 \
 const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
 /* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
  *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
- *   이 셋이 서면 그 줄만 걷음(블럭 가리지 않음 · 지디 판: 순서 줄은 탭 잣대가 맡음 · 명단 아님) · 안 서면 빨로 남김 · [measure] 에 탭 차례 찍음 */
+ *   이 셋이 서면 그 줄만 걷음(켬 판만 · 블럭 가리지 않음 · 지디 판: 순서 줄은 탭 잣대가 맡음 · 명단 아님) · 안 서면·끔 판 = 빨로 남김 · [measure] 에 탭 차례 찍음 */
 const TAB_ORDER_LINE = '순서 위반: special 뒤에 position';
 const tabSplit = (page) => page.evaluate(() => {
   /* 탭 = 앱이 가르는 식 글자째(js/dstd/apply.js:237 COMP_SEC · line-host.js:665 같음 · 지디 판 · 결과 본 뒤 바로잡음): 이 식에 맞으면 Component · 나머지 Design */
@@ -107,13 +107,14 @@ const tabSplit = (page) => page.evaluate(() => {
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
   const roster = await resolveRoster(page);
+  const allOn = await page.evaluate(() => { const v = Object.values(window.dstdApply?.FAMILY || {}); return v.length > 0 && v.every((x) => x === true); });
   const judged = []; const fails = [];
   for (const kind of roster.filter((k) => !UNMIGRATED.includes(k.cls))) {
     if (!kind.entryOk) { fails.push(`${kind.cls}: 입구 없음(${kind.entry})`); continue; }
     const r = await openKind(page, kind);
     if (r.err) { fails.push(`${kind.cls}: ${r.err}`); continue; }
     let bad = judgePanel(await readPanel(page), SPEC);
-    if (bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${kind.cls} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
+    if (allOn && bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${kind.cls} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
     judged.push(kind.cls); for (const b of bad) fails.push(`${kind.cls}: ${b}`);
   }
   for (const [name, open] of Object.entries(MANUAL)) {
@@ -121,13 +122,15 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     if (!open) { fails.push(`${name}: 수동 입구가 비었다 — MANUAL 에 채워라`); continue; }
     await page.evaluate(open); judged.push(name);
     let bad = judgePanel(await readPanel(page), SPEC);
-    if (bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${name} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
+    if (allOn && bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${name} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
     for (const b of bad) fails.push(`${name}: ${b}`);
   }
   expect(judged, '[전제] 파일럿 둘은 판정에 들어갔다').toEqual(expect.arrayContaining(['gap-block', 'bridge-block']));
-  const allOn = await page.evaluate(() => { const v = Object.values(window.dstdApply?.FAMILY || {}); return v.length > 0 && v.every((x) => x === true); });
   const blocks = allOn ? [...CATALOG_FORM_BLOCKS, ...CATALOG_FORM_BLOCKS_ON] : CATALOG_FORM_BLOCKS;
   console.log(`[measure] G1 켬 전부 ${allOn} · 걷음 명단 ${JSON.stringify(blocks)}`);
+  /* 끔 판 = 옛 단언 그대로(걷음 0 · 탭 잣대 0) · 앞 늘 명단이던 여덟 블럭 줄이 끔에서도 나는지 찍음(지디 판 · 나면 옛 바탕 흠 = 따로 가름) */
+  if (!allOn) { const EIGHT = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section', 'graph-block', 'grid-block', 'radial-block'];
+    console.log(`[measure] G1 끔 판 여덟 블럭 줄 ${JSON.stringify(fails.filter((f) => EIGHT.includes(f.split(': ')[0])))}`); }
   const form = fails.filter((f) => { const body = f.replace(/^[^:]+: /, '');
     return (blocks.includes(f.split(': ')[0]) && CATALOG_FORM.some((r) => r.test(body))) || (allOn && FOLD_BTN.test(body)); });
   console.log(`[measure] G1 카탈로그 절 꼴로 걷음 ${form.length}: ${JSON.stringify(form)}`);
