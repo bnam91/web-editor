@@ -7,7 +7,8 @@
  *      → 그 점을 page.mouse.click 으로 눌러도 카드 바탕색(dataset.cards) 그대로
  *   ② 패널 안 보이는 «Card fill» 이름표 = 하나
  *   끔 판: #cvbsel-size 가 있으면 ① 같은 단언 · 없으면 적기만 / ② 같은 단언
- * 기대: A(96ad566be) = 켬 둘 빨 · 끔 초 · B(f3 고침) = 셋 다 초 · FAMILY = overlay(앱 파일 손 0) */
+ * 덧(지디 판 t6773): 아래 «31 켬 누름 자리» = Title color·Description color·Icon color·Icon bg 견본·hex · cvbsel-fit · cvbsel-scope · Design 탭(S66·S68·S69·S170·S171)
+ * 기대: A(96ad566be) = 켬 판 빨 · 끔 초 · B(f3 고침 둘) = 다 초 · FAMILY = overlay(앱 파일 손 0) */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'); const path = require('path');
 const { bootApp, ROOT } = require('./_root-harness.js');
@@ -55,5 +56,65 @@ for (const [mode, on] of MODES) test(`S169 31 고른 카드 ${mode} — Title si
   for (const tb of (tabs.length ? tabs : [null])) { if (tb) await tabTo(page, tb);
     fills += await page.evaluate(() => [...document.querySelectorAll('#panel-right *')].filter((e) => e.getClientRects().length && [...e.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim() === 'Card fill')).length); }
   expect.soft(fills, `★${mode} 보이는 «Card fill» 이름표 = 하나`).toBe(1);
+  expect(errs, errs.join(' | ')).toEqual([]);
+});
+
+/* ── 같은 뿌리 넷 더 + 이웃 칸(지디 판 270101 t6773 · S66·S68·S69·S170·S171) ──
+ * 자리마다: 보이는 탭에서 가운데 점 맨 위 요소 = 그 칸 안(이웃 안 덮음) → 그 점 page.mouse.click → 잡힌 click 의 target = 그 칸 안(그 칸이 받음) → Escape
+ *   견본 = .prop-color-swatch(없으면 input) · hex = 같은 줄의 .prop-color-hex
+ * 장면: block = 단순 카드 블럭 패널(Title color·Description color 견본·hex · Design 탭) · icon = 아이콘 모드(Icon color·Icon bg 견본·hex) · card = 고른 카드(cvbsel-fit·cvbsel-scope 단추마다)
+ * 끔 판: 자리가 없으면 적기만(켬 판은 [전제] 빨) */
+const SW = (id) => `(() => { const i = document.getElementById('${id}'); return i ? (i.closest('.prop-color-swatch') || i) : null; })()`;
+const HX = (id) => `(() => { const i = document.getElementById('${id}'); const r = i && (i.closest('.prop-color-row') || i.closest('[data-rid]')); return r ? r.querySelector('.prop-color-hex') : null; })()`;
+const BTNS = (id) => `[...(document.getElementById('${id}')?.querySelectorAll('button') || [])]`;
+const SPOTS = {
+  block: [['Title color 견본', SW('cvb-title-color-pick')], ['Title color hex', HX('cvb-title-color-pick')], ['Description color 견본', SW('cvb-desc-color-pick')], ['Description color hex', HX('cvb-desc-color-pick')],
+    ['Design 탭', `document.querySelector('#panel-right [data-rp-tab="design"]')`]],
+  icon: [['Icon color 견본', SW('cvb-icon-color-pick')], ['Icon color hex', HX('cvb-icon-color-pick')], ['Icon bg 견본', SW('cvb-iconbg-pick')], ['Icon bg hex', `document.getElementById('cvb-iconbg-hex') || ${HX('cvb-iconbg-pick')}`]],
+  card: [['cvbsel-fit', BTNS('cvbsel-fit')], ['cvbsel-scope', BTNS('cvbsel-scope')]],
+};
+async function cardBlock(page, scene) {
+  return page.evaluate(async (scene) => {
+    document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove()); window.deselectAll?.();
+    const sec = await window.addSection(); window.selectSection(sec);
+    const before = new Set(document.querySelectorAll('#canvas .canvas-block')); await window.addCanvasBlock();
+    const b = [...document.querySelectorAll('#canvas .canvas-block')].find((x) => !before.has(x));
+    if (scene === 'icon') { b.dataset.iconMode = 'true'; window.renderCanvas?.(b); }
+    b.scrollIntoView({ block: 'center' }); window.deselectAll(); window.selectBlock?.(b.id);
+    if (scene === 'card') { window.cvbCardSelect(b, [0]); window.showSimpleCardProperties(b); } else window.openPanelForBlock?.(b);
+    return b.id;
+  }, scene);
+}
+/* 자리 k 번째 요소(목록 식이면 k · 한 요소 식이면 0) 의 가운데 맨 위 요소 */
+const hitOf = (page, expr, k) => page.evaluate(([expr, k]) => { const v = (0, eval)(expr); const e = Array.isArray(v) ? v[k] : (k ? null : v);
+  if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
+  return { n: Array.isArray(v) ? v.length : 1, x, y, at: t ? `${t.tagName}#${t.id}.${String(t.className).slice(0, 40)}` : null, own: !!(t && (t === e || e.contains(t))), k: (e.dataset.fit || e.dataset.scope || e.id || e.tagName) }; }, [expr, k]);
+for (const [mode, on] of MODES) for (const scene of ['block', 'icon', 'card']) test(`31 켬 누름 자리 ${mode} ${scene} — 그 칸이 받음 · 이웃 안 덮음`, async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const errs = await bootApp(page, { overlay: famOverlay(on) });
+  await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
+  expect(await page.evaluate(() => ({ ...window.dstdApply.FAMILY })), '[전제] 깃발').toEqual(Object.fromEntries(FAMS.map((f) => [f, on.includes(f)])));
+  await cardBlock(page, scene); await settle(page, scene + ' 패널');
+  const tabs = await page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right [data-rp-tab="${t}"]`)));
+  for (const [name, expr] of SPOTS[scene]) {
+    for (let k = 0; k < 8; k++) {
+      let h = null;
+      for (const tb of (tabs.length ? tabs : [null])) { if (tb) await tabTo(page, tb); h = await hitOf(page, expr, k); if (h) break; }
+      if (!h) { if (k === 0) { if (on.length) expect.soft(h, `[전제] ${mode} ${scene} ${name} 보임`).not.toBeNull(); else console.log(`[${mode}] ${scene} ${name} 없음(끔 적기만)`); } break; }
+      expect.soft(h.own, `★${mode} ${scene} ${name}[${h.k}] 가운데 맨 위 = 그 칸(이웃 안 덮음) · 잰 ${h.at}`).toBe(true);
+      await page.evaluate(() => { window.__hitT = null; window.__hitH = (e) => { if (window.__hitT === null) window.__hitT = e.target; }; document.addEventListener('click', window.__hitH, true); });
+      await page.mouse.click(h.x, h.y);
+      const got = await page.evaluate(([expr, k]) => { document.removeEventListener('click', window.__hitH, true); const v = (0, eval)(expr); const e = Array.isArray(v) ? v[k] : v; const t = window.__hitT;
+        return { own: !!(e && t && (t === e || e.contains(t))), at: t ? `${t.tagName}#${t.id}` : null }; }, [expr, k]);
+      expect.soft(got.own, `★${mode} ${scene} ${name}[${h.k}] 좌표 클릭 = 그 칸이 받음 · 받은 ${got.at}`).toBe(true);
+      await page.keyboard.press('Escape'); await settle(page, name + ' 누른 뒤');
+      if (k + 1 >= h.n) break;
+    }
+  }
+  /* 고른 카드 장면 = Card fill 줄 하나(S169 와 같은 단언) */
+  if (scene === 'card') { let fills = 0;
+    for (const tb of (tabs.length ? tabs : [null])) { if (tb) await tabTo(page, tb);
+      fills += await page.evaluate(() => [...document.querySelectorAll('#panel-right *')].filter((e) => e.getClientRects().length && [...e.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim() === 'Card fill')).length); }
+    expect.soft(fills, `★${mode} card 보이는 «Card fill» 이름표 = 하나`).toBe(1); }
   expect(errs, errs.join(' | ')).toEqual([]);
 });
