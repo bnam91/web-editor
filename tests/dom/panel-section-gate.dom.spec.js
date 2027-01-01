@@ -77,6 +77,11 @@ test('G0 [전제] 명단이 낡지 않았다 — UNMIGRATED 의 이름은 전부
  *   남 블럭 줄은 같은 꼴이어도 그대로 빨(그 리드 봄 오면 명단에 덧) */
 const CATALOG_FORM_BLOCKS = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section',
   /* 덧(지디 판 · f8 리드 가름 = @main section-layout pad-x·dimensions-w·exclude-padding·grd-cellall-padding 줄 + 다리 열쇠 · ⑴⑵ 꼴) */ 'graph-block', 'grid-block', 'radial-block'];
+/* ★켬 판(FAMILY 다 true)에서만 걷는 명단(지디 판 · OWNERSHIP_EXEMPT 에 id 넣지 않음 = 끔 판정은 그대로):
+ *   page(75 · 대성 가름: page-padx/pady = layout@main indiv-pad · page-padx-asset only 75 · 다리 misc.js:28) ·
+ *   divider-block(33 · f3 가름 g1-42-leads 4cb5cba9: indiv-pad 가 section-layout@main · 다리 shape.js:77) ·
+ *   laurel-block(44 · f3 가름: lrl-all-height-num layout@main only 44 · 다리 shape.js:87) */
+const CATALOG_FORM_BLOCKS_ON = ['page', 'divider-block', 'laurel-block'];
 const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
 /* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
  *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
@@ -112,7 +117,10 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     for (const b of bad) fails.push(`${name}: ${b}`);
   }
   expect(judged, '[전제] 파일럿 둘은 판정에 들어갔다').toEqual(expect.arrayContaining(['gap-block', 'bridge-block']));
-  const form = fails.filter((f) => CATALOG_FORM_BLOCKS.includes(f.split(': ')[0]) && CATALOG_FORM.some((r) => r.test(f.replace(/^[^:]+: /, ''))));
+  const allOn = await page.evaluate(() => { const v = Object.values(window.dstdApply?.FAMILY || {}); return v.length > 0 && v.every((x) => x === true); });
+  const blocks = allOn ? [...CATALOG_FORM_BLOCKS, ...CATALOG_FORM_BLOCKS_ON] : CATALOG_FORM_BLOCKS;
+  console.log(`[measure] G1 켬 전부 ${allOn} · 걷음 명단 ${JSON.stringify(blocks)}`);
+  const form = fails.filter((f) => blocks.includes(f.split(': ')[0]) && CATALOG_FORM.some((r) => r.test(f.replace(/^[^:]+: /, ''))));
   console.log(`[measure] G1 카탈로그 절 꼴로 걷음 ${form.length}: ${JSON.stringify(form)}`);
   expect(fails.filter((f) => !form.includes(f))).toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
