@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const { bootApp, ROOT } = require('./_root-harness.js');
 const { STATES } = require('./_c7-scene.js');
 
-const REP = { text: '01', asset: '14', shape: '22', frame: '28', chart: '29', card: '31', sticker: '59', next: '56' };
+const REP = [['text', '01'], ['asset', '14'], ['shape', '22'], ['frame', '28'], ['frame', '68'], ['chart', '29'], ['card', '31'], ['sticker', '59'], ['next', '56']];   // 68 줌 = frame 묶음 · 회전 줄 있음(지디 판 덧)
 /* 다 끈 판에 Position 회전 줄이 없는 대표(탑 짝 S24B · 29·31 [전제] null) = 그 묶음은 Templates 만 맞댐 · 회전 [measure] «없음»(지디 판) */
 const ROT_ABSENT_OK = ['chart', 'card'];
 const famOverlay = (val) => new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8')
@@ -50,7 +50,7 @@ async function panelBytes(page, val, fam, [nn, add, cls], board) {
 }
 const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= a.length && a.length === b.length ? null : { at: i, off: a.slice(Math.max(0, i - 40), i + 80), other: b.slice(Math.max(0, i - 40), i + 80) }; };
 
-for (const [fam, nn] of Object.entries(REP)) test(`STD6 ${fam}(${nn}) — 제 묶음만 끈 판 패널 = 다 끈 판 바이트 같음`, async ({ browser }) => {
+for (const [fam, nn] of REP) test(`STD6 ${fam}(${nn}) — 제 묶음만 끈 판 패널 = 다 끈 판 바이트 같음`, async ({ browser }) => {
   const st = STATES.find((s) => s[0] === nn);
   expect(st, `[전제] _c7-scene STATES 에 ${nn}`).toBeTruthy();
   const run = async (val, board) => { const p = await browser.newPage(); try { return await panelBytes(p, val, fam, st, board); } finally { await p.close(); } };
