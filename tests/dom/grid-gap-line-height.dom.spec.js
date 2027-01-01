@@ -3,7 +3,8 @@
  * 앱 통째(bootApp) · 줄 고르기·입력은 진짜 마우스·키. */
 const { test, expect } = require('@playwright/test');
 const { bootApp, ROOT } = require('./_root-harness.js');
-const { rpTabFor } = require('./_comp-tab.js');   // 0.9.14 ② 탭 이사(e02ef0d47) — 줄 꾸미기·중첩 칸 = Component Content · 칸 보이기·잼 전에 그 탭
+const { rpTabFor } = require('./_comp-tab.js');
+const { showAny } = require('./_grid-comp.js');   // 켬 찾개 — 칸 id 로 바로 그 칸이 보이는 탭   // 0.9.14 ② 탭 이사(e02ef0d47) — 줄 꾸미기·중첩 칸 = Component Content · 칸 보이기·잼 전에 그 탭
 
 async function setup(page, lines) {
   await page.setViewportSize({ width: 1500, height: 1000 });
@@ -23,6 +24,8 @@ async function selectGap(page) {
   const [x, y] = await page.evaluate(() => { const r = document.querySelector('#gG .grd-gap').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await page.mouse.click(x, y); await page.waitForTimeout(200);
   await page.mouse.click(x, y); await page.waitForTimeout(300);
+  /* 켬(FAMILY.chart): 다리 chart.js:98 이 줄 절 접기 머리를 걷고 줄 칸은 표준 줄로 → 칸 id(grd-line-gap-h) 로 바로 · 접기 머리 찾기는 끔에만(결과 R17H 92cf79f1 본 뒤 고침 · 찾는 자리만) */
+  if (await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart)) { await showAny(page, '#grd-line-gap-h'); return; }
   await rpTabFor(page, '#grd-line-toggle', 'component');
 }
 async function typeHeight(page, v) {
