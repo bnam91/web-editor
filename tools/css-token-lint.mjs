@@ -843,7 +843,9 @@ export function deriveBase(gitFn) {
    *   ⛔태그 목록을 못 읽으면(가짜 git·rc≠0) 이 갈래는 건너뛴다 — 위 두 길의 판정을 뒤집지 않는다. */
   const all = g('tag', '--list', TAG_GLOB, '--sort=-v:refname');
   const newest = all.status === 0 ? (all.stdout.trim().split('\n')[0] || '') : '';
-  if (newest && newest !== viaDescribe) {
+  /* 고른 판의 핫픽스 꼬리(vX-hf.N)는 «더 새 릴리스»가 아니다(:791 versionsort.suffix=-hf 와 같은 뜻) — 넘겨받은 git 에
+   *   그 설정이 없으면(유닛의 G) 꼬리가 맨 위로 올라와, main 밖 핫픽스 태그 하나로 멀쩡한 clone 이 멈췄다. 글로 가른다. */
+  if (newest && newest !== viaDescribe && !newest.startsWith(`${viaDescribe}-hf`)) {
     const sha = g('rev-parse', '--short=12', `${viaDescribe}^{commit}`);
     return { ok: false, reason: `기준판이 낡았다 — 고른 것=${viaDescribe} ${sha.status === 0 ? sha.stdout.trim() : '(sha 못 읽음)'} (${mainRef} 기준) 인데 `
       + `마지막 릴리스 태그는 ${newest} 다 ⇒ ${mainRef} 가 옛 판에 멈춰 있다(git fetch 로 main 줄기를 당기거나 --base 로 손수 줘라)` };
