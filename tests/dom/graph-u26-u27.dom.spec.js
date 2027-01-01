@@ -92,7 +92,7 @@ async function stdLabelCheck(page, where) {
     auto.push(...await page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-std .prop-label--auto')].map((e) => e.textContent.trim())));
     cells.push(...await page.evaluate((v) => [...document.querySelectorAll('#panel-right .prop-std .lb, #panel-right .prop-std .toplab')].filter((e) => e.offsetWidth > 0).map((e) => {
       const s = e.closest('.prop-section[data-sec]');
-      return { tab: v, sec: s ? (s.dataset.secState || s.dataset.sec) : '?', form: e.matches('.toplab:not([style*="span 2"])') ? 'top' : 'short', t: e.textContent.trim(), w: e.offsetWidth, sw: e.scrollWidth, cw: e.clientWidth };
+      return { tab: v, sec: s ? (s.dataset.secState || s.dataset.sec) : '?', form: e.matches('.toplab.labonly') ? 'labonly' : e.matches('.toplab[style*="1 / 7"]') ? 'top' : 'short',   /* 지디 판(f8 가름 · 짝 보고 고침 U26T3 Padding 40 ↔ 183): 전폭 = .toplab[style*="1 / 7"] 만 · labonly(칸 없는 줄묶음 머리 asm.js:379) = 묶음 밖 · 안 잘림만 · span 1·2 = 짧은 꼴 */ t: e.textContent.trim(), w: e.offsetWidth, sw: e.scrollWidth, cw: e.clientWidth };
     }), v));
   }
   expect(cells.length, `[전제] 켬 ${where} 패널에 표준 라벨 칸이 있다`).toBeGreaterThan(0);
