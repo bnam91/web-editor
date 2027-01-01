@@ -236,7 +236,20 @@ for (const [n, open, keep] of T8) {
     const r = await read(page, null);
     if (keep) {
       expect(r.pos, `[전제] ${n} Position 절`).toBe(true);
-      expect.soft({ rows: r.rows, inner: r.inner, tg: r.tg }, `★${n} T8 줄 하나 · inner 0 · 토글 있음`).toEqual({ rows: 1, inner: 0, tg: true });
+      /* ★0.9.17 19행 T8-POSHEAD-TOGGLE-TEST-01(f3) — 켬이면 «자식» 토글이 정렬 줄 끝 → Position 머리로 감(777a77a49 _panel-frame _posHeadAlignTarget · 9f34c463a chart.js POS_ALIGN 상자째)
+         → read() 의 줄 안 tg 만으론 못 찾음. 토글 = 줄 또는 머리 · 숫자 기대(줄 1 · inner 0 · 토글 있음) 그대로 · 공용 read() 손 0(T2 등 «줄 끝 토글» 단언 그대로). */
+      const TGV = `${POS} > .prop-sec-head [data-align-target-v="child"], ${POS} [data-float-align-row] [data-align-target-v="child"]`;
+      const vis = (page) => page.evaluate(([POS, TGV]) => { const v = (e) => !!e && !!e.getClientRects().length, P = document.querySelector(POS), b = document.querySelector(TGV);
+        return { tg: v(b), where: b ? (b.closest('.prop-sec-head') ? 'head' : 'row') : '', pressed: b?.getAttribute('aria-pressed') ?? null,
+          child: P ? [...P.querySelectorAll('[data-float-align-row="child"]')].filter(v).length : 0 }; }, [POS, TGV]);
+      const h0 = await vis(page);
+      console.log(`T8 ${n} tg=${h0.where || 0} pressed=${h0.pressed} child=${h0.child}`);
+      expect.soft({ rows: r.rows, inner: r.inner, tg: r.tg || h0.tg }, `★${n} T8 줄 하나 · inner 0 · 토글 있음(줄 또는 Position 머리)`).toEqual({ rows: 1, inner: 0, tg: true });
+      /* 죽은 단추 초 막기 — 진짜 마우스로 그 토글을 누르면 보이는 줄이 «자식» 줄로 바뀜 · 단추 눌림 true */
+      expect.soft(h0.child, `[전제] ${n} T8 누르기 전 자식 줄 0(처음 = 나)`).toBe(0);
+      expect(await mclick(page, TGV), `[전제] ${n} T8 토글 진짜 누름`).toBe(true); await raf(page);
+      const h1 = await vis(page);
+      expect.soft({ child: h1.child, pressed: h1.pressed }, `★${n} T8 토글 누름 → 자식 줄 1 · 눌림 true(죽은 단추 0)`).toEqual({ child: 1, pressed: 'true' });
     } else {
       console.log(`T8 ${n} rows=${r.rows} inner=${r.inner} tg=${r.tg}`);
       expect.soft(r.tg, `★${n} T8 토글 0`).toBe(false);
