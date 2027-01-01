@@ -246,7 +246,7 @@ for (const [n, open, keep] of T8) {
       console.log(`T8 ${n} tg=${h0.where || 0} pressed=${h0.pressed} child=${h0.child}`);
       expect.soft({ rows: r.rows, inner: r.inner, tg: r.tg || h0.tg }, `★${n} T8 줄 하나 · inner 0 · 토글 있음(줄 또는 Position 머리)`).toEqual({ rows: 1, inner: 0, tg: true });
       /* 죽은 단추 초 막기 — 진짜 마우스로 그 토글을 누르면 보이는 줄이 «자식» 줄로 바뀜 · 단추 눌림 true */
-      expect.soft(h0.child, `[전제] ${n} T8 누르기 전 자식 줄 0(처음 = 나)`).toBe(0);
+      expect(h0.child, `[전제] ${n} T8 누르기 전 자식 줄 0(처음 = 나)`).toBe(0);
       expect(await mclick(page, TGV), `[전제] ${n} T8 토글 진짜 누름`).toBe(true); await raf(page);
       const h1 = await vis(page);
       expect.soft({ child: h1.child, pressed: h1.pressed }, `★${n} T8 토글 누름 → 자식 줄 1 · 눌림 true(죽은 단추 0)`).toEqual({ child: 1, pressed: 'true' });
