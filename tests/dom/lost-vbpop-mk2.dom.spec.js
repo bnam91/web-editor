@@ -1,10 +1,13 @@
 /* lost-vbpop-mk2 — 켬 잃음 ④ «69 Stroke 설정 팝 자리» 재는 시험(미카사2 · 지디 청 270101 · 판 f8)
  * 바탕 00836f5d8 · 잃음 잼 = 대성(lost7-off-on-00836f5d8.png d6ca8e49 · 끔 = ⫶ 누르면 «Stroke settings» 팝이 Stroke 줄 밑에 뜸 · 켬 = 기준 부모 0×0 로 자리 잃음)
+ *   죔(대성 vbpop-off-f4-width 96caf773 · 지디·f8 판): 켬 ae19506ee = 자리는 옴 · 폭 22(끔 183) = 칸 찌그러져 못 씀 · 자동 클릭은 패널을 굴려 «먹음» = 거짓 초
  * 판 셋 = all-on · only-asset(69·69m 묶음) · all-off(잣대 = 끔 앱 · A·B 둘 다 초록이어야 함)
  * 블럭 69 · 69m 마다: 두 탭 중 #vb-stroke-more 가 보이는 탭에서 진짜 클릭 →
- *   ① #vb-stroke-pop 크기 > 0 · 뷰포트 안 · 패널(#panel-right)과 겹침 ② 팝 안 끝모양 «square» 단추 가운데 맨 위 요소 = 그 단추(가려지지 않음)
- *   ③ 그 단추 진짜 클릭(5 s) → 블럭 svg 첫 도형 계산값 stroke-linecap = square(vector-multicolor-stroke strokeCs 와 같은 잣대)(값 먹음)
- * 기대: A(00836f5d8) = 켬 둘 빨 · 끔 초 · B(f4 고침) = 셋 다 초 · FAMILY = overlay(앱 파일 손 0) */
+ *   ⓐ #vb-stroke-pop 폭 = 같은 spec all-off 판에서 그 블럭으로 잰 폭(숫자 안 박음 · 잣대 창 따로) · 칸 수도 같음 · 높이 > 0 · 뷰포트 안 · 패널과 겹침
+ *   ⓑ 팝 안 칸(button·select·input) 각각 scrollWidth ≤ clientWidth · 팝 상자 안 · 가운데 elementFromPoint = 그 칸
+ *   ⓒ 팝 안 글 든 요소(제목 «Stroke settings» 포함) 다 scrollWidth ≤ clientWidth(안 잘림)
+ *   ⓓ «square» 가운데를 page.mouse.click 좌표로 누름 → 패널 굴림 0 · 블럭 svg 첫 도형 계산값 stroke-linecap = square
+ * 기대: A(00836f5d8) = 켬 둘 빨 · 끔 초 · f4 ae19506ee = 켬 빨(폭) · f4 덧 커밋 = 다 초 · FAMILY = overlay(앱 파일 손 0) */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs'); const path = require('path');
 const { bootApp, ROOT } = require('./_root-harness.js');
@@ -18,12 +21,14 @@ async function settle(page, msg) { await expect.poll(async () => { const a = awa
 async function tabTo(page, tab) { await page.evaluate((tb) => { const b = document.querySelector(`#panel-right [data-rp-tab="${tb}"]`); if (b && !b.disabled && b.getAttribute('aria-selected') !== 'true') b.click(); }, tab); await settle(page, tab + ' 탭'); }
 const vis = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }, sel);
 const SQ = '#vb-stroke-pop [data-field="stroke-cap"] [data-value="square"]';
+const panelScroll = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right, #panel-right .panel-body')].map((e) => e.scrollLeft + ',' + e.scrollTop).join('|'));
 
-for (const [mode, on] of MODES) for (const n of ['69', '69m']) test(`Stroke 설정 팝 ${mode} ${n} — 제자리에 뜨고 눌림`, async ({ page }) => {
+/* 판 on 으로 띄워 블럭 n 의 팝을 열고 잼 */
+async function popScene(page, on, n, mode) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page, { overlay: famOverlay(on) });
   await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
-  expect(await page.evaluate(() => ({ ...window.dstdApply.FAMILY })), '[전제] 깃발').toEqual(Object.fromEntries(FAMS.map((f) => [f, on.includes(f)])));
+  expect(await page.evaluate(() => ({ ...window.dstdApply.FAMILY })), `[전제] ${mode} 깃발`).toEqual(Object.fromEntries(FAMS.map((f) => [f, on.includes(f)])));
   await U.openBlock(page, n);
   let tab = null;
   for (const tb of ['design', 'component']) { await tabTo(page, tb); if (await vis(page, '#panel-right #vb-stroke-more')) { tab = tb; break; } }
@@ -33,19 +38,41 @@ for (const [mode, on] of MODES) for (const n of ['69', '69m']) test(`Stroke 설�
   const g = await page.evaluate((sq) => {
     const p = document.getElementById('vb-stroke-pop'), pr = document.getElementById('panel-right').getBoundingClientRect();
     if (!p) return { there: false };
-    const r = p.getBoundingClientRect(), b = document.querySelector(sq), br = b ? b.getBoundingClientRect() : null;
-    const top = br ? document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2) : null;
+    const r = p.getBoundingClientRect(), shown = (e) => e.getClientRects().length > 0 && !e.closest('[hidden]');
+    const ctl = [...p.querySelectorAll('button, select, input')].filter(shown).map((e) => { const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return { k: (e.dataset.value || e.id || e.tagName) + '', fit: e.scrollWidth <= e.clientWidth, inPop: b.width > 0 && b.left >= r.left - 0.5 && b.right <= r.right + 0.5 && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5, onTop: !!(t && (t === e || e.contains(t))) }; });
+    const own = (e) => [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim();
+    const txt = [...p.querySelectorAll('*')].filter((e) => shown(e) && own(e)).map((e) => ({ t: own(e), fit: e.scrollWidth <= e.clientWidth }));
+    const b = document.querySelector(sq), br = b ? b.getBoundingClientRect() : null;
     return { there: true, w: Math.round(r.width), h: Math.round(r.height),
       inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
       onPanel: r.right > pr.left && r.left < pr.right && r.bottom > pr.top && r.top < pr.bottom,
-      sqOnTop: !!(b && top && (top === b || b.contains(top))) };
+      nCtl: ctl.length, squeezed: ctl.filter((x) => !x.fit).map((x) => x.k), bad: ctl.filter((x) => !x.inPop || !x.onTop).map((x) => x.k),
+      title: txt[0] ? txt[0].t : null, clipped: txt.filter((x) => !x.fit).map((x) => x.t), sq: br ? [br.left + br.width / 2, br.top + br.height / 2] : null };
   }, SQ);
   expect(g.there, `[전제] ${mode} ${n} 팝(#vb-stroke-pop) 있음`).toBe(true);
-  expect.soft([g.w > 0, g.h > 0], `★${mode} ${n} 팝 크기 > 0 · 잰 ${g.w}×${g.h}`).toEqual([true, true]);
-  expect.soft(g.inView, `★${mode} ${n} 팝 뷰포트 안`).toBe(true);
-  expect.soft(g.onPanel, `★${mode} ${n} 팝이 패널과 겹침(제자리)`).toBe(true);
-  expect(g.sqOnTop, `★${mode} ${n} 팝 안 «square» 단추가 맨 위(보이고 누를 수 있음)`).toBe(true);
-  await page.locator(SQ).click({ timeout: 5000 });
-  await expect.poll(() => page.evaluate(() => { const e = window.__u4T.querySelector('.vb-inner svg :is(path, line, polyline, polygon, rect, circle, ellipse)'); return e ? getComputedStyle(e).strokeLinecap : null; }), { timeout: 5000, message: `★${mode} ${n} square 눌러 값 먹음` }).toBe('square');
+  return { errs, g };
+}
+
+for (const [mode, on] of MODES) for (const n of ['69', '69m']) test(`Stroke 설정 팝 ${mode} ${n} — 끔과 같은 폭 · 칸 다 닿음 · 제목 안 잘림 · 좌표로 눌림`, async ({ page, browser }) => {
+  /* 잣대 = 같은 spec all-off 판(따로 창) */
+  let ref;
+  if (on.length) { const rp = await browser.newPage(); try { ref = (await popScene(rp, [], n, 'all-off(잣대)')).g; } finally { await rp.close(); } }
+  const { errs, g } = await popScene(page, on, n, mode);
+  if (!ref) ref = g;
+  expect(ref.w > 0 && ref.nCtl > 0, `[전제] 잣대 all-off ${n} 폭 ${ref.w} · 칸 ${ref.nCtl}`).toBe(true);
+  expect.soft(g.w, `★ⓐ ${mode} ${n} 팝 폭 = all-off ${ref.w} · 잰 ${g.w}×${g.h}`).toBe(ref.w);
+  expect.soft(g.nCtl, `ⓐ ${mode} ${n} 팝 안 칸 수 = all-off ${ref.nCtl}`).toBe(ref.nCtl);
+  expect.soft(g.h > 0, `ⓐ ${mode} ${n} 팝 높이 > 0`).toBe(true);
+  expect.soft(g.inView, `ⓐ ${mode} ${n} 팝 뷰포트 안`).toBe(true);
+  expect.soft(g.onPanel, `ⓐ ${mode} ${n} 팝이 패널과 겹침(제자리)`).toBe(true);
+  expect.soft(g.squeezed, `★ⓑ ${mode} ${n} 칸 ${g.nCtl} 다 scrollWidth ≤ clientWidth · 찌그러짐`).toEqual([]);
+  expect.soft(g.bad, `★ⓑ ${mode} ${n} 칸 다 팝 안 · 가운데 맨 위 = 그 칸 · 못 닿음`).toEqual([]);
+  expect.soft(g.clipped, `★ⓒ ${mode} ${n} 제목(«${g.title}»)·글 안 잘림 · 잘림`).toEqual([]);
+  expect(g.sq, `[전제] ${mode} ${n} square 단추`).not.toBeNull();
+  const s0 = await panelScroll(page);
+  await page.mouse.click(g.sq[0], g.sq[1]);
+  expect(await panelScroll(page), `ⓓ ${mode} ${n} 누르는 동안 패널 굴림 0`).toBe(s0);
+  await expect.poll(() => page.evaluate(() => { const e = window.__u4T.querySelector('.vb-inner svg :is(path, line, polyline, polygon, rect, circle, ellipse)'); return e ? getComputedStyle(e).strokeLinecap : null; }), { timeout: 5000, message: `★ⓓ ${mode} ${n} square 좌표로 눌러 값 먹음` }).toBe('square');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
