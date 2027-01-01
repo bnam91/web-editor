@@ -128,12 +128,15 @@ const tabSplit = (page) => page.evaluate(async () => {
   const compEls = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter((e) => e.matches(COMP_SEC));
   const docId = compEls.map((e) => e.dataset.stdDoc).find((d) => d && /component-/.test(d));
   const rows = docId && S[docId]?.rows;
-  let ci, docRank = null;
+  let ci = null, docRank = null, noRank = [];
   if (rows) { docRank = compEls.map((e) => { const r = [...e.querySelectorAll('[data-rid]')].map((x) => rows.findIndex((w) => w.rid === x.dataset.rid)).filter((i) => i >= 0); return r.length ? Math.min(...r) : -1; });
-    ci = docRank.filter((i) => i >= 0); }
-  else ci = ['kind', 'content', 'special'].map((k) => comp.indexOf(k)).filter((i) => i >= 0);
+    noRank = compEls.filter((e, i) => docRank[i] < 0).map((e) => e.dataset.secState || e.dataset.sec);
+    /* [전제] 문서 자리 잡힌 절 ≥ 2 일 때만 문서 잣대(다 -1 = 빈 배열 = 헛초 막기 · 지디 판) · 아니면 옛 잣대로 떨어뜨림 */
+    if (docRank.filter((i) => i >= 0).length >= 2) ci = docRank.filter((i) => i >= 0); }
+  const byDoc = !!ci;
+  if (!ci) ci = ['kind', 'content', 'special'].map((k) => comp.indexOf(k)).filter((i) => i >= 0);
   const ok = !!tabOf('position') && !!tabOf('special') && tabOf('position') !== tabOf('special') && design[0] === 'position' && ci.every((v, i) => i === 0 || ci[i - 1] < v);
-  return { ok, designFirst: design[0] ?? null, design, comp, docId: docId || null, docRank }; });
+  return { ok, designFirst: design[0] ?? null, design, comp, docId: docId || null, docRank, byDoc, noRank }; });
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
   const roster = await resolveRoster(page);
@@ -216,7 +219,13 @@ test('G2b ★순서 예외 — 섹션 패널 = Layout 묶음 안 Alignment(layou
   /* 양성대조(지디 판 · 결과 CG2A/B 본 뒤 · 가짜 조각 안 거둠): 끔 판 = 옛 «전역 순서로 재면 순서 위반» 그대로 ·
    *   켬 판 = 그 전제 낡음(켬 섹션 절 차례는 전역으로도 위반 0) → G2 꼴 «뒤집은 SECTION_ORDER 로 재면 순서 위반» */
   if (!allOn2b) expect(judgePanel(panel, SPEC, SPEC.SECTION_ORDER).join(' | '), '★양성대조 — 전역 순서로 재면 순서 위반').toContain('순서 위반');
-  else expect(judgePanel(panel, SPEC, [...SPEC.SECTION_ORDER].reverse()).join(' | '), '★양성대조(켬) — 뒤집은 순서로 재면 순서 위반').toContain('순서 위반');
+  else {
+    /* [전제] 헛전제 막기(지디 판 · 가짜 조각 indexOf -1 참 흠 본 뒤): 순서 판정에 드는 절 중 SECTION_ORDER 에 자리 있는 것 ≥ 2(indexOf ≥ 0) */
+    const ranked = panel.secs.filter((x) => x.sec && x.sec !== '__group' && x.sec !== 'kind' && SPEC.SECTION_ORDER.indexOf(x.sec) >= 0).map((x) => x.sec);
+    console.log(`[measure] G2b 켬 양성 자리 있는 절 ${ranked.join('>')}`);
+    expect(new Set(ranked).size, `[전제] 켬 양성 — SECTION_ORDER 자리 있는 절 ≥ 2 · ${ranked.join('>')}`).toBeGreaterThanOrEqual(2);
+    expect(judgePanel(panel, SPEC, [...SPEC.SECTION_ORDER].reverse()).join(' | '), '★양성대조(켬) — 뒤집은 순서로 재면 순서 위반').toContain('순서 위반');
+  }
   const r = await openKind(page, { cls: 'bridge-block', entry: 'addBridgeBlock' });
   expect(r.err, '[전제] 브릿지').toBeUndefined();
   expect((await readPanel(page)).order, '★다른 패널엔 예외 표식 없음').toBe('');
