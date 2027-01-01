@@ -39,7 +39,7 @@ export function positionSectionHTML({ prefix, posEl, xy = true, rot = null, live
   if (!rot) return place;
 
   return `${place}
-      <span class="prop-field-label">Rotation</span>${rotRowHTML(rot)}`;
+      <span class="prop-field-label">Rotation</span>${rotRowHTML({ block: posEl, ...rot })}`;   // 0.9.17 24행 — 회전 글 영어 = 그 블럭 제 묶음(stdEnFor) · rot.block 넘기면 그것
 }
 
 /** S0-5 — floatPositionRowHTML 흐름 갈래와 같은 flowAlign 뜻({ why } 막힘 · { key, id } 산 눌림 · 그 밖 = 기본 산) 그대로 · 6 꼴만 덧 */
