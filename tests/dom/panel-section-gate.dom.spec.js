@@ -93,21 +93,45 @@ const FOLD_BTN = /^소유 위반: part end-slot fold-for \S+ fold-title .+ 는 \
 /* 걷는 잣대 한 곳(G1·G2b 같이 부름 · 지디 판 «베끼지 말 것») — name = 판정 줄 앞머리(블럭·수동 입구 이름) · body = 그 뒤 글 */
 const allOnOf = (page) => page.evaluate(() => { const v = Object.values(window.dstdApply?.FAMILY || {}); return v.length > 0 && v.every((x) => x === true); });
 const formBlocks = (allOn) => (allOn ? [...CATALOG_FORM_BLOCKS, ...CATALOG_FORM_BLOCKS_ON] : CATALOG_FORM_BLOCKS);
-const waived = (name, body, allOn) => (formBlocks(allOn).includes(name) && CATALOG_FORM.some((r) => r.test(body))) || (allOn && FOLD_BTN.test(body));
+/* 켬 page 만(대성 r773 가름 · 지디 판): 켬이 special «Layout Guide» 절을 카탈로그 key layoutguide 로 이름 바꿈(_section-spec 에 그 key 없음) →
+ *   ⓐ layoutguide 절을 special:Layout Guide 자리로 봄(차례·제목 그대로 잼) ⓑ 그러면 data-own «special:Layout Guide» = 그 절(소유 그대로 잼 · 다른 절로 새면 빨) */
+const pageView = (panel, name, allOn) => (allOn && name === 'page'
+  ? { ...panel, secs: panel.secs.map((x) => (x.sec === 'layoutguide' ? { ...x, sec: 'special', title: 'Layout Guide' } : x)) } : panel);
+/* 켬 판만 블럭별 카탈로그 꼴 줄(리드 가름 · 지디 판 · ③ 0):
+ *   graph = data-own «special:Graph»(카탈로그 component-32 에 그 절 없음 · 라벨 색 = fill · f8)
+ *   step·infocard·chat = data-own 옛 special:* 인데 칸이 selection 절(카탈로그 section-selection · 탑-b g1-56-tb.md af957ba3)
+ *   speech-bubble = 색 셋 bg → fill(카탈로그 fill color-bg) · 크기 넷 → Layout 끝(지디 261225 · text.js:64 · 대성 r775) */
+const SPECIAL_TO_SEL = [/^data-own 이 이 패널에 없는 절: \S+ → special:.+$/, /^소유 위반: \S+ 는 special:.+ 절 속성인데 selection 절에 있다$/];
+const ON_RULES = {
+  'graph-block': [/^data-own 이 이 패널에 없는 절: \S+ → special:Graph$/, /^소유 위반: \S+ 는 special:Graph 절 속성인데 \S+ 절에 있다$/],
+  'step-block': SPECIAL_TO_SEL, 'infocard-block': SPECIAL_TO_SEL, 'chat-block': SPECIAL_TO_SEL,
+  'speech-bubble-block': [/^소유 위반: bubble-bg-(color|hex|alpha) 는 \S+ 절 속성인데 \S+ 절에 있다$/, /^소유 위반: bubble-(w-number|h-number|size-mode|ratio) 는 \S+ 절 속성인데 \S+ 절에 있다$/],
+};
+const waived = (name, body, allOn) => (formBlocks(allOn).includes(name) && CATALOG_FORM.some((r) => r.test(body))) || (allOn && FOLD_BTN.test(body))
+  || (allOn && (ON_RULES[name] || []).some((r) => r.test(body)));
 const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
 /* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
  *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
  *   이 셋이 서면 그 줄만 걷음(켬 판만 · 블럭 가리지 않음 · 지디 판: 순서 줄은 탭 잣대가 맡음 · 명단 아님) · 안 서면·끔 판 = 빨로 남김 · [measure] 에 탭 차례 찍음 */
 const TAB_ORDER_LINE = '순서 위반: special 뒤에 position';
-const tabSplit = (page) => page.evaluate(() => {
+const tabSplit = (page) => page.evaluate(async () => {
   /* 탭 = 앱이 가르는 식 글자째(js/dstd/apply.js:237 COMP_SEC · line-host.js:665 같음 · 지디 판 · 결과 본 뒤 바로잡음): 이 식에 맞으면 Component · 나머지 Design */
   const COMP_SEC = '.prop-section:is([data-sec-state="content"],[data-sec-state="kind"],[data-sec-state^="special:"]):not([data-sec-tab="design"])';
   const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].map((e) => ({ sec: e.dataset.sec, tab: e.matches(COMP_SEC) ? 'component' : 'design' }));
   const by = (t) => secs.filter((x) => x.tab === t).map((x) => x.sec);
   const design = by('design'), comp = by('component'), tabOf = (k) => secs.find((x) => x.sec === k)?.tab ?? null;
-  const ci = ['kind', 'content', 'special'].map((k) => comp.indexOf(k)).filter((i) => i >= 0);
+  /* Component 안 차례 = 그 블럭 카탈로그 component 문서 줄 차례(f8·대성 r774 · 지디 판): 절마다 제 첫 줄(data-rid)의 문서 자리로 맞댐 ·
+   *   state 이름(kind·special:Type)은 안 봄 = 29·30 첫 절 풀림 · 진짜 뒤바뀜은 빨 · 문서 못 찾으면 옛 고정 kind→content→special */
+  const S = (await import(new URL('js/dstd/sections.js', location.href).href)).default;
+  const compEls = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter((e) => e.matches(COMP_SEC));
+  const docId = compEls.map((e) => e.dataset.stdDoc).find((d) => d && /component-/.test(d));
+  const rows = docId && S[docId]?.rows;
+  let ci, docRank = null;
+  if (rows) { docRank = compEls.map((e) => { const r = [...e.querySelectorAll('[data-rid]')].map((x) => rows.findIndex((w) => w.rid === x.dataset.rid)).filter((i) => i >= 0); return r.length ? Math.min(...r) : -1; });
+    ci = docRank.filter((i) => i >= 0); }
+  else ci = ['kind', 'content', 'special'].map((k) => comp.indexOf(k)).filter((i) => i >= 0);
   const ok = !!tabOf('position') && !!tabOf('special') && tabOf('position') !== tabOf('special') && design[0] === 'position' && ci.every((v, i) => i === 0 || ci[i - 1] < v);
-  return { ok, designFirst: design[0] ?? null, design, comp }; });
+  return { ok, designFirst: design[0] ?? null, design, comp, docId: docId || null, docRank }; });
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
   const roster = await resolveRoster(page);
@@ -117,7 +141,7 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     if (!kind.entryOk) { fails.push(`${kind.cls}: 입구 없음(${kind.entry})`); continue; }
     const r = await openKind(page, kind);
     if (r.err) { fails.push(`${kind.cls}: ${r.err}`); continue; }
-    let bad = judgePanel(await readPanel(page), SPEC);
+    let bad = judgePanel(pageView(await readPanel(page), kind.cls, allOn), SPEC);
     if (allOn && bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${kind.cls} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
     judged.push(kind.cls); for (const b of bad) fails.push(`${kind.cls}: ${b}`);
   }
@@ -125,7 +149,7 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     if (UNMIGRATED.includes(name)) continue;
     if (!open) { fails.push(`${name}: 수동 입구가 비었다 — MANUAL 에 채워라`); continue; }
     await page.evaluate(open); judged.push(name);
-    let bad = judgePanel(await readPanel(page), SPEC);
+    let bad = judgePanel(pageView(await readPanel(page), name, allOn), SPEC);
     if (allOn && bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${name} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
     for (const b of bad) fails.push(`${name}: ${b}`);
   }
