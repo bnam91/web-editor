@@ -1564,6 +1564,9 @@ input[type="file"] + .prop-field-label { margin-top: var(--ui-space-1); }
 .ui-stroke2 .ui-s2-main { position: relative; overflow: visible; }
 .ui-stroke2 .ui-stroke-pop { left: 0; right: 0; min-width: 0; padding: var(--ui-space-2); z-index: 20; }
 .ui-stroke2 .ui-stroke-pop.ui-stroke-pop--up { top: auto; bottom: calc(100% + var(--ui-space-0_5)); }
+.prop-std [data-rid="stroke-pos-weight"] .slot[data-k$=":end"] { position: relative; }   /* ③-3 69·69m(대성 잼 00836f5d8 · 지디 270101 GO) — 켬은 다리(asset.js:92)가 ⫶·팝을 이 끝 칸으로 옮겨 위 .ui-stroke2 자리 규칙 셋이 안 걸림 → 팝 기준 = 이 칸(display:flex 상자) · 줄 stroke-pos-weight = only 69·69m · :has 0 · 끔 = .prop-std 없음 = 바이트 0 */
+.prop-std [data-rid="stroke-pos-weight"] .slot[data-k$=":end"] .ui-stroke-pop { z-index: 20; }
+.prop-std [data-rid="stroke-pos-weight"] .slot[data-k$=":end"] .ui-stroke-pop.ui-stroke-pop--up { top: auto; bottom: calc(100% + var(--ui-space-0_5)); }   /* _stroke-section.js:119-122 place() 위로 뒤집기 = 켬 끝 칸에서도 같은 꼴 */
 .ui-stroke-pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--ui-space-2); }
 .ui-stroke-pop-title { font-size: var(--ui-fs-13); font-weight: var(--ui-fw-semibold); color: var(--ui-text); }
 .ui-stroke-pop .ui-stroke-pop-row > .prop-select, .ui-stroke-pop .ui-stroke-pop-row > .prop-icon-input, .ui-stroke-pop .ui-stroke-pop-btns { flex: 1 1 auto; min-width: 0; }
