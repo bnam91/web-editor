@@ -39,7 +39,7 @@ export function setFillKindName(hexEl, kind) {
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('focusin', (e) => { const h = e.target; if (h?.classList?.contains('prop-color-hex') && h.dataset.fillKind && h.getAttribute('aria-disabled') !== 'true') { h.value = h.dataset.fillHex || ''; h.select?.(); } });   // 막힌 칸(aria-disabled · 그림 에셋 Image 줄) = 이름 그대로 — 받는 척 금지
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('focusout', (e) => { const h = e.target; if (h?.classList?.contains('prop-color-hex') && h.dataset.fillKind && FILL_KIND_NAME[h.dataset.fillKind] && h.getAttribute('aria-disabled') !== 'true') h.value = FILL_KIND_NAME[h.dataset.fillKind]; });
 
-/* 글자색 − 막힘 까닭(글·인용구·카드 낱칸·표 네 곳 공용) — 부를 때 가름: 켬만 영어(대성 WHY-WORDS 9f89fa3d R18 글자째) · 끔 = 한글 바이트 그대로 · shortcut: 묶음별 아닌 아무 깃발 켬(바로 아래 hiddenWhy 기본값과 같은 길), 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로 */
+/* 글자색 − 막힘 까닭(글·인용구·카드 낱칸·표 네 곳 공용) — 부를 때 가름: 켬만 영어(대성 WHY-WORDS 9f89fa3d R18 글자째) · 끔 = 한글 바이트 그대로 · 영어 = 그 블럭 제 묶음(0.9.17 24행 stdEnFor · block 없이 부르면 옛 «아무 깃발» — _typo-section.js:393 가 그 꼴) · shortcut: 바로 아래 hiddenWhy 기본값은 아직 아무 깃발(block 못 닿음 · 부르는 곳 34 파일), 닿게 하려면 fillSectionHTML 에 block 인자 */
 export const textRemoveWhy = (block) => (stdEnFor(block) ? "Can't remove — the text would become invisible" : '글자가 안 보이게 되는 길이라 지금은 못 지워요');
 /**
  * @param {object} o
