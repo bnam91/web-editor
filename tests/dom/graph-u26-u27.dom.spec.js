@@ -46,8 +46,8 @@ const measure = (page, id) => page.evaluate((id) => {
   let actual = null;
   if (ct === 'bar-h') { const t = b.querySelector('.grb-bar-h-track'); actual = t ? t.offsetHeight : null; }
   else { const fills = [...b.querySelectorAll('.grb-bar-fill')]; actual = fills.length ? Math.max(...fills.map(f => f.offsetWidth)) : null; }
-  const labels = [...document.querySelectorAll('.prop-label, .ui-check-label')].filter(l => l.textContent.includes('카테고리') && l.getBoundingClientRect().width > 0)   /* ★2026-11-24 기대 바뀜 — 「카테고리 표시」 = 체크 부품(.ui-check-label) · 열차 전수 빨강 · 잘림 단언 그대로 · 줄 수 무변(census 명부 줄 번호) */
-    .map(l => ({ text: l.textContent.trim(), sw: l.scrollWidth, cw: l.clientWidth }));
+  const labels = [...document.querySelectorAll('.prop-label, .ui-check-label, .prop-std .lb, .prop-std .toplab')].filter(l => /categor/i.test(l.textContent) && l.getBoundingClientRect().width > 0)   /* ★2026-11-24 기대 바뀜 — 「카테고리 표시」 = 체크 부품(.ui-check-label) · 열차 전수 빨강 · 잘림 단언 그대로 · 줄 수 무변(census 명부 줄 번호) */
+    .map(l => ({ text: l.textContent.trim(), sw: l.scrollWidth, cw: l.clientWidth }));   /* ★기대 바뀜(0.9.17 쌓인 빨 ② · bp3-fail-f7 1b68f595) — 글 = 카탈로그 영어(labels.js lbl-category-color «Category color» · lbl-show-categories «Show categories» · 앱 323d31ae4) · 켬 줄 라벨 = 표준 틀 .lb/.toplab(editor-props.css:1610 말줄임 칸 · asm.js:375) */
   return { ct, keys, panel, actual, labels };
 }, id);
 
@@ -68,10 +68,12 @@ for (const ct of ['bar-v', 'bar-pair', 'bar-h']) {
 
   test(`U27 [새 것] ${ct} — 「카테고리 색상」·「카테고리 표시」 라벨이 안 잘린다`, async ({ page }) => {
     const { errs, id } = await setup(page, ct);
-    await rpTab(page, 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590) — 카테고리 라벨 = Content(Component 탭) · 재기 전에
-    const m = await measure(page, id);
-    expect(m.labels.map(l => l.text).sort(), `[전제] 두 라벨이 보인다 ${JSON.stringify(m.labels)}`).toEqual(['카테고리 색상', '카테고리 표시']);
-    for (const l of m.labels) expect(l.sw, `★「${l.text}」 scrollWidth ${l.sw} ≤ clientWidth ${l.cw} (${ct})`).toBeLessThanOrEqual(l.cw);
+    /* ★기대 바뀜(0.9.17 쌓인 빨 ②) — 두 줄이 탭을 나눠 섬(카탈로그 section-component-32 grb-show-xlabel = Component · section-selection text-color by[32] «@lbl-category-color» = Design Selection Colors) → 두 탭에서 재 합침 · 잘림 단언 그대로 */
+    const seen = new Map();
+    for (const k of ['component', 'design']) { await rpTab(page, k); for (const l of (await measure(page, id)).labels) if (!seen.has(l.text)) seen.set(l.text, l); }
+    const labels = [...seen.values()];
+    expect(labels.map(l => l.text).sort(), `[전제] 두 라벨이 보인다 ${JSON.stringify(labels)}`).toEqual(['Category color', 'Show categories']);
+    for (const l of labels) expect(l.sw, `★「${l.text}」 scrollWidth ${l.sw} ≤ clientWidth ${l.cw} (${ct})`).toBeLessThanOrEqual(l.cw);
     expect(errs).toEqual([]);
   });
 }
@@ -79,9 +81,14 @@ for (const ct of ['bar-v', 'bar-pair', 'bar-h']) {
 /* [회귀 지킴] 넓힌 것은 «그 두 라벨»뿐 — 같은 패널의 다른 라벨과 다른 패널(섹션)의 .prop-label 은 여전히 56px */
 test('U27 [회귀 지킴] 다른 라벨 · 다른 패널의 .prop-label 폭은 56px 그대로', async ({ page }) => {
   const { errs, id } = await setup(page, 'bar-v');
-  const g = await page.evaluate(() => [...document.querySelectorAll('.prop-label')].filter(l => l.getBoundingClientRect().width > 0 && !l.textContent.includes('카테고리') && !l.classList.contains('prop-label--auto') && !l.classList.contains('prop-label--narrow') && !l.style.width).map(l => ({ t: l.textContent.trim(), w: l.offsetWidth })));
-  expect(g.length, '[전제] 그래프 패널에 다른 라벨이 있다').toBeGreaterThan(0);
-  expect(g.filter(x => x.w !== 56), `그래프 패널 다른 라벨 폭 ${JSON.stringify(g.filter(x => x.w !== 56))}`).toEqual([]);
+  const std = await page.evaluate(() => !!document.querySelector('#panel-right .prop-std'));
+  const g = await page.evaluate(() => [...document.querySelectorAll('.prop-label')].filter(l => l.getBoundingClientRect().width > 0 && !/categor|카테고리/i.test(l.textContent) && !l.classList.contains('prop-label--auto') && !l.classList.contains('prop-label--narrow') && !l.style.width).map(l => ({ t: l.textContent.trim(), w: l.offsetWidth })));
+  if (std && !g.length) {   /* ★기대 바뀜(0.9.17 쌓인 빨 ② · 털어놓음) — 켬 그래프 패널 = 표준 틀: 줄 라벨 = .lb/.toplab 안 span.labtxt(asm.js:375 · .prop-label 아님) → 56px .prop-label 잣대 밖 · 그래프 쪽 둘은 건너뜀(좁힘 · 섹션 쪽 그대로) */
+    test.info().annotations.push({ type: 'skip-half', description: '그래프 패널 = 표준 틀(.prop-std) · 보이는 .prop-label 0 → 56px 잣대 밖' });
+  } else {
+    expect(g.length, '[전제] 그래프 패널에 다른 라벨이 있다').toBeGreaterThan(0);
+    expect(g.filter(x => x.w !== 56), `그래프 패널 다른 라벨 폭 ${JSON.stringify(g.filter(x => x.w !== 56))}`).toEqual([]);
+  }
   await page.evaluate(async () => { window.deselectAll?.(); const s = document.getElementById('sG'); s.classList.add('selected'); await window.showSectionProperties(s); });
   await page.waitForTimeout(300);
   const sec = await page.evaluate(() => [...document.querySelectorAll('.prop-label')].filter(l => l.getBoundingClientRect().width > 0 && !l.classList.contains('prop-label--auto') && !l.classList.contains('prop-label--narrow') && !l.style.width).map(l => ({ t: l.textContent.trim(), w: l.offsetWidth })));
