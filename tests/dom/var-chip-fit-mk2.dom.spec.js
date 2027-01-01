@@ -1,6 +1,6 @@
 /* var-chip-fit-mk2.dom.spec.js — 0.9.17 8행 VAR 칩(지디 판 · 시험 손 = 미카사2 · 고친 손 태양 · 판 f8 · 바탕 dev 96ad566be)
  *   켬(all-on) 단언: 글 블럭 01·04·06·08·11·12 Design 탭 VAR 칩 Primary·Secondary·Accent 마다
- *     칩 글(.cv-chip-label) scrollWidth ≤ clientWidth(글 다 보임) · 칩(.cv-chip) offsetHeight ≥ 24.
+ *     칩 글(.cv-chip-label) scrollWidth ≤ clientWidth(글 다 보임) · 칩(.cv-chip) offsetHeight ≥ dev 20(안 줄어듦 · 지디 바로잡음).
  *   끔(all-off) = [measure] 만. 칩 찾개 = label-ellipsis-off-red-mk2(내 앞 시험) 그대로. 장면 = _c7-scene 추가식.
  *   [전제] 모드 FAMILY · 블럭 생김 · 패널 멈춤 · 칩 셋 보임. 고정 대기 0 · 레이아웃 px(Z3). */
 const { test, expect } = require('@playwright/test');
@@ -36,6 +36,7 @@ function judgeBtn(g, id, mode) {
 
 const NN = ['01', '04', '06', '08', '11', '12'];
 const WANT = ['Primary', 'Secondary', 'Accent'];
+const DEV_CHIP_H = 20;   // dev 96ad566be 칩 높이(--cv-chip-size · 지디 실측)
 async function scene(page, mode, [nn, add, cls]) {
   await bootMode(page, mode);
   await page.evaluate(() => { document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove()); window.deselectAll?.(); window.addSection(); window.__vz = new Set(document.querySelectorAll('*')); });
@@ -49,7 +50,7 @@ async function scene(page, mode, [nn, add, cls]) {
   const t = page.locator('#panel-right .prop-panel-tabs [data-rp-tab="design"]');
   if (await t.count() && !(await t.isDisabled()) && (await t.getAttribute('aria-selected')) !== 'true') { await t.evaluate((e) => e.click()); await settle(page, `${mode} ${nn} Design 탭`); }
 }
-for (const mode of ['all-on', 'all-off']) for (const nn of NN) test(`V ${mode} ${nn} — VAR 칩 Primary·Secondary·Accent 글 다 보임 · 칩 높이 ≥ 24`, async ({ page }) => {
+for (const mode of ['all-on', 'all-off']) for (const nn of NN) test(`V ${mode} ${nn} — VAR 칩 Primary·Secondary·Accent 글 다 보임 · 칩 높이 안 줄어듦`, async ({ page }) => {
   const st = STATES.find((s) => s[0] === nn);
   expect(st, `[전제] _c7-scene STATES 에 ${nn}`).toBeTruthy();
   await scene(page, mode, st);
@@ -61,6 +62,7 @@ for (const mode of ['all-on', 'all-off']) for (const nn of NN) test(`V ${mode} $
   if (mode !== 'all-on') return;
   for (const x of r) {
     expect(x.sw <= x.cw, `★켬 ${nn} «${x.w}» 글 다 보임(scrollWidth ${x.sw} ≤ clientWidth ${x.cw})`).toBe(true);
-    expect(x.h, `★켬 ${nn} «${x.w}» 칩 offsetHeight ≥ 24`).toBeGreaterThanOrEqual(24);
+    /* 칩 높이 = dev 96ad566be 와 같음(안 줄어듦) · dev 값 20 = editor-props.css:772·801 --cv-chip-size(지디 판 · «≥ 24» 걷음) */
+    expect(x.h, `★켬 ${nn} «${x.w}» 칩 offsetHeight ≥ dev 20(안 줄어듦)`).toBeGreaterThanOrEqual(DEV_CHIP_H);
   }
 });
