@@ -1389,7 +1389,7 @@ function _tplRenderTagRecos() {
   if (!tags.length) { box.innerHTML = ''; return; }
   /* 이미 넣은 태그는 «눌린 꼴»로 — 두 번 더해지는 걸 눈으로 막는다. */
   const have = new Set(String(inp?.value || '').split(',').map(t => t.trim()).filter(Boolean));
-  box.innerHTML = `<div class="tpl-reco-label">${_fr('Suggested tags', '추천 태그')}</div>`
+  box.innerHTML = (window.dstdApply?.FAMILY?.frame ? '' : `<div class="tpl-reco-label">${_fr('Suggested tags', '추천 태그')}</div>`)   // 켬 = 카탈로그 줄 이름표(tpl-tag-recos)가 섬 → 앱 이름표 안 그림(두 번 보임 막음 · 대성 bc1a9b60) · 끔 = 옛 바이트
     + tags.map(t => `<button type="button" class="tpl-reco-chip${have.has(t) ? ' on' : ''}" data-tag="${t}">${t}</button>`).join('');
 }
 function _tplBindTagRecos() {
