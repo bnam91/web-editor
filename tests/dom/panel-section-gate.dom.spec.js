@@ -68,25 +68,112 @@ test('G0 [전제] 명단이 낡지 않았다 — UNMIGRATED 의 이름은 전부
   expect(await page.evaluate(() => typeof window.addIconifyBlok), '[양성대조] 오타 이름은 함수가 아니다').toBe('undefined');
 });
 
+/* ★기대 바뀜(지디 판 · 미카사 가름 · 결과 G37A 5f559020 본 뒤) — 옛 «절 소유표»(_section-spec OWNERSHIP) 잣대 중 «표준(카탈로그) 절 꼴» 인 것만 G1 에서 걷음:
+ *   ⑴ 패딩 칸 = size 절(표준 Size 절이 Padding 을 품음 · 28 ss-padx/pady · 38 mdl-padx/pady · asset/icon-circle 등)
+ *   ⑵ 크기(Dimensions)·패딩 칸 = layout 절(표준 섹션·블럭 패널은 Dimensions·여백이 Layout 절 안 · SECTION_SEC.layout)
+ *   (⑶ special 뒤 position = 걷음 아님 · 아래 탭마다 차례로 · 지디 판)
+ *   걷은 줄은 [measure] 로 늘 찍음 · 나머지 꼴(data-own·Card·Bubble·layoutguide 등)은 그대로 잼(남 몫) · G2·G4 판정기 양성대조 손 0 */
+/* ★좁힘(지디 판 · 23cdb7af0e 넓힘 꼴 바로잡음): 걷음은 «카탈로그 대조를 본 블럭 명단» 안에서만 — 지금 = 미카사(프레임 리드) 본 28 frame · 38 modal · 47 banner02 · 68 zoom · section.
+ *   남 블럭 줄은 같은 꼴이어도 그대로 빨(그 리드 봄 오면 명단에 덧) */
+/* 늘(켬·끔) 걷는 명단 = 빈 채(지디 판 · 근거가 켬 카탈로그 꼴뿐 → 다 켬 명단으로 옮김 · 끔 판에서 빨 나면 옛 바탕 흠 = 따로 가름) */
+const CATALOG_FORM_BLOCKS = [];
+/* ★켬 판(FAMILY 다 true)에서만 걷는 명단(지디 판 · OWNERSHIP_EXEMPT 에 id 넣지 않음 = 끔 판정은 그대로):
+ *   page(75 · 대성 가름: page-padx/pady = layout@main indiv-pad · page-padx-asset only 75 · 다리 misc.js:28) ·
+ *   divider-block(33 · f3 가름 g1-42-leads 4cb5cba9: indiv-pad 가 section-layout@main · 다리 shape.js:77) ·
+ *   laurel-block(44 · f3 가름: lrl-all-height-num layout@main only 44 · 다리 shape.js:87) */
+const CATALOG_FORM_BLOCKS_ON = [
+  /* 옮김(앞 늘 명단 · 미카사·f8 가름) */ 'frame', 'modal-block', 'banner02-block', 'zoom-block', 'section', 'graph-block', 'grid-block', 'radial-block',
+  'page', 'divider-block', 'laurel-block',
+  /* 탑-b 가름 g1-42-card-tb 87179429(31·35·36·43 · indiv-pad 등 section-layout@main · 다리 card.js:113·130·144·168) */ 'comparison-block', 'step-block', 'chat-block', 'canvas-block',
+  /* f7 가름(annot-label-pad-num = section-layout@main indiv-pad · apply.js:216-226 절 합침) */ 'annotation-block',
+  /* 태양 가름(section-layout@main dimensions·indiv-pad·lg-all-height-number) */ 'label-group-block', 'icon-text-block', 'quote-block',
+  /* f4 가름(카탈로그 00836f5d8 sections.js · exclude-padding·pad-x = section-layout@main · 지디 «오면 다음 커밋») */ 'asset-block', 'icon-circle-block'];
+/* 절 머리 접기 단추(fold-for · end-slot fold) = 그 절 머리 제 단추 · OWNERSHIP 낱말(fold-title 글)로 오판 → 켬 판만 소유 판정에서 뺌(그 단추만 · f7 가름 · 지디 판 · OWNERSHIP_EXEMPT 손 0) */
+const FOLD_BTN = /^소유 위반: part end-slot fold-for \S+ fold-title .+ 는 \S+ 절 속성인데 .+ 절에 있다$/;
+/* 걷는 잣대 한 곳(G1·G2b 같이 부름 · 지디 판 «베끼지 말 것») — name = 판정 줄 앞머리(블럭·수동 입구 이름) · body = 그 뒤 글 */
+const allOnOf = (page) => page.evaluate(() => { const v = Object.values(window.dstdApply?.FAMILY || {}); return v.length > 0 && v.every((x) => x === true); });
+const formBlocks = (allOn) => (allOn ? [...CATALOG_FORM_BLOCKS, ...CATALOG_FORM_BLOCKS_ON] : CATALOG_FORM_BLOCKS);
+/* 켬 page 만(대성 r773 가름 · 지디 판): 켬이 special «Layout Guide» 절을 카탈로그 key layoutguide 로 이름 바꿈(_section-spec 에 그 key 없음) →
+ *   ⓐ layoutguide 절을 special:Layout Guide 자리로 봄(차례·제목 그대로 잼) ⓑ 그러면 data-own «special:Layout Guide» = 그 절(소유 그대로 잼 · 다른 절로 새면 빨) */
+const pageView = (panel, name, allOn) => (allOn && name === 'page'
+  ? { ...panel, secs: panel.secs.map((x) => (x.sec === 'layoutguide' ? { ...x, sec: 'special', title: 'Layout Guide' } : x)) } : panel);
+/* 켬 판만 블럭별 카탈로그 꼴 줄(리드 가름 · 지디 판 · ③ 0):
+ *   graph = data-own «special:Graph»(카탈로그 component-32 에 그 절 없음 · 라벨 색 = fill · f8)
+ *   step·infocard·chat = data-own 옛 special:* 인데 칸이 selection 절(카탈로그 section-selection · 탑-b g1-56-tb.md af957ba3)
+ *   speech-bubble = 색 셋 bg → fill(카탈로그 fill color-bg) · 크기 넷 → Layout 끝(지디 261225 · text.js:64 · 대성 r775) */
+/* data-own 줄은 지금 걷는 칸 id 머리만(미카사 권 · 지디 판 · 새 흠 가림 막기) */
+const SEL_OWN = /^소유 위반: \S+ 는 special:.+ 절 속성인데 selection 절에 있다$/;
+const ownTo = (head) => new RegExp(`^data-own 이 이 패널에 없는 절: ${head}\\S* → special:.+$`);
+const ON_RULES = {
+  'graph-block': [/^data-own 이 이 패널에 없는 절: \S+ → special:Graph$/, /^소유 위반: \S+ 는 special:Graph 절 속성인데 \S+ 절에 있다$/],
+  'step-block': [ownTo('stb-(num|title|desc)-color-'), SEL_OWN], 'infocard-block': [ownTo('ifc-(accent|text|sub)-'), SEL_OWN], 'chat-block': [ownTo('chb-color-(left|right)-'), SEL_OWN],
+  'speech-bubble-block': [/^소유 위반: bubble-bg-(color|hex|alpha) 는 \S+ 절 속성인데 \S+ 절에 있다$/, /^소유 위반: bubble-(w-number|h-number|size-mode|ratio) 는 \S+ 절 속성인데 \S+ 절에 있다$/],
+};
+const waived = (name, body, allOn) => (formBlocks(allOn).includes(name) && CATALOG_FORM.some((r) => r.test(body))) || (allOn && FOLD_BTN.test(body))
+  || (allOn && (ON_RULES[name] || []).some((r) => r.test(body)));
+const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
+/* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
+ *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
+ *   이 셋이 서면 그 줄만 걷음(켬 판만 · 블럭 가리지 않음 · 지디 판: 순서 줄은 탭 잣대가 맡음 · 명단 아님) · 안 서면·끔 판 = 빨로 남김 · [measure] 에 탭 차례 찍음 */
+const TAB_ORDER_LINE = '순서 위반: special 뒤에 position';
+/* 켬 판 · 탭 잣대가 문서 차례(byDoc)로 ok 일 때만 걷음(지디 판 · 결과 CG6A/B 본 뒤): 앱 kind 절 = special:Type · 30 Header 가 content 앞 = 카탈로그 차례 */
+const CONTENT_LINE = '순서 위반: special 뒤에 content';
+const tabWaive = async (page, name, bad) => {
+  if (!bad.includes(TAB_ORDER_LINE) && !bad.includes(CONTENT_LINE)) return bad;
+  const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${name} ${JSON.stringify(t)}`);
+  return bad.filter((b) => !((b === TAB_ORDER_LINE && t.ok) || (b === CONTENT_LINE && t.ok && t.byDoc)));
+};
+const tabSplit = (page) => page.evaluate(async () => {
+  /* 탭 = 앱이 가르는 식 글자째(js/dstd/apply.js:237 COMP_SEC · line-host.js:665 같음 · 지디 판 · 결과 본 뒤 바로잡음): 이 식에 맞으면 Component · 나머지 Design */
+  const COMP_SEC = '.prop-section:is([data-sec-state="content"],[data-sec-state="kind"],[data-sec-state^="special:"]):not([data-sec-tab="design"])';
+  const secs = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].map((e) => ({ sec: e.dataset.sec, tab: e.matches(COMP_SEC) ? 'component' : 'design' }));
+  const by = (t) => secs.filter((x) => x.tab === t).map((x) => x.sec);
+  const design = by('design'), comp = by('component'), tabOf = (k) => secs.find((x) => x.sec === k)?.tab ?? null;
+  /* Component 안 차례 = 그 블럭 카탈로그 component 문서 줄 차례(f8·대성 r774 · 지디 판): 절마다 제 첫 줄(data-rid)의 문서 자리로 맞댐 ·
+   *   state 이름(kind·special:Type)은 안 봄 = 29·30 첫 절 풀림 · 진짜 뒤바뀜은 빨 · 문서 못 찾으면 옛 고정 kind→content→special */
+  const S = (await import(new URL('js/dstd/sections.js', location.href).href)).default;
+  const compEls = [...document.querySelectorAll('#panel-right .prop-section[data-sec]')].filter((e) => e.matches(COMP_SEC));
+  const docId = compEls.map((e) => e.dataset.stdDoc).find((d) => d && /component-/.test(d));
+  const rows = docId && S[docId]?.rows;
+  let ci = null, docRank = null, noRank = [];
+  if (rows) { docRank = compEls.map((e) => { const r = [...e.querySelectorAll('[data-rid]')].map((x) => rows.findIndex((w) => w.rid === x.dataset.rid)).filter((i) => i >= 0); return r.length ? Math.min(...r) : -1; });
+    noRank = compEls.filter((e, i) => docRank[i] < 0).map((e) => e.dataset.secState || e.dataset.sec);
+    /* [전제] 문서 자리 잡힌 절 ≥ 2 일 때만 문서 잣대(다 -1 = 빈 배열 = 헛초 막기 · 지디 판) · 아니면 옛 잣대로 떨어뜨림 */
+    if (docRank.filter((i) => i >= 0).length >= 2) ci = docRank.filter((i) => i >= 0); }
+  const byDoc = !!ci;
+  if (!ci) ci = ['kind', 'content', 'special'].map((k) => comp.indexOf(k)).filter((i) => i >= 0);
+  const ok = !!tabOf('position') && !!tabOf('special') && tabOf('position') !== tabOf('special') && design[0] === 'position' && ci.every((v, i) => i === 0 || ci[i - 1] < v);
+  return { ok, designFirst: design[0] ?? null, design, comp, docId: docId || null, docRank, byDoc, noRank }; });
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
   const roster = await resolveRoster(page);
+  const allOn = await allOnOf(page);
   const judged = []; const fails = [];
   for (const kind of roster.filter((k) => !UNMIGRATED.includes(k.cls))) {
     if (!kind.entryOk) { fails.push(`${kind.cls}: 입구 없음(${kind.entry})`); continue; }
     const r = await openKind(page, kind);
     if (r.err) { fails.push(`${kind.cls}: ${r.err}`); continue; }
-    const bad = judgePanel(await readPanel(page), SPEC);
+    let bad = judgePanel(pageView(await readPanel(page), kind.cls, allOn), SPEC);
+    if (allOn) bad = await tabWaive(page, kind.cls, bad);
     judged.push(kind.cls); for (const b of bad) fails.push(`${kind.cls}: ${b}`);
   }
   for (const [name, open] of Object.entries(MANUAL)) {
     if (UNMIGRATED.includes(name)) continue;
     if (!open) { fails.push(`${name}: 수동 입구가 비었다 — MANUAL 에 채워라`); continue; }
     await page.evaluate(open); judged.push(name);
-    for (const b of judgePanel(await readPanel(page), SPEC)) fails.push(`${name}: ${b}`);
+    let bad = judgePanel(pageView(await readPanel(page), name, allOn), SPEC);
+    if (allOn) bad = await tabWaive(page, name, bad);
+    for (const b of bad) fails.push(`${name}: ${b}`);
   }
   expect(judged, '[전제] 파일럿 둘은 판정에 들어갔다').toEqual(expect.arrayContaining(['gap-block', 'bridge-block']));
-  expect(fails).toEqual([]);
+  const blocks = formBlocks(allOn);
+  console.log(`[measure] G1 켬 전부 ${allOn} · 걷음 명단 ${JSON.stringify(blocks)}`);
+  /* 끔 판 = 옛 단언 그대로(걷음 0 · 탭 잣대 0) · 앞 늘 명단이던 여덟 블럭 줄이 끔에서도 나는지 찍음(지디 판 · 나면 옛 바탕 흠 = 따로 가름) */
+  if (!allOn) { const EIGHT = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section', 'graph-block', 'grid-block', 'radial-block'];
+    console.log(`[measure] G1 끔 판 여덟 블럭 줄 ${JSON.stringify(fails.filter((f) => EIGHT.includes(f.split(': ')[0])))}`); }
+  const form = fails.filter((f) => waived(f.split(': ')[0], f.replace(/^[^:]+: /, ''), allOn));
+  console.log(`[measure] G1 카탈로그 절 꼴로 걷음 ${form.length}: ${JSON.stringify(form)}`);
+  expect(fails.filter((f) => !form.includes(f))).toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
 
@@ -125,11 +212,46 @@ test('G2b ★순서 예외 — 섹션 패널 = Layout 묶음 안 Alignment(layou
   expect(panel.order, '[전제] 섹션 패널 = 예외 이름 section').toBe('section');
   expect(keys, '★순서 = 예외표 몫의 부분열').toEqual(SPEC.sectionOrderFor('section').filter((k) => keys.includes(k)));
   /* ★기대 바뀜(현빈 261123 «섹션도 예외없이 일단 layout 다음 fill» — 11-18 D5 «Fill 첫 절» 걷음) · 남은 섹션 예외 = before(layout → size) */
-  expect(keys.indexOf('layout'), '★Alignment(layout)이 Size 앞').toBeLessThan(keys.indexOf('size'));
-  expect(keys.indexOf('padding'), '★Layout 묶음(정렬·크기·여백)이 Fill 앞').toBeLessThan(keys.indexOf('fill'));
+  /* ★기대 바뀜(지디 판 · 미카사 가름 · 결과 G37A 본 뒤): 표준 섹션 패널 = Dimensions 가 layout 절 안(SECTION_SEC.layout) → size 절 없음(keys -1).
+   *   잣대 = 크기 칸(#sec-height-value)이 layout 절 안 · size 절이 있으면 layout 뒤(옛 뜻 «Alignment 가 Size 위» 그대로) */
+  expect(await page.evaluate(() => document.getElementById('sec-height-value')?.closest('.prop-section[data-sec]')?.dataset.sec ?? null), '★섹션 크기 칸 = layout 절 안(카탈로그 절 꼴)').toBe('layout');
+  if (keys.includes('size')) expect(keys.indexOf('layout'), '★Alignment(layout)이 Size 앞').toBeLessThan(keys.indexOf('size'));
+  /* 켬 판 = padding 절 없음(-1 < x 늘 참 = 헛 단언) → layout < fill(둘 다 ≥ 0 전제)로 갈음 · 끔 판 옛 단언 그대로(지디 판 · f8 꼴) */
+  const allOnG2b = await allOnOf(page);
+  const layoutBeforeFill = (k) => k.indexOf('layout') < k.indexOf('fill');
+  if (!allOnG2b) expect(keys.indexOf('padding'), '★Layout 묶음(정렬·크기·여백)이 Fill 앞').toBeLessThan(keys.indexOf('fill'));
+  else {
+    expect(['layout', 'fill'].filter((k) => keys.indexOf(k) < 0), `[전제] 켬 layout·fill 절 둘 다 읽힘 · ${keys.join('>')}`).toEqual([]);
+    expect(layoutBeforeFill(keys), `★켬 Layout 이 Fill 앞 · ${keys.join('>')}`).toBe(true);
+  }
   expect(SPEC.SECTION_ORDER_EXCEPT.section.first, '★섹션 «Fill 맨 앞» 예외가 되살아났다').toBeUndefined();
-  expect(judgePanel(panel, SPEC), '정본(예외표)으론 통과').toEqual([]);
-  expect(judgePanel(panel, SPEC, SPEC.SECTION_ORDER).join(' | '), '★양성대조 — 전역 순서로 재면 순서 위반').toContain('순서 위반');
+  /* 켬 판 = G1 과 같은 걷는 잣대(waived · 'section')로 카탈로그 절 꼴 줄 뺌 · 끔 판 그대로(지디 판 · 결과 본 뒤) */
+  const allOn2b = await allOnOf(page);
+  const bad2b = judgePanel(panel, SPEC);
+  console.log(`[measure] G2b 켬 전부 ${allOn2b} · 걷음 ${JSON.stringify(bad2b.filter((b) => waived('section', b, allOn2b)))}`);
+  expect(bad2b.filter((b) => !waived('section', b, allOn2b)), '정본(예외표)으론 통과').toEqual([]);
+  /* 양성대조(지디 판 · 결과 CG2A/B 본 뒤 · 가짜 조각 안 거둠): 끔 판 = 옛 «전역 순서로 재면 순서 위반» 그대로 ·
+   *   켬 판 = 그 전제 낡음(켬 섹션 절 차례는 전역으로도 위반 0) → G2 꼴 «뒤집은 SECTION_ORDER 로 재면 순서 위반» */
+  if (!allOn2b) expect(judgePanel(panel, SPEC, SPEC.SECTION_ORDER).join(' | '), '★양성대조 — 전역 순서로 재면 순서 위반').toContain('순서 위반');
+  else {
+    /* [전제] 헛전제 막기(지디 판 · 가짜 조각 indexOf -1 참 흠 본 뒤): 순서 판정에 드는 절 중 SECTION_ORDER 에 자리 있는 것 ≥ 2(indexOf ≥ 0) */
+    const ranked = panel.secs.filter((x) => x.sec && x.sec !== '__group' && x.sec !== 'kind' && SPEC.SECTION_ORDER.indexOf(x.sec) >= 0).map((x) => x.sec);
+    console.log(`[measure] G2b 켬 양성 자리 있는 절 ${ranked.join('>')}`);
+    expect(new Set(ranked).size, `[전제] 켬 양성 — SECTION_ORDER 자리 있는 절 ≥ 2 · ${ranked.join('>')}`).toBeGreaterThanOrEqual(2);
+    expect(judgePanel(panel, SPEC, [...SPEC.SECTION_ORDER].reverse()).join(' | '), '★양성대조(켬) — 뒤집은 순서로 재면 순서 위반').toContain('순서 위반');
+  }
+  if (allOnG2b) {
+    /* 양성(켬 · 지디 판): Fill 절을 Layout 묶음 감싸개([data-sec-group]) «바깥» 바로 앞에 옮긴 조각(DOM 안 · 앱 손 0) → 위 layout<fill 단언이 빨이어야
+     *   (감싸개 안에 넣으면 readPanel 이 fill 을 못 읽음 = 52159c1869 가 안 선 까닭) */
+    const moved = await page.evaluate(() => { const pb = document.querySelector('#panel-right .panel-body'); const F = pb?.querySelector('.prop-section[data-sec="fill"]');
+      const L = pb?.querySelector('.prop-section[data-sec="layout"]'); const W = L?.closest('[data-sec-group]') || L;
+      if (!F || !W || W.contains(F)) return false; W.parentNode.insertBefore(F, W); return true; });
+    expect(moved, '[전제] 켬 양성 — Fill 을 Layout 감싸개 바깥 앞으로 옮김').toBe(true);
+    const fk = (await readPanel(page)).secs.filter((x) => x.sec && x.sec !== '__group' && x.sec !== 'kind').map((x) => x.sec);
+    console.log(`[measure] G2b 켬 감싸개 바깥 양성 차례 ${fk.join('>')}`);
+    expect(['layout', 'fill'].filter((k) => fk.indexOf(k) < 0), `[전제] 켬 양성 layout·fill 둘 다 읽힘 · ${fk.join('>')}`).toEqual([]);
+    expect(layoutBeforeFill(fk), `★양성대조(켬) — Fill 을 Layout 앞에 두면 layout<fill 단언이 빨 · ${fk.join('>')}`).toBe(false);
+  }
   const r = await openKind(page, { cls: 'bridge-block', entry: 'addBridgeBlock' });
   expect(r.err, '[전제] 브릿지').toBeUndefined();
   expect((await readPanel(page)).order, '★다른 패널엔 예외 표식 없음').toBe('');
