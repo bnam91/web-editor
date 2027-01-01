@@ -187,7 +187,18 @@ test('G2b ★순서 예외 — 섹션 패널 = Layout 묶음 안 Alignment(layou
   const bad2b = judgePanel(panel, SPEC);
   console.log(`[measure] G2b 켬 전부 ${allOn2b} · 걷음 ${JSON.stringify(bad2b.filter((b) => waived('section', b, allOn2b)))}`);
   expect(bad2b.filter((b) => !waived('section', b, allOn2b)), '정본(예외표)으론 통과').toEqual([]);
-  expect(judgePanel(panel, SPEC, SPEC.SECTION_ORDER).join(' | '), '★양성대조 — 전역 순서로 재면 순서 위반').toContain('순서 위반');
+  /* 양성대조(지디 판 · 결과 CG2A/B 본 뒤): 끔 판 = 옛 «전역 순서로 재면 순서 위반» 그대로 · 켬 판 = 그 전제 낡음(켬 섹션 절 차례는 전역으로도 위반 0) →
+   *   순서를 일부러 뒤집은 가짜 패널 조각(DOM 안 · 앱 손 0: Fill 절을 Layout 절 앞으로 옮김)에 judgePanel 걸어 «순서 위반» 나는지 */
+  if (!allOn2b) expect(judgePanel(panel, SPEC, SPEC.SECTION_ORDER).join(' | '), '★양성대조 — 전역 순서로 재면 순서 위반').toContain('순서 위반');
+  else {
+    const moved = await page.evaluate(() => { const q = (k) => document.querySelector(`#panel-right .panel-body .prop-section[data-sec="${k}"]`); const L = q('layout'), F = q('fill');
+      if (!L || !F) return false; L.parentNode.insertBefore(F, L); return true; });
+    expect(moved, '[전제] 켬 가짜 조각 — layout·fill 절 있음(옮김)').toBe(true);
+    const fake = await readPanel(page);
+    const fk = fake.secs.filter((x) => x.sec && x.sec !== '__group' && x.sec !== 'kind').map((x) => x.sec);
+    expect(fk.indexOf('fill') < fk.indexOf('layout'), `[전제] 켬 가짜 조각 차례 fill 이 layout 앞 · ${fk.join('>')}`).toBe(true);
+    expect(judgePanel(fake, SPEC).join(' | '), '★양성대조(켬) — 순서 뒤집은 가짜 조각은 순서 위반').toContain('순서 위반');
+  }
   const r = await openKind(page, { cls: 'bridge-block', entry: 'addBridgeBlock' });
   expect(r.err, '[전제] 브릿지').toBeUndefined();
   expect((await readPanel(page)).order, '★다른 패널엔 예외 표식 없음').toBe('');
