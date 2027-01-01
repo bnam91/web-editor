@@ -121,11 +121,11 @@ test('D1 옛 donut 블럭의 패널 — 「원형」이 켜져 있고 · 도너�
   await openPanel(page, id);
   const g = await typeGroup(page);
   expect(g.ids, '유형 버튼은 여섯(★261020 b8055ada 방사형 이식으로 +1)').toEqual(['grb-type-v', 'grb-type-h', 'grb-type-line', 'grb-type-pair', 'grb-type-pie', 'grb-type-radial']);
-  expect(g.labels[4]).toBe('원형');
+  expect(g.labels[4]).toBe('Pie');   // ★기대 바뀜(쌓인 빨 ② · 323d31ae4 i18n 블럭 32 · 지디 판 · dev 96ad566be)
   expect(g.active, '옛 donut = 「원형」 버튼이 켜진다').toEqual(['grb-type-pie']);
   expect(await page.locator('#grb-type-donut').count(), '옛 도넛 버튼은 없다').toBe(0);
   await expect(page.locator('#grb-pie-donut-toggle'), '도너츠 토글이 켜져 있다').toBeChecked();
-  expect(await page.evaluate(() => document.getElementById('grb-pie-donut-toggle').closest('.prop-row').querySelector('.prop-label, .ui-check-label').textContent.trim())).toBe('도너츠');
+  expect(await page.evaluate(() => document.getElementById('grb-pie-donut-toggle').closest('.prop-row').querySelector('.prop-label, .ui-check-label').textContent.trim())).toBe('Donut');   // ★기대 바뀜(쌓인 빨 ② · 323d31ae4 i18n 블럭 32 · 지디 판 · dev 96ad566be)
   expect(await page.locator('#grb-pie-hole-number').count()).toBe(1);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   expect(await outerOf(page, id), '패널을 열기만 해서는 블럭(dataset 포함)이 안 변한다').toBe(before);
   expect(await ds(page, id, 'chartType')).toBe('donut');
@@ -378,13 +378,13 @@ test('S1 조각 고르기 — 첫 클릭은 블럭 선택(표식 0) · 둘째 �
   await clickSlice(page, id, 2);
   await expect.poll(async () => (await markOf(page, id)).marks).toEqual([2]);
   expect(await markOf(page, id)).toEqual({ sel: true, marks: [2], api: 2 });
-  expect(await sliceSection(page), 'Slice 절 머리 = 「n번 · 라벨」').toEqual({ title: 'Slice', name: '3번 · 다', idx: '2', activeBtns: ['2'] });
+  expect(await sliceSection(page), 'Slice 절 머리 = 「n번 · 라벨」').toEqual({ title: 'Slice', name: '#3 · 다', idx: '2', activeBtns: ['2'] });
   /* 표식이 «보인다» — 고른 조각에만 테두리 · 선택된 블럭의 조각은 손가락 커서 */
   const st = await page.evaluate((id) => [...document.getElementById(id).querySelectorAll('.grb-pie-slice')].map(p => { const c = getComputedStyle(p); return [c.stroke !== 'none', c.cursor]; }), id);
   expect(st).toEqual([[false, 'pointer'], [false, 'pointer'], [true, 'pointer']]);
   await clickSlice(page, id, 0);
   await expect.poll(async () => (await markOf(page, id)).marks, { message: '다른 조각을 누르면 그 조각으로' }).toEqual([0]);
-  expect((await sliceSection(page)).name).toBe('1번 · 가');
+  expect((await sliceSection(page)).name).toBe('#1 · 가');
   /* [폐기 — 261018] 「기본 프리셋의 첫 조각은 선택색과 같은 파랑이라, 선택색 테두리는 안 보였다」— 더 이상 참이 아니다.
      261018 현빈 확정으로 기본 프리셋 첫 조각색을 --p-green-500 으로 바꿨다(css/editor-graph.css --grb-pie-base 비석 참조) —
      ⇒ 테두리를 --sel-color(파랑)로 되돌려도 더는 묻히지 않는다. 테두리 색 ≠ 그 조각의 채움색 · 점선 · ★테두리 색 = --sel-color. */
@@ -452,7 +452,7 @@ test('S8 ⌘클릭 다중 선택 — 조각을 고른 뒤 다른 블럭을 ⌘�
 test('S9 같은 블럭을 ⌘클릭해 풀면 — 조각 표식 0 · Slice 절이 걷힌다 · 쥐어 둔 Slice 칸에 써도 풀린 블럭의 items·그림·히스토리가 안 변한다', async ({ page }) => {
   const { errs, id } = await setup(page, { type: 'pie', items: V3 });
   await pickSlice(page, id, 1);
-  expect(await sliceSection(page), '전제: Slice 절이 있다(조각 1)').toEqual({ title: 'Slice', name: '2번 · 나', idx: '1', activeBtns: ['1'] });
+  expect(await sliceSection(page), '전제: Slice 절이 있다(조각 1)').toEqual({ title: 'Slice', name: '#2 · 나', idx: '1', activeBtns: ['1'] });
   expect(await page.evaluate(() => { window.__s9 = { gs: document.getElementById('grb-pie-grow-number'), gn: document.getElementById('grb-pie-grow-number'), pn: document.getElementById('grb-pie-pull-number'), tag: document.getElementById('grb-pie-tag-select') };   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     return Object.values(window.__s9).every(e => e && e.isConnected && !e.disabled); }), '전제: Slice 절의 칸 넷을 쥐었다(살아 있고 · 열려 있다)').toBe(true);
   await waitStableRect(page, `#${id}`);
@@ -499,7 +499,7 @@ test('S5 패널 항목 줄의 조각 버튼 — 누르면 그 조각 · 다시 �
   await rpTabFor(page, '#grb-data-list', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-data-list .grb-data-icon-btn[data-slice-index="1"]').click();
   await expect.poll(async () => (await markOf(page, id)).marks).toEqual([1]);
-  expect(await sliceSection(page)).toEqual({ title: 'Slice', name: '2번 · 나', idx: '1', activeBtns: ['1'] });
+  expect(await sliceSection(page)).toEqual({ title: 'Slice', name: '#2 · 나', idx: '1', activeBtns: ['1'] });
   await page.locator('#grb-data-list .grb-data-icon-btn[data-slice-index="1"]').click();
   await expect.poll(async () => (await markOf(page, id)).marks).toEqual([]);
   expect(await sliceSection(page)).toBeNull();
@@ -529,7 +529,7 @@ test('S6 다시 그려도 조각 선택이 남는다 — dataset 변경 · 패�
   await page.locator('#grb-data-list .grb-data-item:not(.grb-seg-item) .grb-data-label-input').nth(1).fill('새이름');
   await expect.poll(async () => (await itemsOf(page, id))[1].label).toBe('새이름');
   expect((await markOf(page, id)).marks, '라벨을 쳐도 표식 유지').toEqual([1]);
-  expect((await sliceSection(page)).name).toBe('2번 · 새이름');
+  expect((await sliceSection(page)).name).toBe('#2 · 새이름');
   /* 표식은 마크업 문자열이 아니라 «되붙인» 클래스다 — 풀고 다시 그리면 표식 없는 그림과 같다 */
   const marked = await htmlOf(page, id);
   const clean = await page.evaluate((id) => { const b = document.getElementById(id); window.grbPieSelect(b, null); window.renderGraph(b); return b.innerHTML; }, id);
@@ -652,23 +652,29 @@ test('H3 Slice 절 「크기」 칸 — 고른 조각에만 쓰고 · 0 이면 �
 /* // ★기대 바뀜(표준 128 · 탑 워커 261126) — 안내 줄(prop-hint #grb-pie-slice-hint) 걷음 · 까닭 = 잠긴 두 숫자 칸의 title · 슬라이더 걷음(칸 넷 → 둘) */
 const soloOf = (page) => page.evaluate(() => { const g = (id) => document.getElementById(id), ns = ['grb-pie-grow-number', 'grb-pie-pull-number'].map(g);
   return { sec: !!g('grb-pie-slice-section'), dis: ns.map(n => n?.disabled ?? null), tag: g('grb-pie-tag-select')?.disabled ?? null,
-    hints: document.querySelectorAll('#grb-pie-slice-hint, #grb-pie-slice-section .prop-hint').length, titles: ns.map(n => n?.getAttribute('title') ?? null) }; });
+    hints: document.querySelectorAll('#grb-pie-slice-hint, #grb-pie-slice-section .prop-hint').length, titles: ns.map(n => n?.getAttribute('title') ?? null),
+    hid: ns.map(n => { const r = n && (n.closest('.prop-std [data-rid]') || n.closest('.prop-row')); return r ? r.hidden : null; }), dC: !!window.dstdApply?.FAMILY?.chart }; });
+/* ★기대 바뀜(쌓인 빨 ② · 13f129c94 U403 32 · 지디 261227 «꺼진 칸 0»): 깃발 chart 켬 = 온 원이면 두 줄을 «숨김»(막힘·title 0) · 끔 = 옛 막힘 + title 그대로.
+   까닭 글 = PIE_SOLO_HINT(323d31ae4 i18n) «Doesn't apply with only one slice». 켬/끔 둘 다 정확한 꼴 하나씩(넓힘 0). */
+const SOLO_WHY = "Doesn't apply with only one slice";
+const lockOf = (o, solo) => o.dC ? { dis: [false, false], hid: [solo, solo], titles: [null, null] } : { dis: [solo, solo], hid: [false, false], titles: solo ? [SOLO_WHY, SOLO_WHY] : [null, null] };
+const lockNow = (o) => ({ dis: o.dis, hid: o.hid, titles: o.titles });
 test('H4 조각이 하나(온 원)면 Slice 절 「크기」·「밀어내기」 칸이 잠기고 안내 줄이 선다 · 조각이 여럿이면 열려 있다 · 값을 쳐서 하나가 되면 따라 잠기고 되돌리면 풀린다', async ({ page }) => {
   const { errs, id } = await setup(page, { type: 'pie', items: [{ label: '하나', value: 5 }] });
   expect((await dOf(page, id)).length, '전제: 조각 하나').toBe(1);
   await pickSlice(page, id, 0);
   const one = await soloOf(page);
   expect(one.sec, '전제: Slice 절이 있다').toBe(true);
-  expect(one.dis, '온 원: 크기·밀어내기 칸이 잠긴다').toEqual([true, true]);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
+  expect(lockNow(one), `온 원: 크기·밀어내기 칸이 잠긴다(깃발 chart ${one.dC ? '켬 = 줄 숨김' : '끔 = 막힘'})`).toEqual(lockOf(one, true));   // ★기대 바뀜(표준 128 · 탑 워커 261126 · 13f129c94)
   expect(one.tag, '온 원: 「라벨」은 열려 있다(먹는다)').toBe(false);
-  expect([one.hints, one.titles], '안내 줄 0 — 까닭은 잠긴 두 칸의 title')   // ★기대 바뀜(표준 128 · 탑 워커 261126)
-    .toEqual([0, ['조각이 하나라 적용되지 않음', '조각이 하나라 적용되지 않음']]);
+  expect([one.hints, one.titles], '안내 줄 0 — 까닭은 잠긴 두 칸의 title(켬 = 숨김이라 title 0)')   // ★기대 바뀜(표준 128 · 탑 워커 261126 · 13f129c94 · 323d31ae4)
+    .toEqual([0, lockOf(one, true).titles]);
   /* 여럿 — 패널을 다시 열면 열려 있고 안내 줄이 없다 */
   await setDs(page, id, { items: V3 });
   expect((await markOf(page, id)).marks, '전제: 다시 그려도 조각 0 이 골라져 있다').toEqual([0]);
   await openPanel(page, id);
   const many = await soloOf(page);
-  expect([many.sec, many.dis, many.tag, many.hints, many.titles], '조각 셋: 칸이 열려 있고 까닭 title 이 없다').toEqual([true, [false, false], false, 0, [null, null]]);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
+  expect([many.sec, lockNow(many), many.tag, many.hints], '조각 셋: 칸이 열려 있고(숨김 0) 까닭 title 이 없다').toEqual([true, lockOf(many, false), false, 0]);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   /* 패널을 다시 안 그리는 길(데이터 줄에 값을 친다) — 다른 조각을 0 으로 내리면 따라 잠기고, 되돌리면 풀린다 */
   const rows = page.locator('#grb-data-list .grb-data-val-input');
   expect(await rows.count(), '전제: 값 칸 셋').toBe(3);
@@ -676,11 +682,11 @@ test('H4 조각이 하나(온 원)면 Slice 절 「크기」·「밀어내기」
   await rows.nth(1).fill('0'); await rows.nth(2).fill('0');
   await expect.poll(async () => (await itemsOf(page, id)).map(i => Number(i.value)), { message: '전제: 값이 모델에 들어갔다(가 1 · 나 0 · 다 0)' }).toEqual([1, 0, 0]);
   const typed = await soloOf(page);
-  expect([typed.dis, typed.hints, typed.titles[0]], '값을 쳐서 조각이 하나가 되면 따라 잠긴다').toEqual([[true, true], 0, '조각이 하나라 적용되지 않음']);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
+  expect([lockNow(typed), typed.hints], '값을 쳐서 조각이 하나가 되면 따라 잠긴다').toEqual([lockOf(typed, true), 0]);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   await rows.nth(1).fill('3');
   await expect.poll(async () => (await itemsOf(page, id)).map(i => Number(i.value))).toEqual([1, 3, 0]);
   const back = await soloOf(page);
-  expect([back.dis, back.titles], '다시 여럿이 되면 풀리고 까닭 title 이 걷힌다').toEqual([[false, false], [null, null]]);   // ★기대 바뀜(표준 128 · 탑 워커 261126)
+  expect(lockNow(back), '다시 여럿이 되면 풀리고(숨김 0) 까닭 title 이 걷힌다').toEqual(lockOf(back, false));   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   expect(errs).toEqual([]);
 });
 
@@ -742,7 +748,7 @@ test('I1 밀어내기 — piePull 20: 그 조각만 transform 으로 옮겨진�
   expect(far.on, '전제: 원래 원 밖이던 자리에 조각0 이 와 있다').toBe(0);
   await page.mouse.click(far.x, far.y);
   await expect.poll(async () => (await markOf(page, id)).marks, { message: '옮긴 자리에서 누르면 조각0 이 골라진다' }).toEqual([0]);
-  expect((await sliceSection(page)).name).toBe('1번 · 가');
+  expect((await sliceSection(page)).name).toBe('#1 · 가');
   expect(await tfOf(page, id), '고른 뒤(패널이 다시 그려도) 옮긴 양 그대로').toEqual(['translate(70.71 -70.71)', null, null]);
   /* 크기와 같이 — extent 는 더해진다 · 한계 밖은 렌더가 자른다(999 → PIE_PULL_MAX) · 0·글자는 안 밂 = 옛 그림(바이트) */
   await page.evaluate(() => window.deselectAll());
@@ -763,7 +769,7 @@ test('I2 Slice 절 「밀어내기」 칸 — 고른 조각에만 쓰고 · 999 
   await pickSlice(page, id, 2);
   expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-number'), n = document.getElementById('grb-pie-pull-number'); return [s.min, s.max, s.value, n.min, n.max, n.value]; }),   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
     '칸의 한계 = GRAPH_LIMITS · 처음 값 0').toEqual(await page.evaluate(() => { const a = ['0', String(window.GRAPH_LIMITS.PIE_PULL_MAX), '0']; return [...a, ...a]; }));
-  expect(await page.evaluate(() => { const r = document.getElementById('grb-pie-pull-number').closest('.prop-row'); return [r.closest('.prop-section').id, r.querySelector('.prop-label').textContent.trim()]; })).toEqual(['grb-pie-slice-section', '밀어내기']);   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
+  expect(await page.evaluate(() => { const e = document.getElementById('grb-pie-pull-number'), r = e.closest('.prop-std [data-rid]') || e.closest('.prop-row'); return [r.closest('.prop-section').id, r.querySelector('.labtxt, .prop-label').textContent.trim()]; })).toEqual(['grb-pie-slice-section', 'Pull out']);   // ★기대 바뀜(쌓인 빨 ② · 323d31ae4 i18n 블럭 32 · 깃발 chart 켬 = 표준 줄 [data-rid] 의 .labtxt · 끔 = 옛 .prop-row .prop-label · 글은 둘 다 같음 · dev 96ad566be)    // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
   const pulls = async () => (await itemsOf(page, id)).map(i => i.piePull ?? null);
   expect(await pulls(), '전제: 키 없음').toEqual([null, null, null, null, null]);
   await page.evaluate(() => { const s = document.getElementById('grb-pie-pull-number'); s.value = '12'; s.dispatchEvent(new Event('input', { bubbles: true })); });   // ★기대 바뀜(표준 128 · 탑 워커 261126) — 슬라이더 걷음 · 같은 값을 숫자 슬롯 칸으로
@@ -811,7 +817,7 @@ test('J1 순위·이름 토글 — 기본은 꺼짐(덧층 없음) · 켜면 조
   await openPanel(page, id);
   await expect(page.locator('#grb-pie-rank-toggle'), '전제: 토글 꺼짐').not.toBeChecked();
   await expect(page.locator('#grb-pie-name-toggle')).not.toBeChecked();
-  expect(await page.evaluate(() => ['grb-pie-rank-toggle', 'grb-pie-name-toggle'].map(i => document.getElementById(i).closest('.prop-row').querySelector('.prop-label, .ui-check-label').textContent.trim()))).toEqual(['순위 표시', '이름 표시']);
+  expect(await page.evaluate(() => ['grb-pie-rank-toggle', 'grb-pie-name-toggle'].map(i => document.getElementById(i).closest('.prop-row').querySelector('.prop-label, .ui-check-label').textContent.trim()))).toEqual(['Show rank', 'Show name']);   // ★기대 바뀜(쌓인 빨 ② · 323d31ae4 i18n 블럭 32 · 지디 판 · dev 96ad566be)
   await clickToggle(page, 'grb-pie-rank-toggle');
   await expect.poll(() => ds(page, id, 'pieRank')).toBe('1');
   let t = await tagsOf(page, id);
@@ -864,8 +870,8 @@ test('J2 좁은 조각은 자동으로 숨는다 · 조각별 「라벨」 자�
   /* 패널 Slice 절 「라벨」 */
   await setDs(page, id, { items: VW });
   await pickSlice(page, id, 1);
-  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-tag-select'); return [s.closest('.prop-section').id, s.closest('.prop-row').querySelector('.prop-label').textContent.trim(), s.value, [...s.options].map(o => [o.value, o.textContent.trim()])]; }))
-    .toEqual(['grb-pie-slice-section', '라벨', '', [['', '자동'], ['on', '항상'], ['off', '숨김']]]);
+  expect(await page.evaluate(() => { const s = document.getElementById('grb-pie-tag-select'); const r = s.closest('.prop-std [data-rid]') || s.closest('.prop-row'); return [s.closest('.prop-section').id, r.querySelector('.labtxt, .prop-label').textContent.trim(), s.value, [...s.options].map(o => [o.value, o.textContent.trim()])]; }))
+    .toEqual(['grb-pie-slice-section', 'Label', '', [['', 'Auto'], ['on', 'Always'], ['off', 'Hidden']]]);   // ★기대 바뀜(쌓인 빨 ② · 323d31ae4 i18n 블럭 32 · 깃발 chart 켬 = 표준 줄 [data-rid] 의 .labtxt · 끔 = 옛 .prop-row .prop-label · 글은 둘 다 같음 · dev 96ad566be)
   await rpTabFor(page, '#grb-pie-tag-select', 'component');   // ★기대 바뀜(0d3262457 f6 켬 · 13590)
   await page.locator('#grb-pie-tag-select').selectOption('off');
   await expect.poll(async () => (await itemsOf(page, id)).map(i => i.pieTag ?? null)).toEqual([null, 'off', null, null, null]);
@@ -1293,7 +1299,7 @@ test('J14 패널 안내 줄 「좁아서 이름 n개 숨김」 — n = 실제로
   expect(t.hiddenApi, '재는 쪽이 센 수 = 화면에서 센 수').toBe(n0);
   await openPanel(page, id);
   await expect(page.locator('#grb-pie-name-toggle'), '전제: 이름 표시 켜짐').toBeChecked();
-  expect(await hintOf(page), '까닭 = 이름 표시 토글의 title · 안내 줄(prop-hint) 0').toEqual({ n: 1, text: `좁아서 이름 ${n0}개 숨김`, old: 0 });   // ★기대 바뀜(표준 128 · 탑 워커 261126)
+  expect(await hintOf(page), '까닭 = 이름 표시 토글의 title · 안내 줄(prop-hint) 0').toEqual({ n: 1, text: `${n0} names hidden (too narrow)`, old: 0 });   // ★기대 바뀜(표준 128 · 탑 워커 261126)
   /* 사용자가 「숨김」으로 둔 조각 · 값 0 조각은 안 센다 */
   const off = t.hiddenByDom[0];
   await setDs(page, id, { items: [...LONG5.map((it, i) => i === off ? { ...it, pieTag: 'off' } : it), { label: '값 없는 항목', value: 0 }] });
@@ -1303,7 +1309,7 @@ test('J14 패널 안내 줄 「좁아서 이름 n개 숨김」 — n = 실제로
   expect(t.tags[off].vis, '전제: 「숨김」 조각의 라벨은 안 보인다').toBe(false);
   const n1 = t.hiddenByDom.length;
   expect(n1, '「숨김」 하나를 빼면 하나 준다(값 0 은 처음부터 안 센다)').toBe(n0 - 1);
-  await expect.poll(async () => (await hintOf(page)).text ?? null, { message: '안내 줄이 다시 잰 수를 따라간다' }).toBe(n1 > 0 ? `좁아서 이름 ${n1}개 숨김` : null);
+  await expect.poll(async () => (await hintOf(page)).text ?? null, { message: '안내 줄이 다시 잰 수를 따라간다' }).toBe(n1 > 0 ? `${n1} names hidden (too narrow)` : null);
   /* 블럭을 키운다(패널은 그대로 열려 있다) → 숨긴 이름 0 → 줄이 사라진다 */
   await setDs(page, id, { items: LONG5, labelSize: null, chartHeight: '560' });
   await waitStableRect(page, `#${id} .grb-pie-svg`);
@@ -1315,7 +1321,7 @@ test('J14 패널 안내 줄 「좁아서 이름 n개 숨김」 — n = 실제로
   await expect.poll(async () => page.evaluate((id) => document.getElementById(id).querySelector('.grb-pie-tags').offsetWidth, id), { message: '전제: 덧층이 줄었다' }).toBeLessThan(w0);
   await expect.poll(async () => { const x = await tagType(page, id); return x.hiddenByDom.length > 0 && x.hiddenApi === x.hiddenByDom.length; }, { message: '전제: 좁아지면 숨긴 이름이 생긴다 · 두 셈이 같다' }).toBe(true);
   await expect.poll(async () => { const x = await tagType(page, id), h = await hintOf(page); return [h.n, h.text ?? null, x.hiddenByDom.length > 0]; }, { message: '안내 줄이 관찰자가 다시 잰 수로 선다' })
-    .toEqual([1, `좁아서 이름 ${(await tagType(page, id)).hiddenByDom.length}개 숨김`, true]);
+    .toEqual([1, `${(await tagType(page, id)).hiddenByDom.length} names hidden (too narrow)`, true]);
   await page.evaluate(() => document.getElementById('j14-narrow').remove());
   await expect.poll(async () => [(await tagType(page, id)).hiddenByDom.length, (await hintOf(page)).n], { message: '폭을 되돌리면 줄이 사라진다' }).toEqual([0, 0]);
   /* 이름 표시를 끄면 줄도 없다 */
@@ -1356,13 +1362,13 @@ test('J16 안내 줄은 다른 블럭의 숫자로 덮이지 않는다 — A(숨
   /* ① A 패널을 연 채 B 가 다시 잰다 */
   await openPanel(page, A);
   await expect(page.locator('#grb-pie-name-toggle'), '전제: 패널(A)의 이름 표시 켜짐').toBeChecked();
-  expect(await hintOf(page), '전제: A 패널의 안내 줄 = A 의 수').toMatchObject({ n: 1, text: `좁아서 이름 ${nA}개 숨김` });
+  expect(await hintOf(page), '전제: A 패널의 안내 줄 = A 의 수').toMatchObject({ n: 1, text: `${nA} names hidden (too narrow)` });
   const b0 = await fired(B), a0 = await fired(A);
   await setDs(page, B, { items: LONG5.map((it, i) => i === 0 ? { ...it, value: it.value + 1 } : it) });
   await expect.poll(() => fired(B), { message: '전제: B 가 다시 재서 grb-pie-fit 이 한 번 이상 올랐다' }).toBeGreaterThan(b0);
   expect(await hidden(B), '전제: 다시 잰 B 의 숨김 수는 여전히 0(A 의 수와 다르다)').toBe(0);
   expect(await fired(A), '전제: 그 사이 A 는 다시 안 쟀다(줄을 A 가 고쳐 쓴 것이 아니다)').toBe(a0);
-  expect(await hintOf(page), 'A 패널의 안내 줄은 B 의 이벤트에 안 덮인다 — 줄 하나 · A 의 수 그대로').toMatchObject({ n: 1, text: `좁아서 이름 ${nA}개 숨김` });
+  expect(await hintOf(page), 'A 패널의 안내 줄은 B 의 이벤트에 안 덮인다 — 줄 하나 · A 의 수 그대로').toMatchObject({ n: 1, text: `${nA} names hidden (too narrow)` });
   /* ② 반대 — B 패널을 연 채 A 가 다시 잰다 */
   await openPanel(page, B);
   await expect(page.locator('#grb-pie-name-toggle'), '전제: 패널(B)의 이름 표시 켜짐').toBeChecked();
