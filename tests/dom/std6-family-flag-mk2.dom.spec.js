@@ -48,7 +48,7 @@ async function panelBytes(page, val, fam, [nn, add, cls], board) {
   }
   return out;
 }
-const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= a.length && a.length === b.length ? null : { at: i, off: a.slice(Math.max(0, i - 40), i + 80), other: b.slice(Math.max(0, i - 40), i + 80) }; };
+const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= a.length && a.length === b.length ? null : { at: i, lenA: a.length, lenB: b.length }; };   // 고정 창 0(fixed-window-census) · 어긋난 자리·길이만
 
 for (const [fam, nn] of REP) test(`STD6 ${fam}(${nn}) — 제 묶음만 끈 판 패널 = 다 끈 판 바이트 같음`, async ({ browser }) => {
   const st = STATES.find((s) => s[0] === nn);
@@ -124,7 +124,7 @@ for (const [no, fam, st, opt, what] of SPOTS) test(`STD6 둘째 ${no} ${fam}(${s
   const off = await run(() => false, 'all-off');
   const one = await run((k) => k !== fam, `one-off(${fam})`);
   const on = await run(() => true, 'all-on');
-  console.log(`[measure] STD6 둘째 ${no} ${fam} ${st[0]} off ${JSON.stringify(off).slice(0, 600)} · one ${JSON.stringify(one).slice(0, 600)} · on ${JSON.stringify(on).slice(0, 600)}`);
+  console.log(`[measure] STD6 둘째 ${no} ${fam} ${st[0]} off ${JSON.stringify(off)} · one ${JSON.stringify(one)} · on ${JSON.stringify(on)}`);
   expect(off.length > 0 && off.every((v) => v != null), `[전제] ${no} ${st[0]} 다 끈 판 그 칸 ${opt.dom ? '패널에 딱 1' : '보임'} · ${JSON.stringify(off)}`).toBe(true);
   expect(JSON.stringify(on) !== JSON.stringify(off), `[전제] ${no} ${st[0]} 다 켠 판 글 ≠ 다 끈 판 글(장면이 고침 자리를 지남)`).toBe(true);
   expect(one, `★${no} ${fam} ${st[0]} ${what} — 제 묶음만 끈 판 = 다 끈 판`).toEqual(off);
