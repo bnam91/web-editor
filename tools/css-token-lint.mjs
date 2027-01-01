@@ -570,6 +570,12 @@ export function collectKnownVarNames(cssFiles, readCss, codeFiles, readCode) {
 /* ── 제안 대상 패밀리 (머리말 「무엇을 쓰라고 하나」와 ★한 자리) ──────────── */
 const SUGGESTABLE = [/^--ui-/, /^--color-/, /^--bg-/, /^--border-/, /^--text-/];
 export function isSuggestable(name) { return SUGGESTABLE.some((re) => re.test(name)); }
+/* ★쓰임이 좁은 토큰은 ★색으로 권하지 않는다 (CSS-TOKEN-LINT-SHIFTED-HUNK-01 · 0.9.17).
+ *   색 표는 ★값만으로 짠다 ⇒ `--ui-check-swatch-b: #888` 을 세우자 창 안의 남의 `#888` 이 전부 적발되고
+ *   「체크 무늬 색을 쓰라」는 ★엉뚱한 권고가 나갔다(0c7c4ef19). 값이 같다고 ★뜻이 같지 않다.
+ *   ⇒ 이름이 ★한 부품·한 기능만 가리키는 패밀리는 표에서 뺀다. ★명단은 여기 한 곳. */
+const NARROW_COLOR = [/^--ui-check-/, /^--ui-ig-/, /^--ui-cat-/, /^--ui-sel-/];
+export function isNarrowColorToken(name) { return NARROW_COLOR.some((re) => re.test(name)); }
 
 /** --ui-* 를 먼저. 그 다음은 이름순 — 출력이 판마다 흔들리면 대조가 못 선다. */
 function rankTokens(names) {
@@ -605,6 +611,7 @@ export function buildMaps(resolved) {
     if (!isSuggestable(name)) continue;
     const hx = /^#[0-9a-fA-F]{3,8}$/.exec(val.trim());
     if (hx) {
+      if (isNarrowColorToken(name)) continue;
       const k = normHex(val.trim());
       if (!color.has(k)) color.set(k, []);
       color.get(k).push(name);
