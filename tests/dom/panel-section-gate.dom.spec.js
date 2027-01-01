@@ -116,6 +116,13 @@ const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|la
  *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
  *   이 셋이 서면 그 줄만 걷음(켬 판만 · 블럭 가리지 않음 · 지디 판: 순서 줄은 탭 잣대가 맡음 · 명단 아님) · 안 서면·끔 판 = 빨로 남김 · [measure] 에 탭 차례 찍음 */
 const TAB_ORDER_LINE = '순서 위반: special 뒤에 position';
+/* 켬 판 · 탭 잣대가 문서 차례(byDoc)로 ok 일 때만 걷음(지디 판 · 결과 CG6A/B 본 뒤): 앱 kind 절 = special:Type · 30 Header 가 content 앞 = 카탈로그 차례 */
+const CONTENT_LINE = '순서 위반: special 뒤에 content';
+const tabWaive = async (page, name, bad) => {
+  if (!bad.includes(TAB_ORDER_LINE) && !bad.includes(CONTENT_LINE)) return bad;
+  const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${name} ${JSON.stringify(t)}`);
+  return bad.filter((b) => !((b === TAB_ORDER_LINE && t.ok) || (b === CONTENT_LINE && t.ok && t.byDoc)));
+};
 const tabSplit = (page) => page.evaluate(async () => {
   /* 탭 = 앱이 가르는 식 글자째(js/dstd/apply.js:237 COMP_SEC · line-host.js:665 같음 · 지디 판 · 결과 본 뒤 바로잡음): 이 식에 맞으면 Component · 나머지 Design */
   const COMP_SEC = '.prop-section:is([data-sec-state="content"],[data-sec-state="kind"],[data-sec-state^="special:"]):not([data-sec-tab="design"])';
@@ -147,7 +154,7 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     const r = await openKind(page, kind);
     if (r.err) { fails.push(`${kind.cls}: ${r.err}`); continue; }
     let bad = judgePanel(pageView(await readPanel(page), kind.cls, allOn), SPEC);
-    if (allOn && bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${kind.cls} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
+    if (allOn) bad = await tabWaive(page, kind.cls, bad);
     judged.push(kind.cls); for (const b of bad) fails.push(`${kind.cls}: ${b}`);
   }
   for (const [name, open] of Object.entries(MANUAL)) {
@@ -155,7 +162,7 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     if (!open) { fails.push(`${name}: 수동 입구가 비었다 — MANUAL 에 채워라`); continue; }
     await page.evaluate(open); judged.push(name);
     let bad = judgePanel(pageView(await readPanel(page), name, allOn), SPEC);
-    if (allOn && bad.includes(TAB_ORDER_LINE)) { const t = await tabSplit(page); console.log(`[measure] G1 탭 차례 ${name} ${JSON.stringify(t)}`); if (t.ok) bad = bad.filter((b) => b !== TAB_ORDER_LINE); }
+    if (allOn) bad = await tabWaive(page, name, bad);
     for (const b of bad) fails.push(`${name}: ${b}`);
   }
   expect(judged, '[전제] 파일럿 둘은 판정에 들어갔다').toEqual(expect.arrayContaining(['gap-block', 'bridge-block']));
