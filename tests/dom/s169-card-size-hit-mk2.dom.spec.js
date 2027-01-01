@@ -128,10 +128,10 @@ for (const [mode, on] of MODES) for (const scene of ['block', 'icon', 'card']) t
 /* ── 덧 둘(지디 판 · 대성 잼 뒤) ──
  * ① 장면 셋 마다 보이는 색 줄 목록(있는 탭 통틀어 · .prop-color-hex 마다 «이름|견본 보임») = 같은 spec all-off 판(따로 창) 목록(f8 · 대성 잼 식)
  * ② Title·Description·Icon color 값 한 번씩 바꿈(hex 칸 12AB34 + Enter) → dataset titleColor/descColor/iconColor = #12ab34 · Title·Description 은 그려진 글 색도(탑-b · 대성 잼 · 지킴용 = A 켬도 초 기대) */
-/* 색 줄 = 보이는 .prop-color-hex 마다 «이름(aria-label · 없으면 id) | 견본 보임»(id 의 -hex/-raw → -pick · 그 pick 의 .prop-color-swatch 가 있고 보이고 폭 < 40) — 끔 패널엔 [data-rid] 0 이라 줄 잡는 식 갈음(대성 잼) */
+/* 색 줄 = 보이는 .prop-color-hex 마다 «이름(aria-label · 없으면 id) | 견본 보임»(id 의 -hex/-raw → -pick · 그 pick 의 .prop-color-swatch 가 있고 보이고 offsetWidth < 40 · 레이아웃 px = 유닛 Z3) — 끔 패널엔 [data-rid] 0 이라 줄 잡는 식 갈음(대성 잼) */
 const colorRows = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-color-hex')].filter((h) => h.getClientRects().length).map((h) => {
   const pid = (h.id || '').replace(/-(hex|raw)$/, '-pick'), pk = pid ? document.getElementById(pid) : null, sw = pk ? (pk.closest('.prop-color-swatch') || null) : null;
-  const shown = !!(sw && sw.getClientRects().length && sw.getBoundingClientRect().width < 40);
+  const shown = !!(sw && sw.getClientRects().length && sw.offsetWidth < 40);
   return `${h.getAttribute('aria-label') || h.id}|${shown ? '견본' : '견본 없음'}`; }));
 async function colorLabels(page) { const tabs = await page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right [data-rp-tab="${t}"]`)));
   const out = []; for (const tb of (tabs.length ? tabs : [null])) { if (tb) await tabTo(page, tb); out.push(...await colorRows(page)); } return out.sort(); }
