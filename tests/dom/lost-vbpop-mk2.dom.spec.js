@@ -5,7 +5,8 @@
  * 블럭 69 · 69m 마다: 두 탭 중 #vb-stroke-more 가 보이는 탭에서 진짜 클릭 →
  *   ⓐ #vb-stroke-pop 폭 = 같은 spec all-off 판에서 그 블럭으로 잰 폭(숫자 안 박음 · 잣대 창 따로) · 칸 수도 같음 · 높이 > 0 · 뷰포트 안 · 패널과 겹침
  *   ⓑ 팝 안 칸(button·select·input) 각각 scrollWidth ≤ clientWidth · 팝 상자 안 · 가운데 elementFromPoint = 그 칸
- *   ⓒ 팝 안 글 든 요소(제목 «Stroke settings» 포함) 다 scrollWidth ≤ clientWidth(안 잘림)
+ *   ⓒ 팝 안 글 든 요소(제목 «Stroke settings» 포함)마다 글 Range 사각 = 팝 상자 안 · 제 요소 상자 안(잘림 0) + 줄 수(사각 top 가짓수) = all-off 잣대(줄바꿈 0)
+ *      (옛 ⓒ = scrollWidth 식은 찌그러진 팝에서도 0 = 혼자 못 잡음 · 대성 맞댐 270101 → 갈음 · 양성 = f4 ae19506ee 켬에서 ⓒ 혼자 빨 나는지 판 때 잼 · 안 나면 여기 «ⓒ 혼자 못 잡음» 적음)
  *   ⓓ «square» 가운데를 page.mouse.click 좌표로 누름 → 패널 굴림 0 · 블럭 svg 첫 도형 계산값 stroke-linecap = square
  * 기대: A(00836f5d8) = 켬 둘 빨 · 끔 초 · f4 ae19506ee = 켬 빨(폭) · f4 덧 커밋 = 다 초 · FAMILY = overlay(앱 파일 손 0) */
 const { test, expect } = require('@playwright/test');
@@ -42,13 +43,18 @@ async function popScene(page, on, n, mode) {
     const ctl = [...p.querySelectorAll('button, select, input')].filter(shown).map((e) => { const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
       return { k: (e.dataset.value || e.id || e.tagName) + '', fit: e.scrollWidth <= e.clientWidth, inPop: b.width > 0 && b.left >= r.left - 0.5 && b.right <= r.right + 0.5 && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5, onTop: !!(t && (t === e || e.contains(t))) }; });
     const own = (e) => [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim();
-    const txt = [...p.querySelectorAll('*')].filter((e) => shown(e) && own(e)).map((e) => ({ t: own(e), fit: e.scrollWidth <= e.clientWidth }));
+    /* ⓒ 글 = 제 글 마디마다 Range 사각 → 팝 상자 안 · 제 요소 상자 안(잘림) · 줄 수 = 사각 top 가짓수(줄바꿈) */
+    const inR = (a, o) => a.left >= o.left - 0.5 && a.right <= o.right + 0.5 && a.top >= o.top - 0.5 && a.bottom <= o.bottom + 0.5;
+    const txt = [...p.querySelectorAll('*')].filter((e) => shown(e) && own(e)).map((e) => {
+      const rs = [...e.childNodes].filter((x) => x.nodeType === 3 && x.textContent.trim()).flatMap((x) => { const rg = document.createRange(); rg.selectNodeContents(x); return [...rg.getClientRects()].filter((q) => q.width > 0); });
+      const er = e.getBoundingClientRect();
+      return { t: own(e), fit: rs.length > 0 && rs.every((q) => inR(q, r) && inR(q, er)), lines: new Set(rs.map((q) => Math.round(q.top))).size }; });
     const b = document.querySelector(sq), br = b ? b.getBoundingClientRect() : null;
     return { there: true, w: Math.round(r.width), h: Math.round(r.height),
       inView: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
       onPanel: r.right > pr.left && r.left < pr.right && r.bottom > pr.top && r.top < pr.bottom,
       nCtl: ctl.length, squeezed: ctl.filter((x) => !x.fit).map((x) => x.k), bad: ctl.filter((x) => !x.inPop || !x.onTop).map((x) => x.k),
-      title: txt[0] ? txt[0].t : null, clipped: txt.filter((x) => !x.fit).map((x) => x.t), sq: br ? [br.left + br.width / 2, br.top + br.height / 2] : null };
+      title: txt[0] ? txt[0].t : null, clipped: txt.filter((x) => !x.fit).map((x) => x.t), lines: Object.fromEntries(txt.map((x) => [x.t, x.lines])), sq: br ? [br.left + br.width / 2, br.top + br.height / 2] : null };
   }, SQ);
   expect(g.there, `[전제] ${mode} ${n} 팝(#vb-stroke-pop) 있음`).toBe(true);
   return { errs, g };
@@ -68,7 +74,9 @@ for (const [mode, on] of MODES) for (const n of ['69', '69m']) test(`Stroke 설�
   expect.soft(g.onPanel, `ⓐ ${mode} ${n} 팝이 패널과 겹침(제자리)`).toBe(true);
   expect.soft(g.squeezed, `★ⓑ ${mode} ${n} 칸 ${g.nCtl} 다 scrollWidth ≤ clientWidth · 찌그러짐`).toEqual([]);
   expect.soft(g.bad, `★ⓑ ${mode} ${n} 칸 다 팝 안 · 가운데 맨 위 = 그 칸 · 못 닿음`).toEqual([]);
-  expect.soft(g.clipped, `★ⓒ ${mode} ${n} 제목(«${g.title}»)·글 안 잘림 · 잘림`).toEqual([]);
+  expect.soft(g.clipped, `★ⓒ ${mode} ${n} 제목(«${g.title}»)·글 Range 사각 = 팝 상자·제 상자 안 · 잘림`).toEqual([]);
+  const wrap = Object.entries(g.lines).filter(([t, k]) => t in ref.lines && k !== ref.lines[t]).map(([t, k]) => `${t}:${k}≠${ref.lines[t]}`);
+  expect.soft(wrap, `★ⓒ ${mode} ${n} 글 줄 수 = all-off 잣대 · 다름`).toEqual([]);
   expect(g.sq, `[전제] ${mode} ${n} square 단추`).not.toBeNull();
   const s0 = await panelScroll(page);
   await page.mouse.click(g.sq[0], g.sq[1]);
