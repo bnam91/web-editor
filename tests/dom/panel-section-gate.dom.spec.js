@@ -82,7 +82,8 @@ const CATALOG_FORM_BLOCKS = ['frame', 'modal-block', 'banner02-block', 'zoom-blo
  *   divider-block(33 · f3 가름 g1-42-leads 4cb5cba9: indiv-pad 가 section-layout@main · 다리 shape.js:77) ·
  *   laurel-block(44 · f3 가름: lrl-all-height-num layout@main only 44 · 다리 shape.js:87) */
 const CATALOG_FORM_BLOCKS_ON = ['page', 'divider-block', 'laurel-block',
-  /* 탑-b 가름 g1-42-card-tb 87179429(31·35·36·43 · indiv-pad 등 section-layout@main · 다리 card.js:113·130·144·168) */ 'comparison-block', 'step-block', 'chat-block', 'canvas-block'];
+  /* 탑-b 가름 g1-42-card-tb 87179429(31·35·36·43 · indiv-pad 등 section-layout@main · 다리 card.js:113·130·144·168) */ 'comparison-block', 'step-block', 'chat-block', 'canvas-block',
+  /* f7 가름(annot-label-pad-num = section-layout@main indiv-pad · apply.js:216-226 절 합침) */ 'annotation-block'];
 const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/];
 /* ⑶ «special 뒤 position» = 걷음에서 뺌(지디 판 · f8: 카탈로그 order 는 position 맨 앞 · 이 줄은 Component·Design 두 탭을 한 DOM 차례로 잰 탓).
  *   대신 탭마다 따로 잼(탭 = 앱 COMP_SEC 식 · data-sec-tab 은 예외 절에만 붙음): Design 절 차례에서 position 이 맨 앞 · Component = kind → content → special 부분열 · 둘이 다른 탭 —
