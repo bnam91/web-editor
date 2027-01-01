@@ -73,6 +73,9 @@ test('G0 [전제] 명단이 낡지 않았다 — UNMIGRATED 의 이름은 전부
  *   ⑵ 크기(Dimensions)·패딩 칸 = layout 절(표준 섹션·블럭 패널은 Dimensions·여백이 Layout 절 안 · SECTION_SEC.layout)
  *   ⑶ special 뒤 position(47·68 표준 절 차례)
  *   걷은 줄은 [measure] 로 늘 찍음 · 나머지 꼴(data-own·Card·Bubble·layoutguide 등)은 그대로 잼(남 몫) · G2·G4 판정기 양성대조 손 0 */
+/* ★좁힘(지디 판 · 23cdb7af0e 넓힘 꼴 바로잡음): 걷음은 «카탈로그 대조를 본 블럭 명단» 안에서만 — 지금 = 미카사(프레임 리드) 본 28 frame · 38 modal · 47 banner02 · 68 zoom · section.
+ *   남 블럭 줄은 같은 꼴이어도 그대로 빨(그 리드 봄 오면 명단에 덧) */
+const CATALOG_FORM_BLOCKS = ['frame', 'modal-block', 'banner02-block', 'zoom-block', 'section'];
 const CATALOG_FORM = [/^소유 위반: \S+ 는 padding 절 속성인데 (size|layout) 절에 있다$/, /^소유 위반: \S+ 는 size 절 속성인데 layout 절에 있다$/, /^순서 위반: special 뒤에 position$/];
 test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨·힌트가 정본과 같다', async ({ page }) => {
   const errs = await scene(page);
@@ -92,7 +95,7 @@ test('G1 이관된 블록 패널 — 절 순서·제목·중복·머리·라벨�
     for (const b of judgePanel(await readPanel(page), SPEC)) fails.push(`${name}: ${b}`);
   }
   expect(judged, '[전제] 파일럿 둘은 판정에 들어갔다').toEqual(expect.arrayContaining(['gap-block', 'bridge-block']));
-  const form = fails.filter((f) => CATALOG_FORM.some((r) => r.test(f.replace(/^[^:]+: /, ''))));
+  const form = fails.filter((f) => CATALOG_FORM_BLOCKS.includes(f.split(': ')[0]) && CATALOG_FORM.some((r) => r.test(f.replace(/^[^:]+: /, ''))));
   console.log(`[measure] G1 카탈로그 절 꼴로 걷음 ${form.length}: ${JSON.stringify(form)}`);
   expect(fails.filter((f) => !form.includes(f))).toEqual([]);
   expect(errs, errs.join(' | ')).toEqual([]);
