@@ -864,9 +864,9 @@ test('12행 양성: --rev HEAD 와 작업트리 — 같은 나무면 판정 같�
 /* 12행 기준판 낡음 — 가짜 git 말고 임시 진짜 저장소로 deriveBase 를 잰다(고침 속 git 부름 꼴을 안 봐도 같은 잣대 · 지디 판)
  *   음성(hf 꼴): 더 새 태그 v0.9.15-hf.1 이 origin/main 조상 = 안 멈춤(ok)
  *   양성(낡음): 더 새 태그 v0.9.16 이 main 에 안 합쳐짐 = 멈춤(ok false → CLI 는 HARNESS_ERROR 3) */
-import os from 'os';
+import { mkTmpRoot } from './_tmproot.js';   // 임시 루트 임자 = _tmproot.js(tmproot-sole-owner · 지우기도 거기서)
 function tmpRepo(build, { suffix = true } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tokenlint-base-'));
+  const dir = mkTmpRoot('tokenlint-base-');
   const g = (...a) => cp.spawnSync('git', ['-C', dir, ...(suffix ? ['-c', 'versionsort.suffix=-hf'] : []), '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { encoding: 'utf8' });
   g('init', '-q', '-b', 'main');
   /* 날짜 못박음(탑 ×4 흔들림: 한 초 안 커밋이면 describe 걷기 차례가 갈려 고름이 판마다 다름) — 커밋마다 제 시각 */
@@ -874,10 +874,9 @@ function tmpRepo(build, { suffix = true } = {}) {
   const dated = (f) => { const when = `${tick++} +0000`; const e = { ...process.env, GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when }; return f(e); };
   const gd = (...a) => dated((env) => cp.spawnSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', env }));
   const c = (m) => { gd('commit', '-q', '--allow-empty', '-m', m); return g('rev-parse', 'HEAD').stdout.trim(); };
-  try { build(g, c, gd); g('update-ref', 'refs/remotes/origin/main', 'main');
-    const seen = { describe: g('describe', '--tags', '--abbrev=0', 'origin/main').stdout.trim(), versionTop: g('tag', '--list', 'v[0-9]*', '--merged', 'origin/main', '--sort=-v:refname').stdout.split('\n')[0] };
-    return { dir, seen, d: deriveBase((...a) => g(...a)) }; }
-  finally { fs.rmSync(dir, { recursive: true }); }
+  build(g, c, gd); g('update-ref', 'refs/remotes/origin/main', 'main');
+  const seen = { describe: g('describe', '--tags', '--abbrev=0', 'origin/main').stdout.trim(), versionTop: g('tag', '--list', 'v[0-9]*', '--merged', 'origin/main', '--sort=-v:refname').stdout.split('\n')[0] };
+  return { dir, seen, d: deriveBase((...a) => g(...a)) };
 }
 test('12행 음성: 더 새 태그가 origin/main 조상(hf 꼴) = 기준판 안 멈춤', () => {
   /* 장면(탑 흔들림 본 뒤 · srv 진짜 꼴 describe(main)=v0.9.15 · hf.1 main 조상): hf 가지 = v0.9.14 에서 갈림 · hf 커밋이 v0.9.15 보다 먼저 · 그 뒤 main 에 --no-ff 합침 */
