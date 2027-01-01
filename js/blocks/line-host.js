@@ -33,8 +33,6 @@ import { panelRenderedColor } from '../props/_panel-rendered.js';   // ★D2 —
 const _HINT_EN = {
   '줄을 한 번 더 누르면 줄 편집 · 두 번 누르면 글자 편집': 'Click the line again to edit lines · double-click to edit text',
   '메시지를 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집': 'Click the message again to edit lines · double-click a line to edit text',
-  '칸을 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집': 'Click the cell again to edit lines · double-click a line to edit text',
-  '카드를 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집': 'Click the card again to edit lines · double-click a line to edit text',
 };
 const _hintTr = (s) => (Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean) && _HINT_EN[s]) || s;
 
@@ -420,7 +418,6 @@ export function lnBakeCmp(block, r, c) {
 export function lnCmpHost(block) {
   return _baseHost(block, {
     kind: 'comparison', cAxis: true, cellMark: true, limitLabel: '칸 한 개에',
-    noHitHint: '칸을 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집',
     head: (r, c, li) => (li === null ? `Column ${c + 1} · Row ${r + 1} · No lines — adding a line makes the current text the first line` : `Column ${c + 1} · Row ${r + 1} · Line ${li + 1}`),
     getLines: (r, c) => lnCmpLines(block, r, c),
     rowOk: (r, c) => { const row = _cmpCellRow(block, r, c); return !!row && row.type !== 'image'; },
@@ -464,7 +461,6 @@ export function lnLaurelHost(block) {
   const cellLines = (r, lines) => ({ cellLines: { cell: r, lines } });
   return _baseHost(block, {
     kind: 'laurel', kinds: LAUREL_LN_KINDS, limitLabel: '칸 한 개에', imgDefaultH: LAUREL_IMG_DEFAULT_H,
-    noHitHint: '칸을 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집',
     head: (r, c, li) => (li === null ? `${where(r)} · Select or add a line` : `${where(r)} · Line ${li + 1}`),
     getLines: (r) => lnLaurelLines(block, r),
     rowOk: (r) => Number.isInteger(r) && r >= 0 && r < _lrlCells(block).length,
@@ -515,7 +511,6 @@ export function lnCardLines(block, r) {
 export function lnCardHost(block) {
   return _baseHost(block, {
     kind: 'card', limitLabel: '카드 한 칸에',
-    noHitHint: '카드를 한 번 더 누르면 줄 편집 · 줄을 두 번 누르면 글자 편집',
     head: (r, c, li) => (li === null ? `Card ${r + 1} · Select or add a line` : `Card ${r + 1} · Line ${li + 1}`),
     getLines: (r) => lnCardLines(block, r),
     rowOk: (r) => _cvbSingleSlot(block) && Number.isInteger(r) && r >= 0 && r < _cvbCardCount(block),
