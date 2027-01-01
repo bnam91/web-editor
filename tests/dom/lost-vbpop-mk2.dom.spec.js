@@ -44,6 +44,10 @@ async function popScene(page, on, sc, mode) {
     window.renderVector(b); window.deselectAll?.(); b.scrollIntoView({ block: 'center' }); window.__u4T = b; window.openPanelForBlock(b);
   }, svg);
   await settle(page, n + ' 패널');
+  /* [전제] 장면 판정(f8 청 · 다리 asset.js:104 판정 그대로): 69m = block._dstdVecMulti 참 · 69 = 거짓 · 켬 판만 단언(다리 = 켬 길) · 끔 판은 값만 적음 */
+  const multi = await page.evaluate(() => !!window.__u4T._dstdVecMulti);
+  if (on.length) expect(multi, `[전제] ${mode} ${n} 장면 _dstdVecMulti = ${n === '69m'}`).toBe(n === '69m');
+  else console.log(`[${mode} ${n}] _dstdVecMulti = ${multi}`);
   let tab = null;
   for (const tb of ['design', 'component']) { await tabTo(page, tb); if (await vis(page, '#panel-right #vb-stroke-more')) { tab = tb; break; } }
   expect(tab, `[전제] ${mode} ${n} ⫶(#vb-stroke-more) 보이는 탭`).not.toBeNull();
