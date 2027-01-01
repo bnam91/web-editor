@@ -102,7 +102,8 @@ async function spot(page, val, [nn, add, cls], board, { post = null, row = false
 /* 자리 읽개(지디 판 · 대성 r779 장면): id/선택자 마다 보이는 그 칸의 title(없으면 null) */
 const R_TITLE_OF = (sels) => sels.map((q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? e.getAttribute('title') : null; });
 const R_FLOW = () => { const r = document.querySelector('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]'); return r && r.getClientRects().length ? [r.outerHTML] : [null]; };
-const R_FLOW_WHY = () => [...document.querySelectorAll('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"] [title]')].map((e) => e.getAttribute('title'));
+/* ② 막힌 단추 까닭만(지디 판): 흐름 줄 안 disabled/aria-disabled 단추의 title */
+const R_FLOW_WHY = () => [...document.querySelectorAll('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"] :is(button[disabled], [aria-disabled="true"])[title]')].map((e) => e.getAttribute('title'));
 const CVB_CARD = () => { const b = document.getElementById('std6b'); window.cvbCardSelect(b, [0]); window.showSimpleCardProperties(b); };
 const SPOTS = [
   ['①', 'card', ['36', 'addChatBlock()', 'chat-block'], { sels: ['#panel-right .prop-block-label'] }, '챗 이름줄 편집 안내 title(메시지 안 고름 · 기본 셋)'],   // 대성 r780 · 같은 글 재는 시험 = rpqa-shared-s7:20
