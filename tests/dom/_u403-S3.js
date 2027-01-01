@@ -152,7 +152,7 @@ const JUDGE0 = async (J, modRow, MOD_APP) => {
     const ASM = await import(new URL('js/dstd/asm.js', location.href).href);
     const mods = ['_helpers', '_layout-section', '_position-section', '_panel-frame', '_section-spec', 'color-picker', '_fill-section', '_stroke-section', '_effects-section', '_appearance-section', '_typo-section', '_img-pick', 'color-var-chips', '_grid-picker'];
     const APP = Object.assign({}, ...(await Promise.all(mods.map((m) => import(new URL(`js/props/${m}.js`, location.href).href)))));
-    const box = document.createElement('div'); box.innerHTML = ASM.sectionLook(APP, [row]); box.querySelectorAll('.idline').forEach((e) => e.remove());
+    const box = document.createElement('div'); box.innerHTML = ASM.sectionLook(APP, [row], J.ign ? undefined : B);   /* 블럭 번호 넘김(U403-S3-JUDGE-BLOCKNO-01 · 지디 판) = 앱 apply 와 같은 not/end 갈래로 칸을 그림 · J.ign(양성대조 · 규칙 걷음) 이면 번호 0 */ box.querySelectorAll('.idline').forEach((e) => e.remove());
     const r = box.querySelector(`[data-rid="${CSS.escape(row.rid)}"]`) || box;
     const out = ownSlots(r).map((s) => ({ k: kOf(s), kids: s.children.length, ctl: s.querySelectorAll(CTRL).length }));
     out.nested = !!r.querySelector('[data-rid]');   // 모듈 그리개가 안 줄을 그렸나(apply.js:101 !row.querySelector('[data-rid]') 와 같은 잣대)
