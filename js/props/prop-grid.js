@@ -2910,7 +2910,7 @@ function _childGapRowHtml(block) {
   const v = window.gridChildGap?.(block) ?? 24;
   const lo = window.GRID_CHILD_GAP_MIN ?? 0, hi = window.GRID_CHILD_GAP_MAX ?? 80, st = window.GRID_CHILD_GAP_STEP ?? 2;
   return `
-      <div data-scope="block" title="${_fc('Gap between the grid and the blocks below, and between those blocks (px)', '격자와 아래 블럭 사이·블럭끼리 간격(px)')}">${layoutSlotNumberHTML({ id: 'grd-child-gap-number', label: '블럭 간격', value: v, min: lo, max: hi, step: st })}</div>`;   // 표준 Layout L4 블럭 슬롯 숫자(슬라이더 걷음 · id·키·범위·step 무변)
+      <div data-scope="block" title="${_fc('Gap between the grid and the blocks below, and between those blocks (px)', '격자와 아래 블럭 사이·블럭끼리 간격(px)')}">${layoutSlotNumberHTML({ id: 'grd-child-gap-number', label: _fc('Block gap', '블럭 간격'), value: v, min: lo, max: hi, step: st })}</div>`;   // 표준 Layout L4 블럭 슬롯 숫자(슬라이더 걷음 · id·키·범위·step 무변)
 }
 
 /* ── G19 「＋ 블럭 넣기 ▾」 — 그리드 «밑»에 블럭을 쌓는다(블럭 선택 + T/G/K 는 지금처럼 «뒤 형제»: insert-anchor G3).
