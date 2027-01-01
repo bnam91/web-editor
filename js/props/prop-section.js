@@ -804,7 +804,7 @@ async function showSectionProperties(sec) {
             const tpls = window.loadTemplates ? window.loadTemplates() : [];
             const folders = window.listTemplateFolders?.(tpls) || [];
             if (!folders.length) folders.push('내 템플릿');
-            return folders.map(f => `<option value="${f.replace(/"/g,'&quot;')}">${f.replace(/</g,'&lt;')}</option>`).join('') +
+            return folders.map(f => `<option value="${f.replace(/"/g,'&quot;')}">${_fr({ '레거시': 'Legacy', '내 템플릿': 'My templates' }[f], '') || f.replace(/</g,'&lt;')}</option>`).join('') +
               `<option value="__new__">${_fr('New folder...', '새 폴더...')}</option>`;
           })()}
         </select>
