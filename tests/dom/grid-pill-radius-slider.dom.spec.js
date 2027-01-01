@@ -39,6 +39,32 @@ async function openLineSec(page, probe = '#grd-badge-radius') {
   if (await page.locator('#grd-line-body').isHidden()) await page.locator('#grd-line-toggle').click();
   await expect(page.locator('#grd-line-body')).toBeVisible();
 }
+/* 켬 짝 판 = 블럭 29·37·55 × all-on·only-chart(지디 판 ②) — FAMILY overlay(앱 파일 손 0) · 장면 = add*Block(_c7-scene 추가식) 뒤 그 블럭 칸을 이 시험 줄로 갈음
+ *   37·55 에 같은 줄이 안 닿으면 [전제](칸 id 있음)가 빨로 드러난다 */
+const ON_BLOCKS = [['29', 'addGridBlock()'], ['37', 'addInfographicBlock()'], ['55', 'addDuoBlock()']];
+const ON_MODES = ['all-on', 'only-chart'];
+const famOverlay = (mode) => { const fs = require('fs'), path = require('path');
+  return new Map([['/js/dstd/apply.js', fs.readFileSync(path.join(ROOT, 'js/dstd/apply.js'), 'utf8').replace(/^(export const FAMILY = \{[^}]*\})/m,
+    (m) => m.replace(/(\w+)\s*:\s*(true|false)/g, (_, k) => `${k}: ${mode === 'all-on' || k === 'chart'}`))]]); };
+async function setupOn(page, { add, mode, cols, li, probe }) {
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await bootApp(page, { overlay: famOverlay(mode) });
+  const fam = await page.evaluate(() => ({ ...(window.dstdApply?.FAMILY || {}) }));
+  expect(Object.keys(fam).length, '[전제] FAMILY 읽힘').toBeGreaterThan(0);
+  expect(Object.entries(fam).filter(([k, v]) => v !== (mode === 'all-on' || k === 'chart')).map(([k]) => k), `[전제] ${mode} 판`).toEqual([]);
+  const got = await page.evaluate(({ add, cols, li }) => {
+    document.querySelectorAll('#canvas .section-block').forEach((s) => s.remove());
+    window.deselectAll?.(); window.addSection(); const before = new Set(document.querySelectorAll('.grid-block'));
+    (0, eval)(add);
+    const g = [...document.querySelectorAll('#canvas .grid-block')].find((e) => !before.has(e)); if (!g) return { grid: false };
+    g.id = 'gG'; g.dataset.cols = JSON.stringify(cols); if (g.dataset.rows) g.dataset.rows = JSON.stringify([{ height: 'auto' }]);
+    window.renderGridBlock(g); window.deselectAll?.(); window.selectBlock(g); window.showGridProperties(g, { r: 0, c: 0, li }); window.clearHistory?.();
+    return { grid: true };
+  }, { add, cols, li });
+  expect(got, `[전제] ${add} 가 grid-block 을 만듦`).toEqual({ grid: true });
+  await expect.poll(() => page.evaluate((p) => !!document.querySelector(p), probe), { timeout: COND_MS, message: `[전제] ${add} · ${mode} 패널에 ${probe}(같은 줄 닿음)` }).toBe(true);
+  await showAny(page, probe);
+}
 const st = (page) => page.evaluate(() => ({
   slider: document.getElementById('grd-badge-radius-slider')?.value, number: document.getElementById('grd-badge-radius')?.value,
   radius: JSON.parse(document.getElementById('gG').dataset.cols)[0].lines[0].radius ?? null,
@@ -59,16 +85,15 @@ test('R1 구분선 줄과 같은 꼴 · 빈 칸 = 슬라이더 끝 · 끝 ≥ �
 });
 
 /* R1 켬 짝(결과 R17H·GLFB4 본 뒤 · 켬 기대 갈음 · 근거 = 카탈로그 29 표준 줄 + 대성 산 화면 ③: 켬 다리 chart.js:75 가 슬라이더·숫자를 첫 칸 하나에
- *   같이 꽂아 막대가 손잡이만 남음 · 고침 = 숫자를 둘째 칸) — 늘 돎(빈 통과 0): 슬라이더·숫자 둘 다 보이고 «다른 .slot» · 막대 ≥ 40 · 범위·빈 칸 값은 R1 과 같음 */
-test('R1 켬 짝 — 슬라이더·숫자 둘 다 보이고 다른 칸 · 빈 칸 = 슬라이더 끝 · 끝 ≥ 기본 알약 높이의 반', async ({ page }) => {
-  await setup(page);
-  expect(await page.evaluate(() => !!window.dstdApply?.FAMILY?.chart), '[전제] 켬 판(FAMILY.chart)').toBe(true);
+ *   같이 꽂아 막대가 손잡이만 남음 · 고침 = 숫자를 둘째 칸) — 늘 돎(빈 통과 0): 슬라이더·숫자 둘 다 보이고 «다른 .slot» · 막대 ≥ 제 .slot × 0.8(f8 꼴 · 날 40 걷음) · 블럭 29·37·55 × all-on·only-chart · 범위·빈 칸 값은 R1 과 같음 */
+for (const [blk, add] of ON_BLOCKS) for (const mode of ON_MODES) test(`R1 켬 짝 ${blk} · ${mode} — 슬라이더·숫자 둘 다 보이고 다른 .slot · 막대 ≥ 제 .slot × 0.8 · 빈 칸 = 슬라이더 끝 · 끝 ≥ 기본 알약 높이의 반`, async ({ page }) => {
+  await setupOn(page, { add, mode, cols: [{ width: 1, lines: [{ type: 'body', text: 'Pill', bg: BG }, { type: 'body', text: 'A' }] }, { width: 1, lines: [{ type: 'body', text: 'B' }] }], li: 0, probe: '#grd-badge-radius-slider' });
   const g = await page.evaluate(() => { const s = document.getElementById('grd-badge-radius-slider'), n = document.getElementById('grd-badge-radius');
     const vis = (e) => !!e && e.getClientRects().length > 0;
     const ss = s?.closest('.slot'), ns = n?.closest('.slot');
-    return { slider: vis(s), number: vis(n), slots: !!ss && !!ns, sameSlot: !!ss && ss === ns, barOk: !!s && s.offsetWidth >= 40 }; });
-  /* 막대 폭 ≥ 40 = 대성 제안 값(고치기 전 12 · 고친 뒤 56 · 끔 75) · 판 f8 · offsetWidth = 레이아웃 px(Z3) */
-  expect(g, '★켬 슬라이더·숫자 둘 다 보이고 서로 다른 .slot · 막대 ≥ 40(대성 ③ · 막대 손잡이만)').toEqual({ slider: true, number: true, slots: true, sameSlot: false, barOk: true });
+    return { slider: vis(s), number: vis(n), slots: !!ss && !!ns, sameSlot: !!ss && ss === ns, barOk: !!s && !!ss && s.offsetWidth >= ss.offsetWidth * 0.8 }; });
+  /* 막대 ≥ 제 .slot offsetWidth × 0.8(f8 꼴 · 레이아웃 px = Z3) — 한 칸에 둘이면 막대가 손잡이만(대성 ③ 12px) */
+  expect(g, '★켬 슬라이더·숫자 둘 다 보이고 서로 다른 .slot · 막대 ≥ 제 .slot × 0.8(대성 ③ · 막대 손잡이만)').toEqual({ slider: true, number: true, slots: true, sameSlot: false, barOk: true });
   const sl = await page.evaluate(() => { const s = document.getElementById('grd-badge-radius-slider'); return { min: s.min, max: s.max, step: s.step }; });
   expect(sl).toEqual({ min: '0', max: '40', step: '1' });
   expect(await st(page)).toEqual({ slider: '40', number: '', radius: null, css: '999px' });
