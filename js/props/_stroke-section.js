@@ -74,7 +74,7 @@ const JOIN_OPTS = [['miter', 'Miter', '<path d="M3 10V3h7" stroke-linejoin="mite
 /** 스타일 목록 — CSS 테두리 블럭 = 실선·점선·점(dotted 유지 · 지디 261124 (가)) · SVG 블럭 = 실선·점선(단계 3-2 에서 «사용자»+수치) · 값 = 그 블럭 옛 값 그대로 */
 export const STROKE_STYLES_CSS = Object.freeze([['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted']]);   // S1(Q2 · DESIGN-LABEL-WORDS-UNIFY-01): 보이는 글 영어(값 무변)
 export const STROKE_STYLES_SVG = Object.freeze([['solid', 'Solid'], ['dashed', 'Dashed']]);
-const _STROKE_EN = () => Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);   // 까닭 글 영어 = 깃발 켬만(대성 e030771 낱말 답) · 그릴 때 읽음(getter) · 끔 = 옛 한글 · shortcut: 묶음별 아닌 아무 깃발 켬 · 깃발 하나씩 끄는 판 생기면 블럭 제 묶음으로(0.9.17 STD6-KOFIX-FAMILY-FLAG)
+const _STROKE_EN = () => Object.values(globalThis.dstdApply?.FAMILY || {}).some(Boolean);   // 까닭 글 영어 = 깃발 켬만(대성 e030771 낱말 답) · 그릴 때 읽음(getter) · 끔 = 옛 한글 · shortcut: 묶음별 아닌 아무 깃발 켬 — getter 라 블럭을 못 받음(쓰는 곳 15 파일) · 0.9.17 24행 에서 회전·Templates 만 제 묶음(stdEnFor) · 이건 남김(지디 ⓐ) · 묶음 하나 끈 판에서 이 까닭 글만 영어로 남을 수 있음
 export const STROKE_POP_WHY = Object.freeze({ get css() { return _STROKE_EN() ? "Dash length isn't available for this block yet" : '이 블럭은 아직 점선 길이를 못 그려요'; }, get soon() { return _STROKE_EN() ? 'Coming soon' : '곧 지원'; }, get noCorner() { return _STROKE_EN() ? 'This block has no corners' : '꼭짓점이 없는 블럭이에요'; } });
 
 /**

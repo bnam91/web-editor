@@ -324,6 +324,7 @@ export function dstdApply(panel, block) {
 }
 dstdApply.FAMILY = FAMILY;
 dstdApply.FAMILY_SEL = FAMILY_SEL;   /* props _helpers stdFold 가 전역으로 읽음(import 순환 0) */
+dstdApply.famOf = famOf;   /* 0.9.17 24행 STD6-KOFIX-FAMILY-FLAG — props _helpers stdEnFor 가 «블럭 제 묶음 켬» 으로 읽음 */
 /* 그린 «뒤» 덧붙은 Component 절(13 라이너 Liner·Curve = liner-transform.js placeTextPanelSection) 에 Component 문서만 다시 — 깃발 끔·compDoc 없음 = 손 0 */
 dstdApply.comp = (panel, block) => {
   const fam = famOf(block);

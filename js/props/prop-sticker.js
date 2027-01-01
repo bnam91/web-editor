@@ -275,7 +275,7 @@ export function showStickerProperties(block) {
         <button class="prop-action-btn secondary" id="stk-icon-replace" style="width:100%;">Choose icon</button>
       </div>`);
     put('position', `
-      ${positionSectionHTML({ prefix: 'stk-icon', posEl: null, xy: false, rot: { p: 'stk-icon', numberId: 'stk-icon-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`);
+      ${positionSectionHTML({ prefix: 'stk-icon', posEl: null, xy: false, rot: { block, p: 'stk-icon', numberId: 'stk-icon-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}`);
     put('size', layoutSizeRowHTML({ prefix: 'stk-icon', one: { id: 'stk-icon-size-num', label: 'Size', icon: 'px', min: 16, max: 600, value: parseInt(block.dataset.size) || 64 } }));   // ★표준 Layout(C2) — 옛 슬라이더 stk-icon-size 걷음 · 숫자 칸 id·범위 무변
     put('fill', `
       ${fillSectionHTML({ prefix: 'stk-icon-fill', removeWhy: (window.dstdApply?.FAMILY?.sticker ? "Can't remove yet — the icon would disappear" : '아이콘이 안 보이게 되는 길이라 지금은 못 지워요'), colorHtml: colorFieldHTML({ idPrefix: 'stk-icon-color', hex: _stkIconShown, alpha: parseAlphaFromColor(_stkIconShown) }).replace('<div class="prop-color-field">', '<div class="prop-color-field" title="SVG가 currentColor를 쓰는 아이콘만 색상이 반영됩니다.">') }).replace('class="ui-fill"', 'class="ui-fill" id="stk-icon-fill-box"')}`);   // rpqa g2#19 — 늘 보이는 prop-hint 문장 → 색 칸 title
@@ -338,7 +338,7 @@ export function showStickerProperties(block) {
     <div id="stk-size-section">
       <div id="stk-size-row">${layoutSizeRowHTML({ prefix: 'stk', one: { id: 'stk-size-num', label: 'Size', icon: 'px', min: 10, max: 600, value: size } })}</div>
     </div>`);   // ★표준 Layout(C2) — 옛 슬라이더 stk-size 걷음 · 줄 id stk-size-row(시험이 보임 판정) 남김
-    put('position', positionSectionHTML({ prefix: 'stk', posEl: null, xy: false, rot: { p: 'stk', numberId: 'stk-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }));   // std128 W5 — 원·사각·톱니·마킹 회전(렌더는 옛부터 dataset.rotation 을 그림 sticker-block.js:165 · 글·아이콘 스티커와 같은 꼴 · X/Y = 좌표 키 다름이라 안 냄)
+    put('position', positionSectionHTML({ prefix: 'stk', posEl: null, xy: false, rot: { block, p: 'stk', numberId: 'stk-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }));   // std128 W5 — 원·사각·톱니·마킹 회전(렌더는 옛부터 dataset.rotation 을 그림 sticker-block.js:165 · 글·아이콘 스티커와 같은 꼴 · X/Y = 좌표 키 다름이라 안 냄)
     put('typography', _stkTypo({ sizeMin: 6, sizeMax: 150 }) + `
       <div class="prop-color-row" id="stk-txt-row" data-own="typography" style="display:${isCountNone ? 'none' : 'flex'};">${/* A1(지디 261128 · g2#7) — 글자색 = Typography · Fill = 배경만 · 낱말 «글자 색»(라벨 색과 띄어쓰기 같게) · id·키 무변 */ ''}
         <span class="prop-label">Text color</span>
@@ -421,7 +421,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
       ${appearanceSectionHTML({ prefix: 'stk-t', op: { value: window.readBlockOpacity?.(block) ?? 100 }, radius: { numberId: 'stk-t-radius-num', corners: readCorners(block.dataset, 'cornerRadius', block.dataset.cornerRadius), value: tCornerR, max: 400 } }).replace('class="ui-appearance"', 'class="ui-appearance" id="stk-t-app"')}   <!-- ★표준 Appearance A3(현빈 261124 · 시안 #mkp-appstd) — 옛 슬라이더 걷음 · 숫자 칸 id·키·범위 무변 -->`);
     put('position', `
     <div id="stk-text-rot-section">
-      ${positionSectionHTML({ prefix: 'stk-t', posEl: null, xy: false, rot: { p: 'stk-t', numberId: 'stk-t-rot-num', value: tRotation, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}
+      ${positionSectionHTML({ prefix: 'stk-t', posEl: null, xy: false, rot: { block, p: 'stk-t', numberId: 'stk-t-rot-num', value: tRotation, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } })}
     </div>`);
   }
   if (isGlow) put('effects', glowSectionHTML(block));
@@ -429,7 +429,7 @@ ${std ? /* ⑤ F5-a 197·130 — 늘 보이는 슬라이더 셋 걷음 = 표준 
   for (const [k, html] of Object.entries(extra)) if (k !== 'special' && k !== 'appearanceRadius') put(k, html);
   /* S13 g2#12(블럭 사이 꼴 · 탑 261128) — 이펙트·코인 스티커도 Position = Rotation(원·사각·글·아이콘 스티커와 같은 부품 · 같은 칸 stk-rot-num · 키 rotation 그대로 — 그리개가 이미 이 둘을 돌린다 sticker-block.js _stkRotCss)
      형광펜(면) = 그리개가 회전을 안 읽어 걷음 대상 아님(새 기능) · 화살표 = 각도 = 두 끝점(뜻한 꼴) */
-  if (isGlow || isCoin) put('position', positionSectionHTML({ prefix: 'stk', posEl: null, xy: false, rot: { p: 'stk', numberId: 'stk-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }));
+  if (isGlow || isCoin) put('position', positionSectionHTML({ prefix: 'stk', posEl: null, xy: false, rot: { block, p: 'stk', numberId: 'stk-rot-num', value: parseFloat(block.dataset.rotation) || 0, flipH: block.dataset.flipH === '1', flipV: block.dataset.flipV === '1' } }));
   /* dev B2·B3(톱니 스탬프 · 인증마크) — U5 틀 위로 옮겨 심음: 블록 고유 절(special)로, 옛 절 id 는 sec id 로 남긴다(배선이 id 로 찾는다). */
   const _stkSpecials = [];
   if (_hlbSpecialHTML) _stkSpecials.push(sec('special', _hlbSpecialHTML, { title: 'Highlight' }));   // 선 형광펜 = Special «Highlight»(위 _hlbSpecialHTML 머리말)
