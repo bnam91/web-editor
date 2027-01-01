@@ -126,29 +126,36 @@ for (const [mode, on] of MODES) for (const scene of ['block', 'icon', 'card']) t
 });
 
 /* ── 덧 둘(지디 판 · 대성 잼 뒤) ──
- * ① 장면 셋 마다 보이는 «색 줄» 이름표 목록(있는 탭 통틀어 · 줄 = .prop-color-hex 든 [data-rid] · 이름표 = .prop-label/.labtxt 글) = 같은 spec all-off 판(따로 창) 목록(f8)
- * ② Title·Description·Icon color 값 한 번씩 바꿈(hex 칸 12AB34 + Enter) → 블럭 반영(블럭 outerHTML 에 12ab34 또는 rgb(18, 171, 52) · 탑-b) */
-const colorRows = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right [data-rid]')].filter((r) => r.getClientRects().length && r.querySelector('.prop-color-hex') && !r.parentElement.closest('[data-rid]'))
-  .map((r) => (r.querySelector('.prop-label, .labtxt')?.textContent || '').trim()));
+ * ① 장면 셋 마다 보이는 색 줄 목록(있는 탭 통틀어 · .prop-color-hex 마다 «이름|견본 보임») = 같은 spec all-off 판(따로 창) 목록(f8 · 대성 잼 식)
+ * ② Title·Description·Icon color 값 한 번씩 바꿈(hex 칸 12AB34 + Enter) → dataset titleColor/descColor/iconColor = #12ab34 · Title·Description 은 그려진 글 색도(탑-b · 대성 잼 · 지킴용 = A 켬도 초 기대) */
+/* 색 줄 = 보이는 .prop-color-hex 마다 «이름(aria-label · 없으면 id) | 견본 보임»(id 의 -hex/-raw → -pick · 그 pick 의 .prop-color-swatch 가 있고 보이고 폭 < 40) — 끔 패널엔 [data-rid] 0 이라 줄 잡는 식 갈음(대성 잼) */
+const colorRows = (page) => page.evaluate(() => [...document.querySelectorAll('#panel-right .prop-color-hex')].filter((h) => h.getClientRects().length).map((h) => {
+  const pid = (h.id || '').replace(/-(hex|raw)$/, '-pick'), pk = pid ? document.getElementById(pid) : null, sw = pk ? (pk.closest('.prop-color-swatch') || null) : null;
+  const shown = !!(sw && sw.getClientRects().length && sw.getBoundingClientRect().width < 40);
+  return `${h.getAttribute('aria-label') || h.id}|${shown ? '견본' : '견본 없음'}`; }));
 async function colorLabels(page) { const tabs = await page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right [data-rp-tab="${t}"]`)));
   const out = []; for (const tb of (tabs.length ? tabs : [null])) { if (tb) await tabTo(page, tb); out.push(...await colorRows(page)); } return out.sort(); }
-async function sceneAt(page, on, scene) {
+async function sceneAt(page, on, scene, withDesc = false) {
   await page.setViewportSize({ width: 1500, height: 1100 });
   const errs = await bootApp(page, { overlay: famOverlay(on) });
   await page.waitForFunction(() => typeof window.dstdApply === 'function', null, { timeout: 20000 });
-  const id = await cardBlock(page, scene); await settle(page, scene + ' 패널'); return { errs, id };
+  const id = await cardBlock(page, scene);
+  /* Description color 칸 = 카드에 설명 글이 없으면 막힘(aria-disabled) → 그 장면만 카드마다 desc 글 넣음(대성 잼) */
+  if (withDesc) await page.evaluate((i) => { const b = document.getElementById(i); const cs = JSON.parse(b.dataset.cards || '[]'); cs.forEach((c, k) => { if (!c.desc) c.desc = '설명' + (k + 1); }); b.dataset.cards = JSON.stringify(cs); window.renderCanvas?.(b); window.openPanelForBlock?.(b); }, id);
+  await settle(page, scene + ' 패널'); return { errs, id };
 }
 for (const [mode, on] of MODES) for (const scene of ['block', 'icon', 'card']) test(`31 색 줄 이름표 ${mode} ${scene} = all-off 잣대`, async ({ page, browser }) => {
   let ref = null;
   if (on.length) { const rp = await browser.newPage(); try { await sceneAt(rp, [], scene); ref = await colorLabels(rp); } finally { await rp.close(); } }
   const { errs } = await sceneAt(page, on, scene);
   const got = await colorLabels(page); if (!ref) ref = got;
+  expect(ref.length, `[전제] ${mode} ${scene} all-off 잣대 색 줄 수 > 0 · ${JSON.stringify(ref)}`).toBeGreaterThan(0);
   expect.soft(got, `★${mode} ${scene} 보이는 색 줄 이름표 = all-off ${JSON.stringify(ref)}`).toEqual(ref);
   expect(errs, errs.join(' | ')).toEqual([]);
 });
-const EDIT = [['block', 'Title color', 'cvb-title-color-pick'], ['block', 'Description color', 'cvb-desc-color-pick'], ['icon', 'Icon color', 'cvb-icon-color-pick']];
-for (const [mode, on] of MODES) for (const [scene, name, pick] of EDIT) test(`31 ${name} 값 바꿈 ${mode} — 블럭 반영`, async ({ page }) => {
-  const { errs, id } = await sceneAt(page, on, scene);
+const EDIT = [['block', 'Title color', 'cvb-title-color-pick', 'titleColor', '.cvb-card-title'], ['block', 'Description color', 'cvb-desc-color-pick', 'descColor', '.cvb-card-desc'], ['icon', 'Icon color', 'cvb-icon-color-pick', 'iconColor', null]];
+for (const [mode, on] of MODES) for (const [scene, name, pick, key, drawn] of EDIT) test(`31 ${name} 값 바꿈 ${mode} — 블럭 반영`, async ({ page }) => {
+  const { errs, id } = await sceneAt(page, on, scene, key === 'descColor');
   const hx = pick === 'cvb-icon-color-pick' ? `document.getElementById('cvb-icon-color-hex') || ${HX(pick)}` : HX(pick);
   let shown = false;
   const tabs = await page.evaluate(() => ['design', 'component'].filter((t) => !!document.querySelector(`#panel-right [data-rp-tab="${t}"]`)));
@@ -156,6 +163,8 @@ for (const [mode, on] of MODES) for (const [scene, name, pick] of EDIT) test(`31
   expect(shown, `[전제] ${mode} ${name} hex 칸 보임`).toBe(true);
   await page.evaluate((e) => { const h = (0, eval)(e); h.setAttribute('data-mk2-hx', '1'); }, hx);
   const l = page.locator('#panel-right [data-mk2-hx="1"]'); await l.fill('12AB34'); await l.press('Enter');
-  await expect.poll(() => page.evaluate((i) => { const t = document.getElementById(i).outerHTML.toLowerCase(); return t.includes('12ab34') || t.includes('rgb(18, 171, 52)'); }, id), { timeout: 5000, message: `★${mode} ${name} 12AB34 → 블럭 반영` }).toBe(true);
+  /* 잣대(대성 잼 · 좁힘): dataset 열쇠 = #12ab34 · Title·Description 은 그려진 글(.cvb-card-title/-desc) 계산 색도 · Icon 은 이 장면에 그려진 곳 없음 = dataset 만 */
+  await expect.poll(() => page.evaluate(([i, k]) => (document.getElementById(i).dataset[k] || '').toLowerCase(), [id, key]), { timeout: 5000, message: `★${mode} ${name} 12AB34 → dataset.${key}` }).toBe('#12ab34');
+  if (drawn) await expect.poll(() => page.evaluate(([i, d]) => { const e = document.getElementById(i).querySelector(d); return e ? getComputedStyle(e).color : null; }, [id, drawn]), { timeout: 5000, message: `★${mode} ${name} 12AB34 → 그려진 글 ${drawn}` }).toBe('rgb(18, 171, 52)');
   expect(errs, errs.join(' | ')).toEqual([]);
 });
