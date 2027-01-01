@@ -113,7 +113,8 @@ export function wireAppearanceSection({ radius: r, op } = {}) {
 function _appWireCorners(r) {
   const one = document.getElementById(r.numberId);
   if (!one) return;
-  const row = one.closest('.ui-appearance');
+  /* 켬(dstd) = 다리가 한 값 칸만 표준 줄로 옮김 → 단추·모서리 덩이는 옛 .ui-appearance 에 남음 · 모서리 칸(${numberId}-tl)으로 그 덩이를 찾음(끔 = 첫 길 그대로) · 지디 270101 ③ */
+  const row = one.closest('.ui-appearance:has([data-part="corners"])') || document.getElementById(`${r.numberId}-tl`)?.closest('.ui-appearance');
   const btn = row?.querySelector('[data-part="end-slot"][id$="-corners"]'), box = row?.querySelector('[data-part="corners"]');
   const C = r.corners, min = r.min ?? 0;
   const show = (arr) => {   // 칸·단추를 지금 값으로(이력 0)
