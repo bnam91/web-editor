@@ -96,9 +96,17 @@ async function spot(page, val, [nn, add, cls], board, { post = null, row = false
   }, { add, cls, row });
   if (post) await page.evaluate(post);
   await settle(page, `${board} ${nn} 장면`);
-  return page.evaluate(read);
+  if (read !== R_TITLES) return page.evaluate(read);
+  const got = await page.evaluate(R_TITLES, STD_SEC);
+  console.log(`[measure] STD6 둘째 ① ${board} ${nn} 절 안 title(안 맞댐) 절 이름 ${JSON.stringify(await page.evaluate(() => window.__std6Skipped))}`);
+  return got;
 }
-const R_TITLES = () => [...document.querySelectorAll('#panel-right [title]')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('title'));
+/* ① 좁힘(지디 판): 표 칸 편집 안내 한 칸만 — 표준 디자인 절(이번에 못 고친 Appearance·Fill·Layout·Typography 까닭 title 등) 밖 title 만 맞댐 · 절 안 title = [measure] 이름만 */
+const STD_SEC = ['position', 'layout', 'size', 'padding', 'typography', 'fill', 'stroke', 'appearance', 'effects', 'gif', 'template'];
+const R_TITLES = (std) => { const out = [], skipped = [];
+  for (const e of document.querySelectorAll('#panel-right [title]')) { if (!e.getClientRects().length) continue; const sec = e.closest('.prop-section[data-sec]')?.dataset.sec;
+    if (sec && std.includes(sec)) skipped.push(sec); else out.push(e.getAttribute('title')); }
+  window.__std6Skipped = [...new Set(skipped)]; return out; };
 const R_FLOW = () => { const r = document.querySelector('#panel-right .prop-section[data-sec="position"] [data-float-align-row^="flow"]'); return r && r.getClientRects().length ? [r.outerHTML] : []; };
 const R_FILL = () => [...document.querySelectorAll('#panel-right .prop-section[data-sec="fill"] button[title], #panel-right .prop-section[data-sec="fill"] [role="button"][title]')].filter((e) => e.getClientRects().length).map((e) => e.outerHTML);
 const R_HINT = () => [...document.querySelectorAll('#panel-right .prop-hint')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim());
