@@ -2,7 +2,7 @@
  * 자리 일곱 = 고친 공용 까닭 글을 그리는 막힌 − 단추(앱 실측 프로브 1~4 · A 9901a529a 덤프 고정):
  *   04 #txt-fill-remove · 12 #qt-fill-remove · 30 #tbl-fill-remove · 카드 목록 #cdl-title/body/label-fill-remove · 31 고른 카드 #cvbsel-fill-remove
  *   (31 = 블럭 패널 #cvb-textbg-fill-remove 는 막힘 아님 · 대상 밖 · 고른 카드 = c7-fill-fx cardScene + clickCard 그대로)
- * 판 열하나 = all-on + only-<묶음> 아홉(켬 판 열 · 앱 가름 = 아무 깃발 켬이면 영어) + all-off(끔 판 하나)
+ * 판 열하나 = all-on + only-<묶음> 아홉 + all-off · 영어 = 12·30·31 은 제 묶음 켬 · 04·카드 목록 은 아무 깃발 켬(24행 기대 바뀜 · 아래 SPOTS)
  * 판마다 자리 일곱 × 두 탭(design·component) = 14 단언:
  *   켬 = title 글자째 «Can't remove — the text would become invisible»(대성 R18) · A = 빨 기대 · B = 초록
  *   끔 = 옛 한글 바이트 그대로(A·B 둘 다 초록) · 둘 다 aria-disabled="true"
@@ -38,24 +38,26 @@ async function cardScene(page) {
   await page.waitForFunction(() => document.querySelectorAll('#cvb_c7b [data-cvb-card-idx]').length === 4);
   await clickCard(page, 'cvb_c7b', 1); await clickCard(page, 'cvb_c7b', 0);
 }
-/* [이름, 장면, 단추 id 들] */
+/* [이름, 장면, 단추 id 들, 제 묶음]
+ *   ★기대 바뀜(24행 STD6 · 지디 판 «켬 = 블럭 제 묶음 깃발» · 결과 본 뒤: 탑 S24NA 765cec34 / S24NB 31ca4eab · 대성 r784 예상 글자째):
+ *   12 인용구(text) · 30 표(chart) · 31 고른 카드(card) = 제 묶음 켤 때만 영어 · 04 · 카드 목록 = 옛 길(아무 깃발 켬이면 영어) 그대로(null) */
 const SPOTS = [
-  ['04', (p) => U.openBlock(p, '04'), ['txt-fill-remove']],
-  ['12', (p) => U.openBlock(p, '12'), ['qt-fill-remove']],
-  ['30', (p) => U.openBlock(p, '30'), ['tbl-fill-remove']],
-  ['cardList', cardListScene, ['cdl-title-fill-remove', 'cdl-body-fill-remove', 'cdl-label-fill-remove']],
-  ['31 card', cardScene, ['cvbsel-fill-remove']],
+  ['04', (p) => U.openBlock(p, '04'), ['txt-fill-remove'], null],
+  ['12', (p) => U.openBlock(p, '12'), ['qt-fill-remove'], 'text'],
+  ['30', (p) => U.openBlock(p, '30'), ['tbl-fill-remove'], 'chart'],
+  ['cardList', cardListScene, ['cdl-title-fill-remove', 'cdl-body-fill-remove', 'cdl-label-fill-remove'], null],
+  ['31 card', cardScene, ['cvbsel-fill-remove'], 'card'],
 ];
 
-for (const [mode, on] of MODES) test(`글자색 까닭 ${mode} — 자리 일곱 × 두 탭 = ${on.length ? 'R18 영어' : '옛 한글'}`, async ({ page }) => {
+for (const [mode, on] of MODES) test(`글자색 까닭 ${mode} — 자리 일곱 × 두 탭 = 제 묶음 켬(04·카드 목록 = 아무 깃발) 영어 · 아니면 옛 한글`, async ({ page }) => {
   test.setTimeout(180000);
   await page.setViewportSize({ width: 1500, height: 1200 });
   const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   await bootApp(page, { overlay: famOverlay(on) });
   await page.waitForFunction(() => typeof window.dstdApply === 'function');
   expect(await page.evaluate(() => ({ ...window.dstdApply.FAMILY })), '[전제] 깃발 덮어씀').toEqual(Object.fromEntries(FAMS.map((f) => [f, on.includes(f)])));
-  const want = on.length ? EN : KO;
-  for (const [name, scene, ids] of SPOTS) {
+  for (const [name, scene, ids, fam] of SPOTS) {
+    const want = (fam ? on.includes(fam) : on.length > 0) ? EN : KO;
     await scene(page);
     await U.settle(page);
     for (const tab of ['design', 'component']) {
